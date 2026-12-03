@@ -549,3 +549,10 @@ button:hover { border-color: #ffe1a0; }
 #actions strong { display: block; padding: 5px; color: #f2d9aa; overflow-wrap: anywhere; }
 #actions button { min-height: 30px; margin-top: 2px; text-align: left; }
 #actions button:disabled { opacity: .64; cursor: default; }
+
+button.skill-tile { text-align: left; }
+button.skill-tile:hover { border-color: #c7ac73; }
+.activity-panel button[aria-pressed="true"] {
+  border-color: #c7ac73;
+  background: #574a30;
+}

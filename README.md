@@ -51,3 +51,9 @@ Speak to a quest giver to start one of five new Eldervale quests. The Quest pane
 Tap **Map** or the minimap to open the full-screen world map. Drag to pan, pinch or use the zoom controls, search the location list, or use **My location** to center on your character. **Atlas** still lists waystone destinations and town buildings.
 
 The world uses an orthographic camera, original pixel textures, and shared road geometry across the scene and both maps. On portrait phones, chat and the current panel start collapsed so the world fills the screen.
+
+## Skill animations and fishing methods
+
+Skill actions show tools, poses, and effects to nearby players. Weapon families have their own attacks, including dagger thrusts, axe swings, crossbow shots, and wand casts.
+
+To change fishing tools, open **Skills → Fishing**, or hold/right-click a fishing spot and choose **Fishing methods**. Rod fishing and net fishing are available from level 1. Spearfishing unlocks at level 20. Fishing spots supply the tools for these methods.

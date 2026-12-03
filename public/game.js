@@ -1,9 +1,10 @@
 import * as T from 'three';
-import {blankRune, combatWeapons, equipment, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
+import {blankRune, combatWeapons, equipment, fishingMethods, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
 import {buildings, interiorBounds, quests} from './town-data.js';
 import {distanceToTrail, millpond, townRoads, trails} from './landscape-data.js';
 import {groundGeometry, groundMaterial, masonryTexture, pixelTexture, plasterTexture, ribbon, shingleTexture, trailMaterial} from './retro-scene.js';
 import {itemArt} from './item-art.js';
+import {applySkillMotion, destroySkillMotion, startSkillMotion} from './skill-animations.js';
 import {initWorldMap} from './world-map.js';
 const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x969c7d);scene.fog=new T.Fog(0x969c7d,44,106);const worldView = $('world');
 const camera = new T.OrthographicCamera(-6,6,6,-6,.1,160);
@@ -500,11 +501,13 @@ function updateFishing(avatar,player,moving,time){
   const spot=player.action==='Fishing'?targetsById.get(player.actionTarget):null;
   const end=spot?.userData.castPoint;
   const active=!!end&&avatar.g.visible&&!moving&&Math.hypot(player.x-spot.position.x,player.z-spot.position.z)<1.95;
-  rod.visible=line.visible=float.visible=active;
+  const usingRod=active&&(player.fishingMethod??'rod')==='rod';
+  rod.visible=line.visible=float.visible=usingRod;
   if(!active)return;
-  for(const weapon of Object.values(avatar.weaponParts))weapon.visible=false;
   avatar.g.rotation.y=Math.atan2(end.x-player.x,end.z-player.z);
-  avatar.arms[1].rotation.x=-.32+Math.sin(time*.003)*.055;
+  if(!usingRod)return;
+  for(const weapon of Object.values(avatar.weaponParts))weapon.visible=false;
+  if(avatar.skillMotion?.skill!=='Fishing')avatar.arms[1].rotation.x=-.32+Math.sin(time*.003)*.055;
   tip.getWorldPosition(lineStart);
   float.position.set(end.x,end.y+Math.sin(time*.006)*.023,end.z);
   const points=line.geometry.getAttribute('position');
@@ -800,7 +803,10 @@ function renderSkills(grid){
     const rank = level(experience);
     total += rank;
 
-    const tile = document.createElement('div');
+    const tile = name==='Fishing'
+      ?control('',()=>{tab='Fishing';renderPanel();})
+      :document.createElement('div');
+    if(name==='Fishing')tile.setAttribute('aria-label','Fishing methods');
     tile.className = 'skill-tile';
     tile.title = name + ' • Level ' + rank + ' • ' + experience.toLocaleString() + ' XP';
 
@@ -1067,10 +1073,29 @@ function renderQuestJournal(grid){
   grid.append(legacy);
 }
 
+function renderFishingMethods(grid){
+  grid.classList.add('activity-panel');
+  const rank=level(self.xp.Fishing??0);
+  const current=self.fishingMethod??'rod';
+  for(const [method,{name,level:required,description}] of Object.entries(fishingMethods)){
+    const option=control('',()=>send({type:'fishingMethod',id:method}));
+    option.disabled=rank<required;
+    option.setAttribute('aria-pressed',String(method===current));
+    const title=document.createElement('strong');
+    title.textContent=name;
+    const info=document.createElement('small');
+    info.textContent='Fishing '+required+' · '+description;
+    option.append(title,info);
+    grid.append(option);
+  }
+  grid.append(control('Back to skills',()=>{tab='Skills';renderPanel();}));
+}
+
 function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;let title=document.createElement('b');title.textContent=tab==='Market'?'Grand Exchange':tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn,item){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=t;b.textContent="";let art=document.createElement("span");art.className="itemart";art.innerHTML=itemArt(item);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Inventory'){Object.entries(self.inv).forEach(([k,v])=>cell(({Coins:'◉',Logs:'🪵',Ore:'◆',Fish:'🐟','Cooked fish':'🐟',Bones:'🦴',Herb:'🌿'}[k]||(k.includes('sword')?'⚔':k.includes('helm')?'⛑':'◇'))+' '+k+' ×'+v,()=>send({type:['Cooked fish','Smoked fish'].includes(k)?'eat':k==='Bones'?'bury':'equip',item:k}),k));for(let i=Object.keys(self.inv).length;i<28;i++)cell('')}else if(tab==='Skills'){renderSkills(grid)}else if(tab==='Quest'){renderQuestJournal(grid)}else if(tab==='Bank'){for(let k in self.inv)cell('Deposit '+k,()=>send({type:'bank',item:k}));for(let k in self.bank)cell('Take '+k+' '+self.bank[k],()=>send({type:'bank',item:k,withdraw:true}))}else if(tab==='Shop'){renderShop(grid,cell)}
 else if(tab==='Spellbook'){renderSpellbook(grid)}
 else if(tab==='Runecrafting'){renderRunecrafting(grid)}
 else if(tab==='Sailing'){renderSailing(grid)}
+else if(tab==='Fishing'){renderFishingMethods(grid)}
 else if(tab==='Equipment'){for(let [k,v] of Object.entries(self.equip||{}))cell(k+': '+v,()=>send({type:'unequip',item:k}));cell('Change outfit',()=>send({type:'appearance'}))}else if(tab==='Combat'){
   const profile=combatWeapons[self.equip?.Weapon];
   if(profile)cell(profile.style+' · '+profile.range+' units');
@@ -1121,7 +1146,10 @@ function showHit(event){
   if(event.zone!==(self.zone||'surface'))return;
   const group=avatars.get(event.id)?.g??targets.find(target=>target.userData.id===event.id);
   if(!group)return;
-  group.userData.tookHitUntil=performance.now()+1450;
+  const now=performance.now();
+  group.userData.tookHitUntil=now+1450;
+  const figure=avatars.get(event.id);
+  if(figure)startSkillMotion(figure,'Hitpoints','flinch',now);
   const position=new T.Vector3();
   group.getWorldPosition(position).y+=2.45;
   position.project(camera);
@@ -1165,10 +1193,13 @@ function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   $('error').textContent='Connecting to world…';
   ws.onopen=signIn;
-  ws.onerror=()=>{$('error').textContent='Cannot reach world server. Check deployment and retry.'};ws.onclose=()=>{clearTimeout(offerTimer);$('tradeSeller').close();$('tradeBuyer').close();log('Disconnected.');$('error').textContent=joined?'Connection lost. Reconnecting…':'Connection closed. Retry when server is ready.';$('join').style.display='grid';if(joined)reconnectTimer=setTimeout(connect,Math.min(15000,1000*2**Math.min(retry++,4)))};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){joined=true;retry=0;$('error').textContent='';id=m.id;seenSkillSnapshot=false;$('join').style.display='none';if(!targets.length)m.nodes.forEach(node);log('Welcome to Eldervale.')}if(m.type==='trade')reviewTrade(m);if(m.type==='projectile')startProjectile(m);if(m.type==='error'){joined=false;$('error').textContent=m.text;}if(m.type==='market'){self.offers=m.offers;renderPanel()}if(m.type==='leaderboard'){self.rows=m.rows;renderPanel()}if(m.type==='self'){updateSkillFeedback(self.xp??{},m.xp??{});if(self.zone!==m.zone)walkUntil=0;self={...self,...m};renderPanel();updateVitals(self);showZone(self.zone)}if(m.type==='panel'){tab=m.panel;renderPanel()}if(m.type==='chat')log(m.name+': '+m.text);if(m.type==='hit')showHit(m);if(m.type==='world'){for(const n of m.resources||[]){const g=targets.find(g=>g.userData.id===n.id);if(g){g.scale.setScalar(n.available?1:.35);}}for(let n of m.monsters||[]){let g=targets.find(g=>g.userData.id===n.id);if(g){g.userData.alive=n.hp>0;g.visible=n.hp>0&&(n.zone||'surface')===(self.zone||'surface');updateHealth(g,n.hp,n.max);g.position.x=n.x;g.position.z=n.z}}let seen=new Set();for(let p of m.players){seen.add(p.id);if(!avatars.has(p.id)){let a=avatar();a.g.position.set(p.x,0,p.z);avatars.set(p.id,a)}const figure=avatars.get(p.id);
+  ws.onerror=()=>{$('error').textContent='Cannot reach world server. Check deployment and retry.'};ws.onclose=()=>{clearTimeout(offerTimer);$('tradeSeller').close();$('tradeBuyer').close();log('Disconnected.');$('error').textContent=joined?'Connection lost. Reconnecting…':'Connection closed. Retry when server is ready.';$('join').style.display='grid';if(joined)reconnectTimer=setTimeout(connect,Math.min(15000,1000*2**Math.min(retry++,4)))};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){joined=true;retry=0;$('error').textContent='';id=m.id;seenSkillSnapshot=false;$('join').style.display='none';if(!targets.length)m.nodes.forEach(node);log('Welcome to Eldervale.')}if(m.type==='skillMotion'){
+  const figure=avatars.get(m.id);
+  if(figure&&m.zone===(self.zone||'surface'))startSkillMotion(figure,m.skill,m.method,performance.now());
+}if(m.type==='trade')reviewTrade(m);if(m.type==='projectile')startProjectile(m);if(m.type==='error'){joined=false;$('error').textContent=m.text;}if(m.type==='market'){self.offers=m.offers;renderPanel()}if(m.type==='leaderboard'){self.rows=m.rows;renderPanel()}if(m.type==='self'){updateSkillFeedback(self.xp??{},m.xp??{});if(self.zone!==m.zone)walkUntil=0;self={...self,...m};renderPanel();updateVitals(self);showZone(self.zone)}if(m.type==='panel'){tab=m.panel;renderPanel()}if(m.type==='chat')log(m.name+': '+m.text);if(m.type==='hit')showHit(m);if(m.type==='world'){for(const n of m.resources||[]){const g=targets.find(g=>g.userData.id===n.id);if(g){g.scale.setScalar(n.available?1:.35);}}for(let n of m.monsters||[]){let g=targets.find(g=>g.userData.id===n.id);if(g){g.userData.alive=n.hp>0;g.visible=n.hp>0&&(n.zone||'surface')===(self.zone||'surface');updateHealth(g,n.hp,n.max);g.position.x=n.x;g.position.z=n.z}}let seen=new Set();for(let p of m.players){seen.add(p.id);if(!avatars.has(p.id)){let a=avatar();a.g.position.set(p.x,0,p.z);avatars.set(p.id,a)}const figure=avatars.get(p.id);
       figure.target=p;
       figure.g.userData.playerId=p.id;
-      if(Number.isFinite(p.hp)&&p.maxHp>0)updateHealth(figure.g,p.hp,p.maxHp);}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g,a.fishing.line,a.fishing.float);a.fishing.line.geometry.dispose();avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me){updateVitals(me);worldMap.update(me,self.zone);$('wildernessFlag').hidden=!isWilderness(me);}if(tab==='Sailing'&&nearestPort(me)?.id!==displayedPort)renderPanel();}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(4.5,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(4.5,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',event=>{
+      if(Number.isFinite(p.hp)&&p.maxHp>0)updateHealth(figure.g,p.hp,p.maxHp);}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g,a.fishing.line,a.fishing.float);a.fishing.line.geometry.dispose();destroySkillMotion(a);avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me){updateVitals(me);worldMap.update(me,self.zone);$('wildernessFlag').hidden=!isWilderness(me);}if(tab==='Sailing'&&nearestPort(me)?.id!==displayedPort)renderPanel();}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(4.5,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(4.5,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',event=>{
   fingers.delete(event.pointerId);
   lastDist=0;
   if(gesture)return;
@@ -1191,14 +1222,17 @@ function connect(){
         label:'Attack '+other.name,
         disabled:!isWilderness(avatars.get(id)?.target)||!isWilderness(other),
         run:()=>send({type:'pvp',id:other.id}),
-        trade:()=>openDirectTrade(other.id),
+        secondary:{label:'Offer trade',run:()=>openDirectTrade(other.id)},
       });
       return;
     }
     if(object.userData.id!==undefined){
       const action=()=>send({type:'act',id:object.userData.id});
       if(event.button===2||Date.now()-held>500){
-        showActions(event,object.userData.label,{label:'Interact',run:action});
+        const secondary=object.userData.type==='Fishing'
+          ?{label:'Fishing methods',run:()=>{tab='Fishing';$('panel').hidden=false;renderPanel();}}
+          :null;
+        showActions(event,object.userData.label,{label:'Interact',run:action,secondary});
       }else{
         $('actions').hidden=true;
         action();
@@ -1222,8 +1256,9 @@ function showActions(event,name,action){
   primary.textContent=action.disabled?'Attack in the wilderness':action.label;
   primary.disabled=!!action.disabled;
   primary.onclick=()=>{menu.hidden=true;action.run();};
-  trade.hidden=!action.trade;
-  trade.onclick=()=>{menu.hidden=true;action.trade?.();};
+  trade.hidden=!action.secondary;
+  trade.textContent=action.secondary?.label??'';
+  trade.onclick=()=>{menu.hidden=true;action.secondary?.run();};
   menu.hidden=false;
   menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-menu.offsetWidth-4))+'px';
   menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-menu.offsetHeight-4))+'px';
@@ -1255,7 +1290,9 @@ function updateEquipment(avatar,player){
   for(const [slot,mesh,fallback] of avatar.armorColors)mesh.material.color.setHex(equipment[equip[slot]]?.color??fallback);
 }
 
-function frame(t){requestAnimationFrame(frame);updateProjectiles(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*.65:0;a.arms[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*-.5:t<(a.releaseAt??0)?-.9:p.action?Math.sin(t*.008)*.7:0}updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
+function frame(t){requestAnimationFrame(frame);updateProjectiles(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*.65:0;a.arms[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*-.5:t<(a.releaseAt??0)?-.9:0}
+applySkillMotion(a,p,moving,t);
+updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
 camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);
 camera.lookAt(pos.x,inRoom ? .59 : .87,pos.z);
 walkMarker.visible=t<walkUntil;

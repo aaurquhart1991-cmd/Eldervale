@@ -171,3 +171,9 @@ export function isWilderness(position){
   return !!position&&(position.zone??'surface')==='surface'&&
     position.x>35&&position.x<60&&Math.abs(position.z)<34;
 }
+
+export const fishingMethods = {
+  rod:{name:'Rod fishing',level:1,quantity:1,xp:25,interval:1200,description:'Float a baited line and reel in one fish.'},
+  net:{name:'Net fishing',level:1,quantity:2,xp:34,interval:2100,description:'Cast a wide net and haul in two fish.'},
+  spear:{name:'Spearfishing',level:20,quantity:2,xp:53,interval:1600,description:'Thrust a fishing spear into the shallows.'},
+};
