@@ -112,17 +112,45 @@ function avatar(){
   mesh(new T.ConeGeometry(.053,.14,4),0xe0e5e5,0,-.69,0,sword).rotation.z = Math.PI;
   box(.26,.065,.07,brass,0,-.02,0,sword);
   box(.069,.15,.071,leather,0,.064,0,sword);
-  const shield = mesh(new T.CylinderGeometry(.25,.25,.09,6),leather,0,-.31,.16,arms[0]);
-  shield.rotation.x = Math.PI/2;
-  mesh(new T.IcosahedronGeometry(.085,0),brass,0,.065,0,shield);
+  const shield = new T.Group();
+  shield.position.set(0,-.31,.17);
+  shield.rotation.y = -.18;
+  arms[0].add(shield);
+  const shieldOutline = new T.Shape();
+  shieldOutline.moveTo(-.24,.19);
+  shieldOutline.lineTo(-.13,.25);
+  shieldOutline.lineTo(.13,.25);
+  shieldOutline.lineTo(.24,.19);
+  shieldOutline.lineTo(.19,-.12);
+  shieldOutline.lineTo(0,-.28);
+  shieldOutline.lineTo(-.19,-.12);
+  shieldOutline.closePath();
+  mesh(new T.ExtrudeGeometry(shieldOutline,{depth:.07,bevelEnabled:false}),brass,0,0,0,shield);
+  const shieldFace = mesh(new T.ShapeGeometry(shieldOutline),0x225b60,0,0,.079,shield);
+  shieldFace.scale.set(.83,.83,1);
+  const boss = mesh(new T.OctahedronGeometry(.087),steel,0,.012,.092,shield);
+  boss.scale.z = .44;
+  for(const side of [-1,1]){
+    box(.034,.036,.017,brass,side*.145,.124,.088,shield);
+  }
 
   const helm = new T.Group();
   helm.position.y = 1.83;
   g.add(helm);
-  mesh(new T.SphereGeometry(.242,8,5,0,Math.PI*2,0,Math.PI*.58),steel,0,.046,0,helm);
-  box(.37,.045,.09,brass,0,.019,.18,helm);
-  for(const side of [-1,1])box(.09,.19,.13,steel,side*.173,-.075,.126,helm);
+  mesh(new T.SphereGeometry(.246,8,5,0,Math.PI*2,0,Math.PI*.55),steel,0,.047,0,helm);
+  const visor = mesh(new T.CylinderGeometry(.221,.177,.165,6,1,true,-Math.PI*.39,Math.PI*.78),0x546e79,0,-.051,0,helm);
+  visor.material.side = T.DoubleSide;
+  box(.27,.026,.034,brass,0,.028,.185,helm);
+  for(const side of [-1,1]){
+    box(.084,.19,.13,steel,side*.161,-.079,.125,helm);
+    box(.033,.026,.029,0x202b31,side*.057,-.014,.214,helm);
+  }
+  const crest = mesh(new T.IcosahedronGeometry(.098,0),0x9b4d38,0,.275,-.032,helm);
+  crest.scale.set(.52,1.15,1.58);
   const plate = mesh(new T.CylinderGeometry(.33,.24,.53,6),steel,0,1.22,0,g);
+  const clasp = mesh(new T.OctahedronGeometry(.074),brass,0,.174,.269,plate);
+  clasp.scale.z = .46;
+  box(.046,.265,.031,0x4b626e,0,-.02,.251,plate);
   const cape = mesh(new T.PlaneGeometry(.58,.93),0x784d3a,0,1.01,-.26,g);
   cape.material.side = T.DoubleSide;
   cape.rotation.x = .15;
@@ -132,7 +160,57 @@ function avatar(){
   for(const gear of [sword,shield,helm,plate,cape,bow,staff])gear.visible = false;
   return {g,legs,arms,sword,shield,helm,plate,cape,bow,staff,tunic};
 }
-let ws,id,self={inv:{},bank:{},xp:{},hp:20,quest:0},tab='Inventory',avatars=new Map(),angle=.55,zoom=8.5;function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}function log(s){let d=document.createElement('div');d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}function level(x){let sum=0;for(let l=1;l<99;l++){sum+=Math.floor(l+300*2**(l/7));if(x<Math.floor(sum/4))return l}return 99}function itemArt(k){let body=k.includes('sword')?'<path d="M7 25L23 5 27 3 25 9 11 27Z" fill="#c5ced0" stroke="#575b60"/><path d="M5 19L15 29" stroke="#c49a4b" stroke-width="3"/><path d="M10 24L4 30" stroke="#80502e" stroke-width="4"/>':k.includes('coins')?'<ellipse cx="12" cy="22" rx="9" ry="5" fill="#ad7528"/><ellipse cx="19" cy="15" rx="10" ry="8" fill="#e9bb50" stroke="#926024"/><ellipse cx="19" cy="15" rx="6" ry="5" fill="none" stroke="#a97827"/>':k.includes('logs')?'<path d="M4 19L20 5 29 14 13 28Z" fill="#80502e"/><ellipse cx="9" cy="23" rx="6" ry="5" fill="#c59a63"/><path d="M8 20L12 24" stroke="#80502e"/>':k.includes('fish')?'<path d="M4 16L1 7 11 12Q22 3 30 16Q22 29 11 20L1 25Z" fill="#81a9b2" stroke="#405b66"/><circle cx="24" cy="14" r="2" fill="#222"/>':k.includes('helm')?'<path d="M5 27V13Q16 -2 27 13V27L20 25V17H12V25Z" fill="#a8aeb1" stroke="#53565b"/>':k.includes('ore')?'<path d="M2 23L7 9 19 4 29 15 26 27 12 30Z" fill="#92999b" stroke="#51575a"/><path d="M7 9L17 18 29 15M17 18L12 30" fill="none" stroke="#c4c9c7"/>':'<path d="M16 3L28 15 16 29 4 15Z" fill="#a4b68a" stroke="#58684c"/>';return '<svg viewBox="0 0 32 32" aria-hidden="true">'+body+'</svg>'}function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;let title=document.createElement('b');title.textContent=tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=t;b.textContent="";let art=document.createElement("span");art.className="itemart";let key=t.toLowerCase();art.innerHTML=itemArt(key);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Inventory'){Object.entries(self.inv).forEach(([k,v])=>cell(({Coins:'◉',Logs:'🪵',Ore:'◆',Fish:'🐟','Cooked fish':'🐟',Bones:'🦴',Herb:'🌿'}[k]||(k.includes('sword')?'⚔':k.includes('helm')?'⛑':'◇'))+' '+k+' ×'+v,()=>send({type:k==='Cooked fish'?'eat':k==='Bones'?'bury':'equip',item:k})));for(let i=Object.keys(self.inv).length;i<28;i++)cell('')}else if(tab==='Skills'){for(let k of ['Attack','Strength','Defence','Ranged','Magic','Prayer','Woodcutting','Mining','Fishing','Cooking','Smithing','Hitpoints','Agility','Thieving','Crafting','Herblore','Farming','Slayer','Firemaking','Fletching','Runecrafting','Hunter','Construction'])cell(k+' Lv '+level(self.xp[k]||0)+' / '+(self.xp[k]||0)+' XP')}else if(tab==='Quest'){p.append(document.createElement('p')).textContent='First harvest: collect 5 logs ('+self.quest+'/5). Reward: 50 coins. • Elder quest: '+(['Speak to the Elder','Bring 3 Bones','Defeat Crypt guardian','Return to Elder','Complete'][self.story||0])+' • Slayer remaining: '+(self.assignment||0)}else if(tab==='Bank'){for(let k in self.inv)cell('Deposit '+k,()=>send({type:'bank',item:k}));for(let k in self.bank)cell('Take '+k+' '+self.bank[k],()=>send({type:'bank',item:k,withdraw:true}))}else if(tab==='Shop'){for(let k of ['Logs','Ore','Fish','Cooked fish','Bones'])cell('Sell '+k,()=>send({type:'sell',item:k}));for(let [k,v] of Object.entries({'Mithril sword':600,'Adamant sword':1200,'Rune sword':1800,'Mithril helm':400,'Adamant helm':800,'Rune helm':1200,'Bronze sword':25,Shortbow:40,'Oak staff':50,'Bronze helm':30,'Bronze plate':65,'Bronze shield':40,'Iron sword':100,'Steel sword':250,'Iron helm':100}))cell(k+' '+v+'c',()=>send({type:'buy',item:k}))}else if(tab==='Equipment'){for(let [k,v] of Object.entries(self.equip||{}))cell(k+': '+v,()=>send({type:'unequip',item:k}));cell('Change outfit',()=>send({type:'appearance'}))}else if(tab==='Combat'){for(let k of ['Attack','Strength','Defence','Ranged','Magic'])cell((self.style===k?'✓ ':'')+k,()=>send({type:'style',style:k}));cell('Prayer '+(self.prayer?'ON':'OFF'),()=>send({type:'prayer'}));cell('PvP nearby',()=>{let me=avatars.get(id)?.target;let q=[...avatars.values()].map(a=>a.target).find(q=>q&&me&&q.id!==id&&Math.hypot(q.x-me.x,q.z-me.z)<3);if(q)send({type:'pvp',id:q.id})})}else if(tab==='Market'){cell('Refresh',()=>send({type:'market'}));for(let k of Object.keys(self.inv).filter(k=>k!=='Coins'))cell('List '+k,()=>{let price=Number(prompt('Price in coins'));if(price>0)send({type:'list',item:k,price})});for(let o of self.offers||[])cell(o.item+' '+o.price+'c',()=>send({type:'purchase',id:o.id}))}else if(tab==='Social'){cell('Clan: '+(self.clan||'None'),()=>{let clan=prompt('Clan name');if(clan!==null)send({type:'clan',clan})});cell('Add friend',()=>{let name=prompt('Character name');if(name)send({type:'friend',name})});for(let f of self.friends||[])cell(f);cell('Trade nearby',()=>{let me=avatars.get(id)?.target,q=[...avatars.values()].map(a=>a.target).find(q=>q&&me&&q.id!==id&&Math.hypot(q.x-me.x,q.z-me.z)<3);if(q){let item=prompt('Item to sell'),price=Number(prompt('Price'));if(item&&price>0)send({type:'trade',id:q.id,item,price})}});cell('Rankings',()=>send({type:'leaderboard'}));for(let r of self.rows||[])cell(r.name+' '+r.xp)}p.scrollTop=scroll;}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel()});let retry=0,joined=false,reconnectTimer;
+let ws,id,self={inv:{},bank:{},xp:{},hp:20,quest:0},tab='Inventory',avatars=new Map(),angle=.55,zoom=8.5;function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}function log(s){let d=document.createElement('div');d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}function level(x){let sum=0;for(let l=1;l<99;l++){sum+=Math.floor(l+300*2**(l/7));if(x<Math.floor(sum/4))return l}return 99}function itemArt(k){let body=k.includes('sword')?'<path d="M7 25L23 5 27 3 25 9 11 27Z" fill="#c5ced0" stroke="#575b60"/><path d="M5 19L15 29" stroke="#c49a4b" stroke-width="3"/><path d="M10 24L4 30" stroke="#80502e" stroke-width="4"/>':k.includes('coins')?'<ellipse cx="12" cy="22" rx="9" ry="5" fill="#ad7528"/><ellipse cx="19" cy="15" rx="10" ry="8" fill="#e9bb50" stroke="#926024"/><ellipse cx="19" cy="15" rx="6" ry="5" fill="none" stroke="#a97827"/>':k.includes('logs')?'<path d="M4 19L20 5 29 14 13 28Z" fill="#80502e"/><ellipse cx="9" cy="23" rx="6" ry="5" fill="#c59a63"/><path d="M8 20L12 24" stroke="#80502e"/>':k.includes('fish')?'<path d="M4 16L1 7 11 12Q22 3 30 16Q22 29 11 20L1 25Z" fill="#81a9b2" stroke="#405b66"/><circle cx="24" cy="14" r="2" fill="#222"/>':k.includes('helm')?'<path d="M5 27V13Q16 -2 27 13V27L20 25V17H12V25Z" fill="#a8aeb1" stroke="#53565b"/>':k.includes('ore')?'<path d="M2 23L7 9 19 4 29 15 26 27 12 30Z" fill="#92999b" stroke="#51575a"/><path d="M7 9L17 18 29 15M17 18L12 30" fill="none" stroke="#c4c9c7"/>':'<path d="M16 3L28 15 16 29 4 15Z" fill="#a4b68a" stroke="#58684c"/>';return '<svg viewBox="0 0 32 32" aria-hidden="true">'+body+'</svg>'}const skillIcons = {
+  Attack:'⚔', Strength:'✊', Defence:'⛨', Ranged:'🏹', Magic:'✶', Prayer:'✦',
+  Woodcutting:'🪓', Mining:'⛏', Fishing:'🐟', Cooking:'♨', Smithing:'⚒',
+  Hitpoints:'♥', Agility:'↟', Thieving:'◈', Crafting:'✂', Herblore:'🌿',
+  Farming:'🌱', Slayer:'☠', Firemaking:'🔥', Fletching:'➶', Runecrafting:'ᚱ',
+  Hunter:'🐾', Construction:'⚙'
+};
+
+function renderSkills(grid){
+  grid.classList.add('skill-grid');
+  let total = 0;
+  for(const [name,symbol] of Object.entries(skillIcons)){
+    const experience = self.xp[name] ?? 0;
+    const rank = level(experience);
+    total += rank;
+
+    const tile = document.createElement('div');
+    tile.className = 'skill-tile';
+    tile.title = name + ' • Level ' + rank + ' • ' + experience.toLocaleString() + ' XP';
+
+    const icon = document.createElement('span');
+    icon.className = 'skill-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent = symbol;
+
+    const label = document.createElement('span');
+    label.className = 'skill-name';
+    label.textContent = name;
+
+    const value = document.createElement('strong');
+    value.className = 'skill-rank';
+    value.setAttribute('aria-label','Level '+rank);
+    value.textContent = rank;
+
+    const xpLabel = document.createElement('span');
+    xpLabel.className = 'skill-xp';
+    xpLabel.textContent = experience.toLocaleString() + ' XP';
+    tile.append(icon,value,label,xpLabel);
+    grid.append(tile);
+  }
+
+  const summary = document.createElement('div');
+  summary.className = 'skill-tile skill-total';
+  const label = document.createElement('span');
+  label.textContent = 'Total level';
+  const value = document.createElement('strong');
+  value.textContent = total.toLocaleString();
+  summary.append(label,value);
+  grid.append(summary);
+}
+function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;let title=document.createElement('b');title.textContent=tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=t;b.textContent="";let art=document.createElement("span");art.className="itemart";let key=t.toLowerCase();art.innerHTML=itemArt(key);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Inventory'){Object.entries(self.inv).forEach(([k,v])=>cell(({Coins:'◉',Logs:'🪵',Ore:'◆',Fish:'🐟','Cooked fish':'🐟',Bones:'🦴',Herb:'🌿'}[k]||(k.includes('sword')?'⚔':k.includes('helm')?'⛑':'◇'))+' '+k+' ×'+v,()=>send({type:k==='Cooked fish'?'eat':k==='Bones'?'bury':'equip',item:k})));for(let i=Object.keys(self.inv).length;i<28;i++)cell('')}else if(tab==='Skills'){renderSkills(grid)}else if(tab==='Quest'){p.append(document.createElement('p')).textContent='First harvest: collect 5 logs ('+self.quest+'/5). Reward: 50 coins. • Elder quest: '+(['Speak to the Elder','Bring 3 Bones','Defeat Crypt guardian','Return to Elder','Complete'][self.story||0])+' • Slayer remaining: '+(self.assignment||0)}else if(tab==='Bank'){for(let k in self.inv)cell('Deposit '+k,()=>send({type:'bank',item:k}));for(let k in self.bank)cell('Take '+k+' '+self.bank[k],()=>send({type:'bank',item:k,withdraw:true}))}else if(tab==='Shop'){for(let k of ['Logs','Ore','Fish','Cooked fish','Bones'])cell('Sell '+k,()=>send({type:'sell',item:k}));for(let [k,v] of Object.entries({'Mithril sword':600,'Adamant sword':1200,'Rune sword':1800,'Mithril helm':400,'Adamant helm':800,'Rune helm':1200,'Bronze sword':25,Shortbow:40,'Oak staff':50,'Bronze helm':30,'Bronze plate':65,'Bronze shield':40,'Iron sword':100,'Steel sword':250,'Iron helm':100}))cell(k+' '+v+'c',()=>send({type:'buy',item:k}))}else if(tab==='Equipment'){for(let [k,v] of Object.entries(self.equip||{}))cell(k+': '+v,()=>send({type:'unequip',item:k}));cell('Change outfit',()=>send({type:'appearance'}))}else if(tab==='Combat'){for(let k of ['Attack','Strength','Defence','Ranged','Magic'])cell((self.style===k?'✓ ':'')+k,()=>send({type:'style',style:k}));cell('Prayer '+(self.prayer?'ON':'OFF'),()=>send({type:'prayer'}));cell('PvP nearby',()=>{let me=avatars.get(id)?.target;let q=[...avatars.values()].map(a=>a.target).find(q=>q&&me&&q.id!==id&&Math.hypot(q.x-me.x,q.z-me.z)<3);if(q)send({type:'pvp',id:q.id})})}else if(tab==='Market'){cell('Refresh',()=>send({type:'market'}));for(let k of Object.keys(self.inv).filter(k=>k!=='Coins'))cell('List '+k,()=>{let price=Number(prompt('Price in coins'));if(price>0)send({type:'list',item:k,price})});for(let o of self.offers||[])cell(o.item+' '+o.price+'c',()=>send({type:'purchase',id:o.id}))}else if(tab==='Social'){cell('Clan: '+(self.clan||'None'),()=>{let clan=prompt('Clan name');if(clan!==null)send({type:'clan',clan})});cell('Add friend',()=>{let name=prompt('Character name');if(name)send({type:'friend',name})});for(let f of self.friends||[])cell(f);cell('Trade nearby',()=>{let me=avatars.get(id)?.target,q=[...avatars.values()].map(a=>a.target).find(q=>q&&me&&q.id!==id&&Math.hypot(q.x-me.x,q.z-me.z)<3);if(q){let item=prompt('Item to sell'),price=Number(prompt('Price'));if(item&&price>0)send({type:'trade',id:q.id,item,price})}});cell('Rankings',()=>send({type:'leaderboard'}));for(let r of self.rows||[])cell(r.name+' '+r.xp)}p.scrollTop=scroll;}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel()});let retry=0,joined=false,reconnectTimer;
 function updateVitals(player){
   $('health').textContent='♥ '+self.hp;
   $('prayerPoints').textContent='✦ '+Math.ceil(player.prayerPoints??10);
