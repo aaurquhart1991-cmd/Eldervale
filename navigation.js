@@ -9,7 +9,7 @@ export function blocked(x,z){
   return obstacles.some(([left,top,right,bottom])=>x>left&&x<right&&z>top&&z<bottom);
 }
 
-function clear([x,z],[tx,tz]){
+export function clear([x,z],[tx,tz]){
   return obstacles.every(([left,top,right,bottom])=>{
     const dx=tx-x, dz=tz-z;
     if(Math.max(x,tx)<=left||Math.min(x,tx)>=right||Math.max(z,tz)<=top||Math.min(z,tz)>=bottom)return true;

@@ -16,3 +16,5 @@ Open the Atlas to find the seven named regions. You can walk between them or use
 - Woodcutting unlocks common trees at level 1, oak at 15, willow at 30, maple at 45, yew at 60, and magic trees at 75. Groves yield species-specific logs.
 - The shop sells Bronze, Iron, Steel, Mithril, Adamant, and Rune gear. The Cinder drake drops Dragon pieces. The Cinder drake, Hollow warden, and Starfall keeper can drop Dawnforged, Hollowglass, and Starwoven pieces respectively.
 - At Elder’s Cross, the Grand Exchange accepts player listings priced per item. Players can buy one item or a whole stack, and cancel their own unsold listings. Sale proceeds go to the seller’s bank.
+- For direct sales, stand within three units of another player and open **Social → Trade nearby**. The recipient reviews the quantity and total coin price before accepting. Offers expire after 30 seconds.
+- The Shortbow trains Ranged at up to nine units. The Oak staff trains Magic at up to eleven. Both fire visible projectiles. Swords use the selected melee skill and require close range.

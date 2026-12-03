@@ -49,3 +49,9 @@ export const equipment = Object.fromEntries(armorTiers.flatMap(tier => setPieces
 })));
 equipment.Shortbow = {slot:'Weapon',bonus:3,shopPrice:40,level:1};
 equipment['Oak staff'] = {slot:'Weapon',bonus:4,shopPrice:50,level:1};
+
+export const meleeRange = 1.8;
+export const combatWeapons = {
+  Shortbow:{style:'Ranged', range:9, kind:'arrow'},
+  'Oak staff':{style:'Magic', range:11, kind:'magic'},
+};

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eldervale</title>
-  <link rel="stylesheet" href="/hud.css?v=3">
+  <link rel="stylesheet" href="/hud.css?v=4">
 </head>
 <body>
   <main id="hud">
@@ -37,4 +37,20 @@
       <form id="chatForm"><input id="msg" aria-label="Chat message" placeholder="Chat…" maxlength="160"></form>
     </section>
   </main>
-  <div id="actions" hidden><button id="interact"></button><button id="cancel">Cancel</button></div><div id="join"><h1>Eldervale</h1><input id="name" placeholder="Character name" maxlength="18"><input id="password" type="password" placeholder="Password (8+ characters)"><div id="error"></div><button id="play">Enter world</button></div></div><script type="importmap">{"imports":{"three":"/three/three.module.js","three/addons/":"/three/addons/"}}</script><script type="module" src="game.js?v=15"></script></body></html>
+  <dialog id="tradeSeller" class="trade-dialog" aria-labelledby="sellerTradeTitle">
+    <h2 id="sellerTradeTitle">Direct trade</h2>
+    <form id="tradeSellerForm">
+      <label>Player<select id="tradePlayer" required></select></label>
+      <label>Item<select id="tradeItem" required></select></label>
+      <label>Quantity<input id="tradeQty" type="number" min="1" required></label>
+      <label>Total coins<input id="tradePrice" type="number" min="1" max="100000" required></label>
+      <footer><button id="tradeSellerCancel" type="button">Cancel</button><button type="submit">Send offer</button></footer>
+    </form>
+  </dialog>
+  <dialog id="tradeBuyer" class="trade-dialog" aria-labelledby="buyerTradeTitle">
+    <h2 id="buyerTradeTitle">Review trade</h2>
+    <p id="tradeTerms"></p>
+    <p>Trading directly is at your own risk. Check the offer before accepting.</p>
+    <footer><button id="tradeDecline" type="button" autofocus>Decline</button><button id="tradeAccept" type="button">Accept trade</button></footer>
+  </dialog>
+  <div id="actions" hidden><button id="interact"></button><button id="cancel">Cancel</button></div><div id="join"><h1>Eldervale</h1><input id="name" placeholder="Character name" maxlength="18"><input id="password" type="password" placeholder="Password (8+ characters)"><div id="error"></div><button id="play">Enter world</button></div></div><script type="importmap">{"imports":{"three":"/three/three.module.js","three/addons/":"/three/addons/"}}</script><script type="module" src="game.js?v=16"></script></body></html>
