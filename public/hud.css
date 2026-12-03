@@ -491,3 +491,46 @@ button:hover { border-color: #ffe1a0; }
   .map-tools select { flex: 1 0 100%; }
   .map-key { font-size: 10px; gap: 7px; }
 }
+
+#xpDrop,#levelNotice {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  color: #f5e5ba;
+  border: 1px solid #a99768;
+  background: #2a2a21ed;
+  box-shadow: 0 1px 4px #16160fc2;
+}
+#xpDrop { top: 40px; left: 8px; padding: 4px 7px; font: bold .73rem Georgia,serif; }
+#levelNotice {
+  left: 50%;
+  bottom: 10%;
+  width: max-content;
+  max-width: 88%;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  text-align: center;
+  font: bold .95rem Georgia,serif;
+}
+#world .damage {
+  position: absolute;
+  border-radius: 4px;
+  min-width: 20px;
+  padding: 2px 5px;
+  text-align: center;
+  color: #fff2c9;
+  font: bold 12px Georgia,serif;
+  background: #68382c;
+  border: 1px solid #c69867;
+  box-shadow: 0 1px 3px #251a16ba;
+  animation: impactRise .8s forwards;
+}
+#world .damage-received { background: #913c33; border-color: #e1a981; }
+@keyframes impactRise {
+  from { transform: translate(-50%,-50%); }
+  to { transform: translate(-50%,-165%); opacity: 0; }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #xpDrop { top: 80px; }
+  #levelNotice { bottom: 22%; }
+}
