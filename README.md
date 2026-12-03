@@ -8,3 +8,11 @@ Node 22+, npm install, npm start. Open http://localhost:3000. Without DATABASE_U
 
 ## Changes
 Five new basic skills, higher equipment tiers, resource depletion, reconnect attempts, database snapshots and graceful shutdown. A crash can lose recent progress. This is a prototype; not production hardened. Browser, database and multiplayer integration not tested.
+
+## World expansion
+
+Open the Atlas to find the seven named regions. You can walk between them or use a region’s waystone to travel. The surface spans 4,096 × 4,096 world units.
+
+- Woodcutting unlocks common trees at level 1, oak at 15, willow at 30, maple at 45, yew at 60, and magic trees at 75. Groves yield species-specific logs.
+- The shop sells Bronze, Iron, Steel, Mithril, Adamant, and Rune gear. The Cinder drake drops Dragon pieces. The Cinder drake, Hollow warden, and Starfall keeper can drop Dawnforged, Hollowglass, and Starwoven pieces respectively.
+- At Elder’s Cross, the Grand Exchange accepts player listings priced per item. Players can buy one item or a whole stack, and cancel their own unsold listings. Sale proceeds go to the seller’s bank.
