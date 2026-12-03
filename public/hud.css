@@ -534,3 +534,18 @@ button:hover { border-color: #ffe1a0; }
   #xpDrop { top: 80px; }
   #levelNotice { bottom: 22%; }
 }
+
+#wildernessFlag {
+  display: block;
+  margin-top: 3px;
+  color: #f1c491;
+  font-weight: bold;
+}
+#actions {
+  width: min(205px,calc(100vw - 8px));
+  padding: 5px;
+  box-shadow: 0 2px 9px #17160faf;
+}
+#actions strong { display: block; padding: 5px; color: #f2d9aa; overflow-wrap: anywhere; }
+#actions button { min-height: 30px; margin-top: 2px; text-align: left; }
+#actions button:disabled { opacity: .64; cursor: default; }

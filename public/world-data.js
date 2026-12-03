@@ -166,3 +166,8 @@ export function skillLevel(experience){
   }
   return 99;
 }
+
+export function isWilderness(position){
+  return !!position&&(position.zone??'surface')==='surface'&&
+    position.x>35&&position.x<60&&Math.abs(position.z)<34;
+}
