@@ -144,3 +144,16 @@ export function runeCost(spell,weapon){
   const covered=combatWeapons[weapon]?.element;
   return Object.entries(spell.cost).filter(([rune])=>rune!==covered);
 }
+
+export const runeEssence = 'Rune essence';
+export const blankRune = 'Blank rune';
+export const talismans = Object.fromEntries(Object.entries(runes).map(([rune,{level}])=>[
+  rune.replace(' rune',' talisman'), {rune, price:15+level*4},
+]));
+
+export const ports = [
+  {id:'elders-landing',name:'Elder’s Landing',x:2,z:27,level:1,seconds:8,xp:90},
+  {id:'willowmere-quay',name:'Willowmere Quay',x:-912,z:856,level:1,seconds:10,xp:100},
+  {id:'cinder-anchorage',name:'Cinder Anchorage',x:-548,z:1584,level:6,seconds:16,xp:220},
+  {id:'starfall-pier',name:'Starfall Pier',x:1364,z:1156,level:15,seconds:22,xp:420},
+];

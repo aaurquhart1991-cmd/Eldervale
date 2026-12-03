@@ -21,6 +21,16 @@ Open the Atlas to find the seven named regions. You can walk between them or use
 
 ## Spellbook and gear
 
-Open **Fight → Spellbook** to select a spell, then equip a staff or wand and attack. The selected spell shows its Magic requirement and what each cast consumes. Elemental staves supply only their matching Air, Water, Earth, or Fire rune. Buy rune packs in **Shop → Runes**, gather them from combat drops, or bring Ore to the Runecrafting altar.
+Open **Fight → Spellbook** to select a spell, then equip a staff or wand and attack. The selected spell shows its Magic requirement and what each cast consumes. Elemental staves supply only their matching Air, Water, Earth, or Fire rune. Buy rune packs in **Shop → Runes**, gather them from combat drops, or craft them at the Runecrafting altar.
 
 The shop separates melee weapons, ranged gear, and magic robes. Weapons and specialized armor require their corresponding combat skill. Thorn Snare roots a wilderness opponent, Fog Brand slows them, and Heart Echo restores some of the caster’s health. Roots and slows share a short protection window.
+
+## Skills, Runecrafting, and Sailing
+
+The Skills panel tracks 24 skills. The existing Runecrafting XP remains valid.
+
+1. Mine **Rune essence** from the blue crystal veins in the eastern quarry.
+2. Select **Shape blank runes** at the Runecrafting altar.
+3. Buy a matching talisman under **Shop → Talismans**. Return to the altar and attune the blanks. One blank becomes one rune, and the talisman stays in your inventory. Each rune has a Runecrafting level requirement.
+
+Start hands-off training voyages at **Elder’s Landing**, south of town. The Atlas lists all four docks. Sail to Willowmere Quay at level 1, Cinder Anchorage at level 6, and Starfall Pier at level 15. The voyage awards Sailing XP on arrival.

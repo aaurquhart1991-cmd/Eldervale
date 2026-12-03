@@ -329,3 +329,9 @@ button:hover { border-color: #ffe1a0; }
 .spell-list button:disabled { opacity: .65; cursor: default; }
 .spell-list small { color: #c4cfc7; }
 .spell-list small.missing-runes { color: #f1a68a; }
+
+#panel[data-tab] .activity-panel { grid-template-columns: minmax(0,1fr); }
+.activity-panel p { margin: 2px 0 6px; font-size: .77rem; line-height: 1.35; }
+.activity-panel button { display: grid; gap: 3px; text-align: left; font-size: .77rem; }
+.activity-panel button:disabled { opacity: .65; cursor: default; }
+.activity-panel small { color: #c4cfc7; }

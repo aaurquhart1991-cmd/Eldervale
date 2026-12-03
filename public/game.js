@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {combatWeapons, equipment, meleeRange, regions, runeCost, runes, spells, starterSpell, trees, worldRadius} from './world-data.js';
+import {blankRune, combatWeapons, equipment, meleeRange, ports, regions, runeCost, runeEssence, runes, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
 const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x9eb6a3);scene.fog=new T.Fog(0x9eb6a3,45,110);const worldView = $('world');
 const camera = new T.PerspectiveCamera(48, 1, .1, 160);
 const renderer = new T.WebGLRenderer({antialias:true});
@@ -181,6 +181,33 @@ function node(n){let g=new T.Group();g.position.set(n.x,0,n.z);scene.add(g);g.us
   stone.rotation.y=.3;
   const beacon=mesh(new T.OctahedronGeometry(.32),0x9cdbc7,0,2.75,0,g);
   beacon.material.emissive.setHex(0x2a796f);
+}else if(n.type==='Essence'){
+  for(const [x,y,z,color] of [[0,.62,0,0x9dded9],[-.48,.3,.14,0x70aca8],[.44,.4,-.1,0xafddcd]]){
+    const crystal=mesh(new T.OctahedronGeometry(y*.85),color,x,y,z,g);
+    crystal.scale.y=1.5;
+    crystal.material.emissive.setHex(0x235452);
+  }
+}else if(n.type==='Runecrafting'){
+  mesh(new T.CylinderGeometry(1,.74,.22,8),0x567074,0,.12,0,g);
+  mesh(new T.CylinderGeometry(.62,.69,.66,6),0x5b5966,0,.53,0,g);
+  const seal=mesh(new T.OctahedronGeometry(.27),0xacd4c5,0,1.14,0,g);
+  seal.material.emissive.setHex(0x346d63);
+}else if(n.type==='Sailing'){
+  const tidalPool=mesh(new T.CircleGeometry(5.8,14),0x4f7e86,0,.025,2.5,g);
+  tidalPool.rotation.x=-Math.PI/2;
+  tidalPool.castShadow=false;
+  for(let i=0;i<9;i++)box(1.9,.16,.39,0x876343,0,.18,i*.4-1.5,g);
+  for(const side of [-1,1])box(.19,1.1,.19,0x60472f,side*.93,.48,1.8,g);
+  const sailboat=new T.Group();
+  sailboat.position.set(2.3,.25,.8);
+  g.add(sailboat);
+  const hull=mesh(new T.CylinderGeometry(1,.74,.36,6),0x664636,0,0,0,sailboat);
+  hull.scale.set(.65,1,1.68);
+  box(.07,1.7,.08,0x694b32,0,.84,0,sailboat);
+  const sail=new T.Shape();
+  sail.moveTo(0,.35);sail.lineTo(.67,.35);sail.lineTo(0,1.57);sail.closePath();
+  const canvas=mesh(new T.ShapeGeometry(sail),0xd2c18d,0,0,0,sailboat);
+  canvas.material.side=T.DoubleSide;
 }else if(n.type==='Mining'){mesh(new T.DodecahedronGeometry(1),0x777b80,0,.7,0,g);mesh(new T.DodecahedronGeometry(.45),0xb0a18b,.5,1,0,g)}else if(n.type==='Fishing'){mesh(new T.TorusGeometry(.65,.06,5,16),0x9cd4db,0,.1,0,g).rotation.x=Math.PI/2;box(.2,.8,.2,0x79583b,0,.4,0,g)}else if(n.type==='Combat'){let c=n.name.includes('keleton')?0xc5c0a9:0x78934b;box(.65,.8,.4,c,0,1,0,g);box(.48,.48,.48,c,0,1.65,0,g);for(let a of [-1,1]){box(.2,.65,.22,c,a*.19,.35,0,g);box(.2,.65,.22,c,a*.46,1,0,g);box(.07,.07,.04,0x201c18,a*.12,1.7,.25,g)}if(n.max>100)g.scale.setScalar(1.5);let bar=new T.Group();bar.position.y=2.2;g.add(bar);box(1,.1,.04,0x702222,0,0,0,bar);g.userData.hpbar=box(1,.08,.05,0x58aa38,0,0,.03,bar);g.userData.bar=bar}else{box(1.7,.85,1.1,0x78512c,0,.43,0,g);box(1.8,.18,1.2,0x9b7647,0,.94,0,g);for(let x of [-.6,.6]){box(.12,1,.08,0x57554b,x,.5,.58,g);box(.12,.12,1.2,0x57554b,x,1.04,0,g)}box(.22,.25,.1,0xc7a55a,0,.7,.62,g)}if(n.name==='Crypt guardian'){let old=g.children.filter(o=>o!==g.userData.bar);attachAsset('dragon',g,3.4,2.7,old);}targets.push(g)}for(let x of [38,56])for(let z of [-27,29]){box(4,7,4,0x77766b,x,3.5,z,surface);mesh(new T.ConeGeometry(3,2,4),0x443b35,x,8,z,surface)}for(let i=0;i<18;i++){let x=36+(i%6)*4,z=-28+Math.floor(i/6)*4;mesh(new T.DodecahedronGeometry(.6),0x77736c,x,.4,z,surface)}const outfitColors = [0x296e79, 0x7a444e, 0x4a6548, 0x536480];
 
 function avatar(){
@@ -455,7 +482,7 @@ const skillIcons = {
   Woodcutting:'🪓', Mining:'⛏', Fishing:'🐟', Cooking:'♨', Smithing:'⚒',
   Hitpoints:'♥', Agility:'↟', Thieving:'◈', Crafting:'✂', Herblore:'🌿',
   Farming:'🌱', Slayer:'☠', Firemaking:'🔥', Fletching:'➶', Runecrafting:'ᚱ',
-  Hunter:'🐾', Construction:'⚙'
+  Hunter:'🐾', Construction:'⚙', Sailing:'⛵'
 };
 
 function renderSkills(grid){
@@ -572,7 +599,7 @@ function renderAtlas(grid){
   }
   const help=document.createElement('p');
   help.textContent='Use a waystone to travel between regions.';
-  grid.append(map,help);
+  grid.append(map,help,control('Sailing routes',()=>{tab='Sailing';renderPanel();}));
   for(const region of regions){
     const button=control(region.name+(region.tree?' · '+region.tree+' Lv '+trees[region.tree].level:''),()=>send({type:'travel',id:region.id}));
     grid.append(button);
@@ -585,7 +612,7 @@ function renderShop(grid,cell){
   const filter=document.createElement('select');
   filter.className='shop-filter';
   filter.setAttribute('aria-label','Shop category');
-  for(const section of ['Melee','Ranged','Magic','Runes','Supplies']){
+  for(const section of ['Melee','Ranged','Magic','Runes','Talismans','Supplies']){
     filter.add(new Option(section,section,false,section===shopSection));
   }
   filter.onchange=()=>{shopSection=filter.value;renderPanel();};
@@ -593,6 +620,10 @@ function renderShop(grid,cell){
 
   if(shopSection==='Runes'){
     for(const [rune,{price}] of Object.entries(runes))cell('10 × '+rune+' · '+price+'c',()=>send({type:'buyRunes',item:rune}));
+    return;
+  }
+  if(shopSection==='Talismans'){
+    for(const [name,{price}] of Object.entries(talismans))cell(name+' · '+price+'c',()=>send({type:'buyTalisman',item:name}));
     return;
   }
   if(shopSection==='Supplies'){
@@ -644,14 +675,70 @@ function renderSpellbook(grid){
   }
 }
 
+function renderRunecrafting(grid){
+  grid.classList.add('activity-panel');
+  const essence=self.inv[runeEssence]??0;
+  const blanks=self.inv[blankRune]??0;
+  const rank=level(self.xp.Runecrafting??0);
+  const instructions=document.createElement('p');
+  instructions.textContent='Mine essence in the eastern quarry. Shape it here, then use the matching talisman from the shop to attune each blank.';
+  const balance=document.createElement('p');
+  balance.textContent=essence+' essence · '+blanks+' blank runes';
+  const shape=control('Shape blank runes',()=>send({type:'shapeRune',qty:Math.min(essence,1000)}));
+  shape.disabled=essence===0;
+  grid.append(instructions,balance,shape);
+  for(const [name,rune] of Object.entries(runes)){
+    const talisman=name.replace(' rune',' talisman');
+    const hasTalisman=(self.inv[talisman]??0)>0;
+    const action=control('',()=>send({type:'craftRune',item:name,qty:Math.min(blanks,1000)}));
+    action.disabled=blanks===0||rank<rune.level||!hasTalisman;
+    const title=document.createElement('strong');
+    title.textContent='Attune '+name;
+    const detail=document.createElement('small');
+    detail.textContent='Level '+rune.level+' · '+(hasTalisman?'Talisman ready':talisman+' required');
+    action.append(title,detail);
+    grid.append(action);
+  }
+}
+
+function nearestPort(player){
+  return player&&(player.zone??'surface')==='surface'
+    ?ports.find(port=>Math.hypot(player.x-port.x,player.z-port.z)<3)
+    :undefined;
+}
+
+let displayedPort;
+function renderSailing(grid){
+  grid.classList.add('activity-panel');
+  const rank=level(self.xp.Sailing??0);
+  const origin=nearestPort(avatars.get(id)?.target);
+  displayedPort=origin?.id;
+  const status=document.createElement('p');
+  status.textContent=self.voyage?'Sailing to '+self.voyage+'…':origin
+    ?'Departing from '+origin.name+'.'
+    :'Visit Elder’s Landing, south of town, to start sailing.';
+  grid.append(status);
+  for(const port of ports){
+    if(port===origin)continue;
+    const required=Math.max(port.level,origin?.level??1);
+    const seconds=Math.max(port.seconds,origin?.seconds??0);
+    const experience=Math.max(port.xp,origin?.xp??0);
+    const action=control('',()=>send({type:'sail',id:port.id}));
+    action.disabled=!origin||!!self.voyage||rank<required;
+    const name=document.createElement('strong');
+    name.textContent=port.name;
+    const detail=document.createElement('small');
+    detail.textContent='Level '+required+' · '+seconds+'s · '+experience+' Sailing XP';
+    action.append(name,detail);
+    grid.append(action);
+  }
+}
+
 function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;let title=document.createElement('b');title.textContent=tab==='Market'?'Grand Exchange':tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=t;b.textContent="";let art=document.createElement("span");art.className="itemart";let key=t.toLowerCase();art.innerHTML=itemArt(key);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Inventory'){Object.entries(self.inv).forEach(([k,v])=>cell(({Coins:'◉',Logs:'🪵',Ore:'◆',Fish:'🐟','Cooked fish':'🐟',Bones:'🦴',Herb:'🌿'}[k]||(k.includes('sword')?'⚔':k.includes('helm')?'⛑':'◇'))+' '+k+' ×'+v,()=>send({type:k==='Cooked fish'?'eat':k==='Bones'?'bury':'equip',item:k})));for(let i=Object.keys(self.inv).length;i<28;i++)cell('')}else if(tab==='Skills'){renderSkills(grid)}else if(tab==='Quest'){p.append(document.createElement('p')).textContent='First harvest: collect 5 logs ('+self.quest+'/5). Reward: 50 coins. • Elder quest: '+(['Speak to the Elder','Bring 3 Bones','Defeat Crypt guardian','Return to Elder','Complete'][self.story||0])+' • Slayer remaining: '+(self.assignment||0)}else if(tab==='Bank'){for(let k in self.inv)cell('Deposit '+k,()=>send({type:'bank',item:k}));for(let k in self.bank)cell('Take '+k+' '+self.bank[k],()=>send({type:'bank',item:k,withdraw:true}))}else if(tab==='Shop'){renderShop(grid,cell)}
 else if(tab==='Spellbook'){renderSpellbook(grid)}
-else if(tab==='Runecrafting'){
-  for(const [rune,{level:required}] of Object.entries(runes)){
-    const enough=level(self.xp.Runecrafting??0)>=required;
-    cell('Craft 5 '+rune+' · Lv '+required+(enough?' · 1 Ore':''),()=>send({type:'craftRune',item:rune}));
-  }
-}else if(tab==='Equipment'){for(let [k,v] of Object.entries(self.equip||{}))cell(k+': '+v,()=>send({type:'unequip',item:k}));cell('Change outfit',()=>send({type:'appearance'}))}else if(tab==='Combat'){
+else if(tab==='Runecrafting'){renderRunecrafting(grid)}
+else if(tab==='Sailing'){renderSailing(grid)}
+else if(tab==='Equipment'){for(let [k,v] of Object.entries(self.equip||{}))cell(k+': '+v,()=>send({type:'unequip',item:k}));cell('Change outfit',()=>send({type:'appearance'}))}else if(tab==='Combat'){
   const profile=combatWeapons[self.equip?.Weapon];
   if(profile)cell(profile.style+' · '+profile.range+' units');
   else for(const style of ['Attack','Strength','Defence'])cell((self.style===style?'✓ ':'')+style,()=>send({type:'style',style}));
@@ -687,7 +774,7 @@ function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   $('error').textContent='Connecting to world…';
   ws.onopen=signIn;
-  ws.onerror=()=>{$('error').textContent='Cannot reach world server. Check deployment and retry.'};ws.onclose=()=>{clearTimeout(offerTimer);$('tradeSeller').close();$('tradeBuyer').close();log('Disconnected.');$('error').textContent=joined?'Connection lost. Reconnecting…':'Connection closed. Retry when server is ready.';$('join').style.display='grid';if(joined)reconnectTimer=setTimeout(connect,Math.min(15000,1000*2**Math.min(retry++,4)))};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){joined=true;retry=0;$('error').textContent='';id=m.id;$('join').style.display='none';if(!targets.length)m.nodes.forEach(node);log('Welcome to Eldervale.')}if(m.type==='trade')reviewTrade(m);if(m.type==='projectile')startProjectile(m);if(m.type==='error'){joined=false;$('error').textContent=m.text;}if(m.type==='market'){self.offers=m.offers;renderPanel()}if(m.type==='leaderboard'){self.rows=m.rows;renderPanel()}if(m.type==='self'){self={...self,...m};renderPanel();updateVitals(self);surface.visible=self.zone!=='crypt';crypt.visible=!surface.visible;ground.material.color.set(surface.visible?0x71854b:0x24232b)}if(m.type==='panel'){tab=m.panel;renderPanel()}if(m.type==='chat')log(m.name+': '+m.text);if(m.type==='hit'&&m.zone===(self.zone||'surface')){let g=avatars.get(m.id)?.g??targets.find(g=>g.userData.id===m.id);if(g){let d=document.createElement('div');d.className='damage';d.textContent='−'+m.damage;let v=g.position.clone().add(new T.Vector3(0,2.5,0)).project(camera);const bounds=renderer.domElement.getBoundingClientRect();d.style.left=(bounds.left+(v.x+1)*bounds.width/2)+'px';d.style.top=(bounds.top+(1-v.y)*bounds.height/2)+'px';document.body.append(d);setTimeout(()=>d.remove(),800)}}if(m.type==='world'){for(const n of m.resources||[]){const g=targets.find(g=>g.userData.id===n.id);if(g){g.scale.setScalar(n.available?1:.35);}}for(let n of m.monsters||[]){let g=targets.find(g=>g.userData.id===n.id);if(g){g.userData.alive=n.hp>0;g.visible=n.hp>0&&(n.zone||'surface')===(self.zone||'surface');if(g.userData.hpbar)g.userData.hpbar.scale.x=Math.max(0,n.hp/n.max);g.position.x=n.x;g.position.z=n.z}}let seen=new Set();for(let p of m.players){seen.add(p.id);if(!avatars.has(p.id)){let a=avatar();a.g.position.set(p.x,0,p.z);avatars.set(p.id,a)}Object.assign(avatars.get(p.id),{target:p});}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g);avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me)updateVitals(me);}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(6,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(6,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);lastDist=0;if(gesture)return;const bounds=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2),camera);let hits=ray.intersectObjects(targets.filter(g=>g.visible),true);if(hits.length){let o=hits[0].object;while(o.userData.id===undefined&&o.parent)o=o.parent;if(e.button===2||Date.now()-held>500){let menu=$('actions');menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-155)+'px';menu.style.top=Math.min(e.clientY,innerHeight-90)+'px';$('interact').textContent='Interact: '+o.userData.label;$('interact').onclick=()=>{send({type:'act',id:o.userData.id});menu.hidden=true};return}send({type:'act',id:o.userData.id});return}let h=ray.intersectObject(ground)[0];if(h)send({type:'move',x:h.point.x,z:h.point.z})});function updateEquipment(avatar,player){
+  ws.onerror=()=>{$('error').textContent='Cannot reach world server. Check deployment and retry.'};ws.onclose=()=>{clearTimeout(offerTimer);$('tradeSeller').close();$('tradeBuyer').close();log('Disconnected.');$('error').textContent=joined?'Connection lost. Reconnecting…':'Connection closed. Retry when server is ready.';$('join').style.display='grid';if(joined)reconnectTimer=setTimeout(connect,Math.min(15000,1000*2**Math.min(retry++,4)))};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){joined=true;retry=0;$('error').textContent='';id=m.id;$('join').style.display='none';if(!targets.length)m.nodes.forEach(node);log('Welcome to Eldervale.')}if(m.type==='trade')reviewTrade(m);if(m.type==='projectile')startProjectile(m);if(m.type==='error'){joined=false;$('error').textContent=m.text;}if(m.type==='market'){self.offers=m.offers;renderPanel()}if(m.type==='leaderboard'){self.rows=m.rows;renderPanel()}if(m.type==='self'){self={...self,...m};renderPanel();updateVitals(self);surface.visible=self.zone!=='crypt';crypt.visible=!surface.visible;ground.material.color.set(surface.visible?0x71854b:0x24232b)}if(m.type==='panel'){tab=m.panel;renderPanel()}if(m.type==='chat')log(m.name+': '+m.text);if(m.type==='hit'&&m.zone===(self.zone||'surface')){let g=avatars.get(m.id)?.g??targets.find(g=>g.userData.id===m.id);if(g){let d=document.createElement('div');d.className='damage';d.textContent='−'+m.damage;let v=g.position.clone().add(new T.Vector3(0,2.5,0)).project(camera);const bounds=renderer.domElement.getBoundingClientRect();d.style.left=(bounds.left+(v.x+1)*bounds.width/2)+'px';d.style.top=(bounds.top+(1-v.y)*bounds.height/2)+'px';document.body.append(d);setTimeout(()=>d.remove(),800)}}if(m.type==='world'){for(const n of m.resources||[]){const g=targets.find(g=>g.userData.id===n.id);if(g){g.scale.setScalar(n.available?1:.35);}}for(let n of m.monsters||[]){let g=targets.find(g=>g.userData.id===n.id);if(g){g.userData.alive=n.hp>0;g.visible=n.hp>0&&(n.zone||'surface')===(self.zone||'surface');if(g.userData.hpbar)g.userData.hpbar.scale.x=Math.max(0,n.hp/n.max);g.position.x=n.x;g.position.z=n.z}}let seen=new Set();for(let p of m.players){seen.add(p.id);if(!avatars.has(p.id)){let a=avatar();a.g.position.set(p.x,0,p.z);avatars.set(p.id,a)}Object.assign(avatars.get(p.id),{target:p});}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g);avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me)updateVitals(me);if(tab==='Sailing'&&nearestPort(me)?.id!==displayedPort)renderPanel();}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(6,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(6,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);lastDist=0;if(gesture)return;const bounds=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2),camera);let hits=ray.intersectObjects(targets.filter(g=>g.visible),true);if(hits.length){let o=hits[0].object;while(o.userData.id===undefined&&o.parent)o=o.parent;if(e.button===2||Date.now()-held>500){let menu=$('actions');menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-155)+'px';menu.style.top=Math.min(e.clientY,innerHeight-90)+'px';$('interact').textContent='Interact: '+o.userData.label;$('interact').onclick=()=>{send({type:'act',id:o.userData.id});menu.hidden=true};return}send({type:'act',id:o.userData.id});return}let h=ray.intersectObject(ground)[0];if(h)send({type:'move',x:h.point.x,z:h.point.z})});function updateEquipment(avatar,player){
   const equip=player.equip??{};
   const weapon=equipment[equip.Weapon];
   const model=weapon?.model??(weapon?'sword':null);
@@ -755,7 +842,7 @@ function frame(t){requestAnimationFrame(frame);updateAssets(t);updateProjectiles
   }
   for(const target of targets){
     if(target.userData.zone===(self.zone||'surface')&&target.visible){
-      marker(target.position.x,target.position.z,1.55,target.userData.hpbar?'#d77c68':'#edc984');
+      marker(target.position.x,target.position.z,1.55,target.userData.hpbar?'#d77c68':(['Sailing','Essence','Runecrafting'].includes(target.userData.type)?'#9be0db':'#edc984'));
     }
   }
   for(const [playerId,avatar] of avatars){
