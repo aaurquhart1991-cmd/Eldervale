@@ -1,11 +1,12 @@
 import express from 'express';import {WebSocketServer} from 'ws';import {randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';import fs from 'node:fs';import pg from 'pg';
-import {armorTiers, blankRune, combatWeapons, equipment as gear, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, spells, starterSpell, talismans, trees} from './public/world-data.js';
+import {armorTiers, blankRune, combatWeapons, equipment as gear, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, skillLevel as level, spells, starterSpell, talismans, trees} from './public/world-data.js';
+import {buildings, entranceOffset, interiorBounds, quests} from './public/town-data.js';
 import {blocked, bound, clear, route} from './navigation.js';
 
 const pool=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL}):null;
 
 const app=express();app.use(express.static('public'));app.use('/three/addons',express.static('node_modules/three/examples/jsm'));
-app.use('/three',express.static('node_modules/three/build'));let healthy=true;app.get('/healthz',(req,res)=>res.status(healthy?200:503).json({ok:healthy}));const server=app.listen(process.env.PORT||3000,'0.0.0.0');const wss=new WebSocketServer({server,maxPayload:8192});const players=new Map();let db={accounts:{},offers:[]};try{db=JSON.parse(fs.readFileSync('world.json'))}catch{};if(pool){await pool.query('CREATE TABLE IF NOT EXISTS game_world (id integer PRIMARY KEY, data jsonb NOT NULL)');const r=await pool.query('SELECT data FROM game_world WHERE id=1');if(r.rows.length)db=r.rows[0].data;}const nodes=[];let nid=0;const node=(type,x,z,extra={})=>nodes.push({id:nid++,type,x,z,...extra});for(let i=0;i<24;i++)node('Woodcutting',-24+i%8*3,-12-Math.floor(i/8)*4);for(let i=0;i<12;i++)node('Mining',12+i%4*3,-12-Math.floor(i/4)*4);for(let i=0;i<8;i++)node('Fishing',-24+i*3,15);for(let i=0;i<12;i++)node('Combat',12+i%4*5,10+Math.floor(i/4)*5,{name:'Goblin',hp:18,max:18});for(let i=0;i<6;i++)node('Combat',42+i%3*5,-20+Math.floor(i/3)*6,{name:'Skeleton',hp:45,max:45});node('Combat',48,25,{name:'Crypt guardian',hp:160,max:160});node('Bank',-5,3);node('Shop',5,3);node('Market',0,8,{name:'Grand Exchange'});node('Quest',-8,8);node('Cooking',-12,5);node('Smithing',12,5);for(const [t,x,z] of [['Agility',-18,8],['Thieving',7,9],['Crafting',-9,12],['Herblore',-16,-5],['Farming',-18,-2],['Slayer',16,4]])node(t,x,z);node('Gate',28,28,{name:'Crypt entrance',destination:[48,32]});node('Gate',48,32,{name:'Crypt exit',destination:[28,28]});nodes.find(n=>n.name==='Crypt entrance').destination=[40,-12];nodes.find(n=>n.name==='Crypt entrance').zone='surface';nodes.find(n=>n.name==='Crypt exit').x=40;nodes.find(n=>n.name==='Crypt exit').z=-12;nodes.find(n=>n.name==='Crypt exit').zone='crypt';nodes.find(n=>n.name==='Crypt guardian').zone='crypt';nodes.find(n=>n.name==='Crypt guardian').x=48;nodes.find(n=>n.name==='Crypt guardian').z=-5;for(let i=0;i<6;i++)node('Combat',44+i%3*4,2+Math.floor(i/3)*5,{name:'Crypt skeleton',hp:45,max:45,zone:'crypt'});for(const [t,x,z] of [['Firemaking',-15,2],['Fletching',-12,10],['Runecrafting',20,-5],['Hunter',-20,-8],['Construction',18,3]])node(t,x,z);const zone=n=>n.zone||'surface';const same=(a,b)=>zone(a)===zone(b);nodes.find(n=>n.type==='Runecrafting').name='Runecrafting altar';
+app.use('/three',express.static('node_modules/three/build'));let healthy=true;app.get('/healthz',(req,res)=>res.status(healthy?200:503).json({ok:healthy}));const server=app.listen(process.env.PORT||3000,'0.0.0.0');const wss=new WebSocketServer({server,maxPayload:8192});const players=new Map();let db={accounts:{},offers:[]};try{db=JSON.parse(fs.readFileSync('world.json'))}catch{};if(pool){await pool.query('CREATE TABLE IF NOT EXISTS game_world (id integer PRIMARY KEY, data jsonb NOT NULL)');const r=await pool.query('SELECT data FROM game_world WHERE id=1');if(r.rows.length)db=r.rows[0].data;}const nodes=[];let nid=0;const node=(type,x,z,extra={})=>nodes.push({id:nid++,type,x,z,...extra});for(let i=0;i<24;i++)node('Woodcutting',-24+i%8*3,-12-Math.floor(i/8)*4);for(let i=0;i<12;i++)node('Mining',12+i%4*3,-12-Math.floor(i/4)*4);for(let i=0;i<8;i++)node('Fishing',-24+i*3,15);for(let i=0;i<12;i++)node('Combat',12+i%4*5,10+Math.floor(i/4)*5,{name:'Goblin',hp:18,max:18});for(let i=0;i<6;i++)node('Combat',42+i%3*5,-20+Math.floor(i/3)*6,{name:'Skeleton',hp:45,max:45});node('Combat',48,25,{name:'Crypt guardian',hp:160,max:160});node('Bank',-5,3);node('Shop',5,3);node('Market',0,8,{name:'Grand Exchange'});node('Quest',-8,8);node('Cooking',-12,5);node('Smithing',12,5);for(const [t,x,z] of [['Agility',-18,8],['Thieving',7,9],['Crafting',-9,12],['Herblore',-16,-9],['Farming',-18,-2],['Slayer',16,4]])node(t,x,z);node('Gate',28,28,{name:'Crypt entrance',destination:[48,32]});node('Gate',48,32,{name:'Crypt exit',destination:[28,28]});nodes.find(n=>n.name==='Crypt entrance').destination=[40,-12];nodes.find(n=>n.name==='Crypt entrance').zone='surface';nodes.find(n=>n.name==='Crypt exit').x=40;nodes.find(n=>n.name==='Crypt exit').z=-12;nodes.find(n=>n.name==='Crypt exit').zone='crypt';nodes.find(n=>n.name==='Crypt guardian').zone='crypt';nodes.find(n=>n.name==='Crypt guardian').x=48;nodes.find(n=>n.name==='Crypt guardian').z=-5;for(let i=0;i<6;i++)node('Combat',44+i%3*4,2+Math.floor(i/3)*5,{name:'Crypt skeleton',hp:45,max:45,zone:'crypt'});for(const [t,x,z] of [['Firemaking',-15,2],['Fletching',-12,10],['Runecrafting',20,-5],['Hunter',-20,-8],['Construction',18,3]])node(t,x,z);const zone=n=>n.zone||'surface';const same=(a,b)=>zone(a)===zone(b);nodes.find(n=>n.type==='Runecrafting').name='Runecrafting altar';
 for(const tree of nodes.filter(n=>n.type==='Woodcutting'))Object.assign(tree,{species:'Common',name:'Common tree (Lv 1)'});
 const groveOffsets = [[-12,8],[-16,15],[-8,18],[2,15],[10,13],[17,7],[-17,-6],[-9,-14],[6,-16],[14,-10]];
 for(const region of regions){
@@ -20,8 +21,19 @@ for(const region of regions){
   for(let i=0;i<5;i++)node('Woodcutting',x-23+i*5,z-24,{species:reserve,name:reserve+' tree (Lv '+trees[reserve].level+')'});
   for(let i=0;i<4;i++)node('Combat',x+23+i*5,z+12+i*3,{name:foe,hp,max:hp});
 }
+for(const [id,building] of Object.entries(buildings)){
+  const doorZ=building.z+entranceOffset;
+  node('Door',building.x,doorZ,{name:'Enter '+building.name,destination:[0,2.2],destinationZone:id});
+  node('Door',0,3.65,{name:'Leave '+building.name,zone:id,destination:[building.x,doorZ+.35],destinationZone:'surface'});
+  for(const {type,x,z,...fixture} of building.fixtures){
+    node(type,x,z,{...fixture,zone:id});
+  }
+}
+const roomOf=p=>Object.hasOwn(buildings,zone(p))?buildings[zone(p)]:null;
+const clamp=(value,radius)=>Math.max(-radius,Math.min(radius,value));
+
 const navigate=(p,x,z)=>{
-  p.path=route(p.x,p.z,x,z);
+  p.path=roomOf(p)?[[x,z]]:route(p.x,p.z,x,z);
   const next=p.path.shift();
   p.tx=next?.[0]??p.x;
   p.tz=next?.[1]??p.z;
@@ -29,7 +41,7 @@ const navigate=(p,x,z)=>{
 for(const [x,z] of [[25,-13],[26,-17],[27,-21]])node('Essence',x,z,{name:'Rune essence vein'});
 for(const port of ports)node('Sailing',port.x,port.z,{name:port.name});
 
-const level=x=>{let sum=0;for(let l=1;l<99;l++){sum+=Math.floor(l+300*2**(l/7));if(x<Math.floor(sum/4))return l}return 99};const send=(p,o)=>{if(p.ws.readyState===1)p.ws.send(JSON.stringify(o))};const broadcast=o=>players.forEach(p=>send(p,o));const msg=(p,text)=>send(p,{type:'chat',name:'System',text});const add=(p,k,n=1)=>{if(!p.inv[k]&&Object.keys(p.inv).length>=28)return false;p.inv[k]=(p.inv[k]||0)+n;return true};const take=(p,k,n=1)=>{if((p.inv[k]||0)<n)return false;if(!(p.inv[k]-=n))delete p.inv[k];return true};const state=p=>send(p,{type:'self',id:p.id,inv:p.inv,bank:p.bank,xp:p.xp,hp:p.hp,quest:p.quest,equip:p.equip,spell:p.spell??starterSpell,voyage:p.voyage?.port.name??null,style:p.style,clan:p.clan,prayer:p.prayer,appearance:p.appearance,friends:p.friends||[],zone:zone(p),energy:p.energy??100,prayerPoints:p.prayerPoints??10,story:p.story||0,assignment:p.assignment||0,run:!!p.run});const xp=(p,k,n)=>p.xp[k]=(p.xp[k]||0)+n;const near=(p,t)=>nodes.some(n=>same(p,n)&&n.type===t&&Math.hypot(n.x-p.x,n.z-p.z)<3);const save=p=>{const {ws,id,target,tx,tz,next,last,path,trade,repath,rootUntil,slowUntil,controlUntil,voyage,...data}=p;db.accounts[p.name.toLowerCase()].data=data};let writing=false;const flush=async()=>{if(writing)return;writing=true;try{players.forEach(save);const data=JSON.stringify(db);if(pool)await pool.query('INSERT INTO game_world(id,data) VALUES(1,$1::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data',[data]);else{fs.writeFileSync('world.tmp',data);fs.renameSync('world.tmp','world.json')}healthy=true}catch(e){healthy=false;console.error('Save failed',e.message)}finally{writing=false}};const hash=(s,salt)=>scryptSync(s,salt,32).toString('hex');const market=p=>send(p,{type:'market',offers:db.offers.map(({id,item,qty,price,owner})=>({id,item,qty,price,owner,mine:owner.toLowerCase()===p.name.toLowerCase()}))});
+const send=(p,o)=>{if(p.ws.readyState===1)p.ws.send(JSON.stringify(o))};const broadcast=o=>players.forEach(p=>send(p,o));const msg=(p,text)=>send(p,{type:'chat',name:'System',text});const add=(p,k,n=1)=>{if(!p.inv[k]&&Object.keys(p.inv).length>=28)return false;p.inv[k]=(p.inv[k]||0)+n;return true};const take=(p,k,n=1)=>{if((p.inv[k]||0)<n)return false;if(!(p.inv[k]-=n))delete p.inv[k];return true};const state=p=>send(p,{type:'self',id:p.id,inv:p.inv,bank:p.bank,xp:p.xp,hp:p.hp,quest:p.quest,questLog:p.questLog??{},questClues:p.questClues??{},equip:p.equip,spell:p.spell??starterSpell,voyage:p.voyage?.port.name??null,style:p.style,clan:p.clan,prayer:p.prayer,appearance:p.appearance,friends:p.friends||[],zone:zone(p),energy:p.energy??100,prayerPoints:p.prayerPoints??10,story:p.story||0,assignment:p.assignment||0,run:!!p.run});const xp=(p,k,n)=>p.xp[k]=(p.xp[k]||0)+n;const near=(p,t)=>nodes.some(n=>same(p,n)&&n.type===t&&Math.hypot(n.x-p.x,n.z-p.z)<3);const save=p=>{const {ws,id,target,tx,tz,next,last,path,trade,repath,rootUntil,slowUntil,controlUntil,voyage,...data}=p;db.accounts[p.name.toLowerCase()].data=data};let writing=false;const flush=async()=>{if(writing)return;writing=true;try{players.forEach(save);const data=JSON.stringify(db);if(pool)await pool.query('INSERT INTO game_world(id,data) VALUES(1,$1::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data',[data]);else{fs.writeFileSync('world.tmp',data);fs.renameSync('world.tmp','world.json')}healthy=true}catch(e){healthy=false;console.error('Save failed',e.message)}finally{writing=false}};const hash=(s,salt)=>scryptSync(s,salt,32).toString('hex');const market=p=>send(p,{type:'market',offers:db.offers.map(({id,item,qty,price,owner})=>({id,item,qty,price,owner,mine:owner.toLowerCase()===p.name.toLowerCase()}))});
 const distance = (player,target)=>Math.hypot(target.x-player.x,target.z-player.z);
 const meleeStyles = ['Attack','Strength','Defence'];
 const wilderness = p=>zone(p)==='surface'&&p.x>35&&p.x<60&&Math.abs(p.z)<34;
@@ -115,6 +127,13 @@ function strikeMonster(p,n,style,bonus){
   const now=Date.now();
   const hit=1+Math.floor(Math.random()*(3+bonus+level(p.xp[style]||0)/2));
   n.hp-=hit;
+  if(n.dummy){
+    xp(p,style,Math.min(hit*2,15));
+    if(n.hp<=0)n.respawn=now+1800;
+    broadcast({type:'hit',zone:zone(p),id:n.id,from:p.id,style,damage:hit});
+    state(p);
+    return;
+  }
   n.aggressor=p.id;
   n.aggroUntil=now+6000;
   broadcast({type:'hit',zone:zone(p),id:n.id,from:p.id,style,damage:hit});
@@ -122,6 +141,7 @@ function strikeMonster(p,n,style,bonus){
   xp(p,'Hitpoints',hit*2);
   if(n.hp<=0){
     n.respawn=now+9000;
+    if(n.name==='Crypt skeleton'&&p.questClues?.['last-lantern']?.includes('journal'))recordClue(p,'last-lantern','guard');
     xp(p,'Slayer',n.max);
     if(p.assignment>0&&!--p.assignment){
       xp(p,'Slayer',150);
@@ -164,6 +184,73 @@ function strikeMonster(p,n,style,bonus){
     }
   }
   state(p);
+}
+
+function trainAt(player,station){
+  const {skill,level:required,input,count,output,xp:experience}=station;
+  if(level(player.xp[skill]||0)<required){
+    msg(player,station.name+' requires '+skill+' level '+required+'.');
+    player.target=null;
+    return;
+  }
+  if((player.inv[input]??0)<count||
+     (!player.inv[output]&&Object.keys(player.inv).length>=28&&player.inv[input]!==count)){
+    msg(player,'Bring '+count+' × '+input+' and space for '+output+'.');
+    player.target=null;
+    return;
+  }
+  take(player,input,count);
+  add(player,output);
+  xp(player,skill,experience);
+}
+
+function recordClue(player,id,clue){
+  if(player.questLog?.[id]!==1){
+    if(clue==='journal')msg(player,'Speak to Archivist Rowan about the field journal.');
+    return;
+  }
+  player.questClues??={};
+  player.questClues[id]??=[];
+  const clues=player.questClues[id];
+  if(clues.includes(clue))return;
+  clues.push(clue);
+  msg(player,clue==='journal'
+    ?'The journal names the skeleton patrol in the crypt.'
+    :'You defeated a crypt patrol. Return to the Lantern Archive.');
+}
+
+function advanceQuest(player,id){
+  const quest=quests[id];
+  const log=player.questLog??={};
+  if(log[id]===2){msg(player,quest.giver+': '+quest.ending);return}
+  if(quest.previous&&log[quest.previous]!==2){
+    msg(player,'Complete '+quests[quest.previous].title+' first.');
+    return;
+  }
+  if(!log[id]){
+    log[id]=1;
+    msg(player,quest.giver+': '+quest.intro);
+    msg(player,'Quest started: '+quest.title+'. '+quest.objective);
+    send(player,{type:'panel',panel:'Quest'});
+    return;
+  }
+  const items=Object.entries(quest.items??{});
+  if(quest.skill&&level(player.xp[quest.skill]||0)<quest.level||
+     items.some(([item,count])=>(player.inv[item]??0)<count)||
+     quest.clues?.some(clue=>!player.questClues?.[id]?.includes(clue))){
+    msg(player,quest.objective);
+    return;
+  }
+  for(const [item,count] of items)take(player,item,count);
+  if(!add(player,'Coins',quest.rewards.coins)){
+    player.bank.Coins=(player.bank.Coins||0)+quest.rewards.coins;
+    msg(player,'The coin reward was deposited in your bank.');
+  }
+  for(const [skill,amount] of Object.entries(quest.rewards.xp))xp(player,skill,amount);
+  log[id]=2;
+  msg(player,quest.giver+': '+quest.ending);
+  msg(player,'Quest complete: '+quest.title+'.');
+  send(player,{type:'panel',panel:'Quest'});
 }
 
 function refineRunes(player,ingredient,product,qty,experience){
@@ -237,7 +324,9 @@ if(Date.now()-(ws.lastLogin||0)<1000){
 }
 ws.lastLogin=Date.now();let name=String(m.name||'').trim(),pass=String(m.password||'');if(!/^[a-zA-Z0-9_ ]{3,18}$/.test(name)||pass.length<8||pass.length>128){ws.send(JSON.stringify({type:'error',text:'Use a 3–18 character name and password of at least 8 characters.'}));return}let key=name.toLowerCase();if(['constructor','prototype','__proto__'].includes(key))return ws.close();let a=db.accounts[key];if(a&&!timingSafeEqual(Buffer.from(a.hash,'hex'),Buffer.from(hash(pass,a.salt),'hex'))){ws.send(JSON.stringify({type:'error',text:'Incorrect password'}));return}if([...players.values()].some(q=>q.name.toLowerCase()===key))return ws.close();if(!a){let salt=randomUUID();a=db.accounts[key]={salt,hash:hash(pass,salt),data:{}}}p={name,x:0,z:0,inv:{Coins:100,'Bronze sword':1,'Air rune':10,'Spark rune':10},bank:{},xp:{},hp:20,quest:0,equip:{},style:'Attack',clan:'',prayer:false,appearance:0,...a.data,id:randomUUID(),ws};p.tx=p.x;p.tz=p.z;players.set(p.id,p);send(p,{type:'welcome',id:p.id,nodes});state(p);return}if(Date.now()-(p.last||0)<60)return;p.last=Date.now();
 if(p.voyage&&!['chat','leaderboard','friend','clan'].includes(m.type))return;
-let k=String(m.item||'');if(['__proto__','constructor','prototype'].includes(k))return;switch(m.type){case 'move':if(Number.isFinite(m.x)&&Number.isFinite(m.z)){p.tx=zone(p)==='crypt'?Math.max(38,Math.min(54,m.x)):bound(m.x);p.tz=zone(p)==='crypt'?Math.max(-14,Math.min(10,m.z)):bound(m.z);p.target=null;navigate(p,p.tx,p.tz)}break;case 'act':{let n=nodes.find(n=>n.id===m.id);if(n&&same(p,n)){p.target=n;
+let k=String(m.item||'');if(['__proto__','constructor','prototype'].includes(k))return;switch(m.type){case 'move':if(Number.isFinite(m.x)&&Number.isFinite(m.z)){const room=roomOf(p);
+p.tx=room?clamp(m.x,interiorBounds.x):zone(p)==='crypt'?Math.max(38,Math.min(54,m.x)):bound(m.x);
+p.tz=room?clamp(m.z,interiorBounds.z):zone(p)==='crypt'?Math.max(-14,Math.min(10,m.z)):bound(m.z);p.target=null;navigate(p,p.tx,p.tz)}break;case 'act':{let n=nodes.find(n=>n.id===m.id);if(n&&same(p,n)){p.target=n;
 if(n.type==='Combat'){p.path=[];p.tx=p.x;p.tz=p.z;p.repath=0;}
 else navigate(p,n.x,n.z)}break}case 'travel':{
   const destination=regions.find(region=>region.id===m.id);
@@ -300,7 +389,11 @@ case 'style':if(meleeStyles.includes(m.style))p.style=m.style;break;case 'appear
   const {slot,level:required}=gear[k];
   const skill=gear[k].skill??(slot==='Weapon'?'Attack':'Defence');
   if(level(p.xp[skill]||0)<required){msg(p,k+' requires '+skill+' level '+required+'.');break}
-  let old=p.equip[slot];take(p,k);if(old&&!add(p,old)){add(p,k);break}p.equip[slot]=k}break;case 'unequip':if(p.equip[k]&&add(p,p.equip[k]))delete p.equip[k];break;case 'eat':if(take(p,'Cooked fish'))p.hp=Math.min(20+level(p.xp.Hitpoints||0)-1,p.hp+8);break;case 'bank':if(near(p,'Bank')){let from=m.withdraw?p.bank:p.inv,to=m.withdraw?p.inv:p.bank;if(Object.hasOwn(from,k)&&(to===p.bank||to[k]||Object.keys(to).length<28)){to[k]=(to[k]||0)+from[k];delete from[k]}}break;case 'sell':if(near(p,'Shop')&&['Ore','Fish','Cooked fish','Bones',...Object.values(trees).map(tree=>tree.item)].includes(k)&&p.inv[k]&&(p.inv.Coins||Object.keys(p.inv).length<28)){let n=p.inv[k];take(p,k,n);add(p,'Coins',n*Math.max(3,Object.values(trees).find(tree=>tree.item===k)?.level??0))}break;case 'buy':if(near(p,'Shop')&&Object.hasOwn(gear,k)&&gear[k].shopPrice&&(p.inv[k]||Object.keys(p.inv).length<28)&&take(p,'Coins',gear[k].shopPrice))add(p,k);break;case 'bury':if(take(p,'Bones')){xp(p,'Prayer',30);p.prayerPoints=Math.min(10,(p.prayerPoints??10)+2)}break;case 'friend':{let name=String(m.name||'').trim().toLowerCase();if(Object.hasOwn(db.accounts,name)&&name!==p.name.toLowerCase()){p.friends??=[];if(!p.friends.includes(name)&&p.friends.length<100)p.friends.push(name)}break}case 'trade':postTrade(p,m,k);break;
+  let old=p.equip[slot];take(p,k);if(old&&!add(p,old)){add(p,k);break}p.equip[slot]=k}break;case 'unequip':if(p.equip[k]&&add(p,p.equip[k]))delete p.equip[k];break;case 'eat':{
+  const food=k==='Smoked fish'?'Smoked fish':'Cooked fish';
+  if(take(p,food))p.hp=Math.min(19+level(p.xp.Hitpoints||0),p.hp+(food==='Smoked fish'?12:8));
+  break;
+}case 'bank':if(near(p,'Bank')){let from=m.withdraw?p.bank:p.inv,to=m.withdraw?p.inv:p.bank;if(Object.hasOwn(from,k)&&(to===p.bank||to[k]||Object.keys(to).length<28)){to[k]=(to[k]||0)+from[k];delete from[k]}}break;case 'sell':if(near(p,'Shop')&&['Ore','Fish','Cooked fish','Bones',...Object.values(trees).map(tree=>tree.item)].includes(k)&&p.inv[k]&&(p.inv.Coins||Object.keys(p.inv).length<28)){let n=p.inv[k];take(p,k,n);add(p,'Coins',n*Math.max(3,Object.values(trees).find(tree=>tree.item===k)?.level??0))}break;case 'buy':if(near(p,'Shop')&&Object.hasOwn(gear,k)&&gear[k].shopPrice&&(p.inv[k]||Object.keys(p.inv).length<28)&&take(p,'Coins',gear[k].shopPrice))add(p,k);break;case 'bury':if(take(p,'Bones')){xp(p,'Prayer',30);p.prayerPoints=Math.min(10,(p.prayerPoints??10)+2)}break;case 'friend':{let name=String(m.name||'').trim().toLowerCase();if(Object.hasOwn(db.accounts,name)&&name!==p.name.toLowerCase()){p.friends??=[];if(!p.friends.includes(name)&&p.friends.length<100)p.friends.push(name)}break}case 'trade':postTrade(p,m,k);break;
 case 'acceptTrade':settleTrade(p,m.offerId,true);break;
 case 'declineTrade':settleTrade(p,m.offerId,false);break;
 case 'clan':p.clan=String(m.clan||'').slice(0,20);break;case 'leaderboard':send(p,{type:'leaderboard',rows:Object.values(db.accounts).map(a=>({name:a.data.name||'New adventurer',xp:Object.values(a.data.xp||{}).reduce((a,b)=>a+b,0)})).sort((a,b)=>b.xp-a.xp).slice(0,20)});break;case 'market':
@@ -382,7 +475,7 @@ case 'pvp':{
   break;
 }}
 state(p)});ws.on('close',()=>{if(p){save(p);players.delete(p.id)}})});
-setInterval(()=>{let now=Date.now();for(let n of nodes)if(n.type==='Combat'){if(n.hp<=0&&now>n.respawn)n.hp=n.max;if(n.hp>0){n.home??=[n.x,n.z];const aggressor=now<n.aggroUntil?players.get(n.aggressor):null;
+setInterval(()=>{let now=Date.now();for(let n of nodes)if(n.type==='Combat'){if(n.hp<=0&&now>n.respawn)n.hp=n.max;if(n.hp>0&&!n.dummy){n.home??=[n.x,n.z];const aggressor=now<n.aggroUntil?players.get(n.aggressor):null;
 let q=aggressor&&!aggressor.voyage&&same(aggressor,n)&&Math.hypot(aggressor.x-n.home[0],aggressor.z-n.home[1])<16
   ?aggressor
   :[...players.values()].find(p=>!p.voyage&&same(p,n)&&distance(p,n)<5&&Math.hypot(p.x-n.home[0],p.z-n.home[1])<8);let [x,z]=q?[q.x,q.z]:n.home;let d=Math.hypot(x-n.x,z-n.z);if(d>1.2&&!blocked(n.x+(x-n.x)/d*.08,n.z+(z-n.z)/d*.08)){n.x+=(x-n.x)/d*.08;n.z+=(z-n.z)/d*.08}if(q&&d<1.5&&q.target!==n&&now>(n.attack||0)){n.attack=now+1800;q.hp-=n.max>100?5:1;if(q.hp<=0){q.hp=20;q.zone='surface';q.x=q.z=q.tx=q.tz=0;q.path=[];q.target=null}state(q)}}}for(let p of players.values()){
@@ -397,9 +490,14 @@ let q=aggressor&&!aggressor.voyage&&same(aggressor,n)&&Math.hypot(aggressor.x-n.
     continue;
   }
   p.energy=Math.max(0,Math.min(100,(p.energy??100)+(p.run&&Math.hypot(p.tx-p.x,p.tz-p.z)>.15?-.45:.12)));if(p.prayer){p.prayerPoints=Math.max(0,(p.prayerPoints??10)-.025);if(!p.prayerPoints)p.prayer=false}if(Math.hypot(p.tx-p.x,p.tz-p.z)<.16&&p.path?.length){[p.tx,p.tz]=p.path.shift()}let dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz);if(d>.15){const movement=p.run&&(p.energy??100)>0 ? .43 : .26;
-let s=now<(p.rootUntil??0)?0:Math.min(d,movement*(now<(p.slowUntil??0) ? .48 : 1)),x=p.x+dx/d*s,z=p.z+dz/d*s;if(!blocked(x,z)){p.x=x;p.z=z}else if(!blocked(x,p.z))p.x=x;else if(!blocked(p.x,z))p.z=z;else{p.tx=p.x;p.tz=p.z;p.target=null}}let n=p.target;if(n?.type==='Combat'){
+let s=now<(p.rootUntil??0)?0:Math.min(d,movement*(now<(p.slowUntil??0) ? .48 : 1)),x=p.x+dx/d*s,z=p.z+dz/d*s;if(roomOf(p)||!blocked(x,z)){p.x=x;p.z=z}else if(!blocked(x,p.z))p.x=x;else if(!blocked(p.x,z))p.z=z;else{p.tx=p.x;p.tz=p.z;p.target=null}}let n=p.target;if(n?.type==='Combat'){
   if(n.hp<=0){p.target=null;p.path=[];p.tx=p.x;p.tz=p.z;continue}
   const profile=combatProfile(p);
+  if(n.dummy&&level(p.xp[profile.style]||0)>=10){
+    p.target=null;p.path=[];p.tx=p.x;p.tz=p.z;
+    msg(p,'Practice dummies train '+profile.style+' through level 9.');
+    continue;
+  }
   if(!canReach(p,n,profile)){
     if(now>(p.repath||0)){p.repath=now+500;navigate(p,n.x,n.z)}
     continue;
@@ -415,7 +513,19 @@ let s=now<(p.rootUntil??0)?0:Math.min(d,movement*(now<(p.slowUntil??0) ? .48 : 1
   continue;
 }if(n?.type==='Woodcutting'&&level(p.xp.Woodcutting||0)<trees[n.species].level){
   p.target=null;msg(p,n.name+' requires Woodcutting level '+trees[n.species].level+'.');continue;
-}if(n?.depletedUntil>now){p.target=null;msg(p,'Resource depleted.');continue}if(!n||Math.hypot(n.x-p.x,n.z-p.z)>1.8||now<(p.next||0))continue;p.next=now+1200;if(n.type==='Gate'){if(now<(p.rootUntil??0)){p.target=null;continue}p.zone=zone(n)==='crypt'?'surface':'crypt';[p.x,p.z]=n.destination;p.tx=p.x;p.tz=p.z;p.path=[];p.target=null}else if(['Firemaking','Fletching','Hunter','Construction'].includes(n.type)){const recipes={Firemaking:['Logs',null],Fletching:['Logs','Arrow shafts'],Construction:['Logs',null]};let r=recipes[n.type];if(r){if(!p.inv[r[0]]||(r[1]&&!p.inv[r[1]]&&Object.keys(p.inv).length>=28&&p.inv[r[0]]>1)){p.target=null;msg(p,'Requires '+r[0]+' and inventory space');continue}take(p,r[0]);if(r[1])add(p,r[1])}else if(!add(p,'Hide')){p.target=null;continue}xp(p,n.type,30)}else if(['Agility','Thieving','Crafting','Herblore','Farming','Slayer'].includes(n.type)){let recipes={Crafting:['Logs','Carved charm'],Herblore:['Herb','Tonic']};let r=recipes[n.type];if(r){if(!p.inv[r[0]]||(!p.inv[r[1]]&&Object.keys(p.inv).length>=28&&p.inv[r[0]]>1)){p.target=null;msg(p,'Requires '+r[0]);continue}take(p,r[0]);add(p,r[1])}else if(n.type==='Farming')add(p,'Herb');else if(n.type==='Thieving')add(p,'Coins',2);else if(n.type==='Slayer'){p.target=null;p.assignment=p.assignment||5;msg(p,'Slayer assignment: defeat '+p.assignment+' monsters.');continue}xp(p,n.type,20)}else if(['Bank','Shop','Market','Quest','Waystone','Runecrafting','Sailing'].includes(n.type)){send(p,{type:'panel',panel:n.type==='Waystone'?'Atlas':n.type});if(n.type==='Market')market(p);if(n.type==='Quest'){if(!p.story){p.story=1;msg(p,'Elder: Bring me 3 Bones from the goblins.')}else if(p.story===1&&p.inv.Bones>=3&&(p.inv.Coins||Object.keys(p.inv).length<28||p.inv.Bones===3)){take(p,'Bones',3);add(p,'Coins',100);p.story=2;msg(p,'Elder: Now defeat the Crypt guardian.')}else if(p.story===3&&(p.inv.Coins||Object.keys(p.inv).length<28)){add(p,'Coins',500);p.story=4;msg(p,'Elder: You saved Eldervale!')}}p.target=null}else if(n.type==='Cooking'){if(p.inv.Fish&&(p.inv['Cooked fish']||Object.keys(p.inv).length<28||p.inv.Fish===1)){take(p,'Fish');add(p,'Cooked fish');xp(p,'Cooking',35)}else p.target=null}else if(n.type==='Smithing'){if(p.inv.Ore&&(p.inv['Bronze sword']||Object.keys(p.inv).length<28||p.inv.Ore===1)){take(p,'Ore');add(p,'Bronze sword');xp(p,'Smithing',40)}else p.target=null}else{const tree=n.type==='Woodcutting'?trees[n.species]:null;
+}if(n?.depletedUntil>now){p.target=null;msg(p,'Resource depleted.');continue}if(!n||Math.hypot(n.x-p.x,n.z-p.z)>1.8||now<(p.next||0))continue;p.next=now+1200;if(n.type==='Gate'||n.type==='Door'){if(now<(p.rootUntil??0)){p.target=null;continue}p.zone=n.destinationZone??(zone(n)==='crypt'?'surface':'crypt');[p.x,p.z]=n.destination;p.tx=p.x;p.tz=p.z;p.path=[];p.target=null;
+if(n.type==='Door'){
+  send(p,{type:'panel',panel:'Inventory'});
+  msg(p,roomOf(p)?'Entered '+roomOf(p).name+'.':'Returned to Elder’s Cross.');
+}
+}else if(n.type==='Training'){
+  trainAt(p,n);
+}else if(n.type==='QuestGiver'||n.type==='QuestSite'||n.type==='Lore'){
+  if(n.type==='QuestGiver')advanceQuest(p,n.questId);
+  else if(n.type==='QuestSite')recordClue(p,n.questId,n.clue);
+  else msg(p,n.text);
+  p.target=null;
+}else if(['Firemaking','Fletching','Hunter','Construction'].includes(n.type)){const recipes={Firemaking:['Logs',null],Fletching:['Logs','Arrow shafts'],Construction:['Logs',null]};let r=recipes[n.type];if(r){if(!p.inv[r[0]]||(r[1]&&!p.inv[r[1]]&&Object.keys(p.inv).length>=28&&p.inv[r[0]]>1)){p.target=null;msg(p,'Requires '+r[0]+' and inventory space');continue}take(p,r[0]);if(r[1])add(p,r[1])}else if(!add(p,'Hide')){p.target=null;continue}xp(p,n.type,30)}else if(['Agility','Thieving','Crafting','Herblore','Farming','Slayer'].includes(n.type)){let recipes={Crafting:['Logs','Carved charm'],Herblore:['Herb','Tonic']};let r=recipes[n.type];if(r){if(!p.inv[r[0]]||(!p.inv[r[1]]&&Object.keys(p.inv).length>=28&&p.inv[r[0]]>1)){p.target=null;msg(p,'Requires '+r[0]);continue}take(p,r[0]);add(p,r[1])}else if(n.type==='Farming')add(p,'Herb');else if(n.type==='Thieving')add(p,'Coins',2);else if(n.type==='Slayer'){p.target=null;p.assignment=p.assignment||5;msg(p,'Slayer assignment: defeat '+p.assignment+' monsters.');continue}xp(p,n.type,20)}else if(['Bank','Shop','Market','Quest','Waystone','Runecrafting','Sailing'].includes(n.type)){send(p,{type:'panel',panel:n.type==='Waystone'?'Atlas':n.type});if(n.type==='Market')market(p);if(n.type==='Shop'&&n.greeting)msg(p,n.greeting);if(n.type==='Quest'){if(!p.story){p.story=1;msg(p,'Elder: Bring me 3 Bones from the goblins.')}else if(p.story===1&&p.inv.Bones>=3&&(p.inv.Coins||Object.keys(p.inv).length<28||p.inv.Bones===3)){take(p,'Bones',3);add(p,'Coins',100);p.story=2;msg(p,'Elder: Now defeat the Crypt guardian.')}else if(p.story===3&&(p.inv.Coins||Object.keys(p.inv).length<28)){add(p,'Coins',500);p.story=4;msg(p,'Elder: You saved Eldervale!')}}p.target=null}else if(n.type==='Cooking'){if(p.inv.Fish&&(p.inv['Cooked fish']||Object.keys(p.inv).length<28||p.inv.Fish===1)){take(p,'Fish');add(p,'Cooked fish');xp(p,'Cooking',35)}else p.target=null}else if(n.type==='Smithing'){if(p.inv.Ore&&(p.inv['Bronze sword']||Object.keys(p.inv).length<28||p.inv.Ore===1)){take(p,'Ore');add(p,'Bronze sword');xp(p,'Smithing',40)}else p.target=null}else{const tree=n.type==='Woodcutting'?trees[n.species]:null;
 const essence=n.type==='Essence';
 const item=tree?.item??{Mining:'Ore',Fishing:'Fish',Essence:runeEssence}[n.type];
 if(item&&add(p,item,essence?4:1)){n.uses=(n.uses||0)+1;if(n.uses>=3){n.uses=0;n.depletedUntil=now+12000;p.target=null}xp(p,essence?'Mining':n.type,essence?18:(tree?.xp??25));if(n.type==='Woodcutting'&&p.quest<5){p.quest++;if(p.quest===5){add(p,'Coins',50);msg(p,'Quest complete!')}}}}state(p)}broadcast({type:'world',players:[...players.values()].map(({id,name,x,z,target,equip,appearance,clan,zone,style,energy,prayerPoints})=>({id,name,x,z,action:target?.type,equip,appearance,clan,zone,style,energy,prayerPoints})),resources:nodes.filter(n=>['Woodcutting','Mining','Fishing','Essence'].includes(n.type)).map(n=>({id:n.id,available:!(n.depletedUntil>now)})),monsters:nodes.filter(n=>n.type==='Combat').map(({id,hp,max,x,z,zone})=>({id,hp,max,x,z,zone}))})},100);setInterval(flush,5000);process.on('SIGTERM',async()=>{while(writing)await new Promise(r=>setTimeout(r,50));await flush();if(pool)await pool.end();process.exit(0)});

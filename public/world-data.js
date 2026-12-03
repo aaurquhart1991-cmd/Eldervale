@@ -157,3 +157,12 @@ export const ports = [
   {id:'cinder-anchorage',name:'Cinder Anchorage',x:-548,z:1584,level:6,seconds:16,xp:220},
   {id:'starfall-pier',name:'Starfall Pier',x:1364,z:1156,level:15,seconds:22,xp:420},
 ];
+
+export function skillLevel(experience){
+  let points=0;
+  for(let level=1;level<99;level++){
+    points+=Math.floor(level+300*2**(level/7));
+    if(experience<Math.floor(points/4))return level;
+  }
+  return 99;
+}

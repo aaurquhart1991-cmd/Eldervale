@@ -335,3 +335,14 @@ button:hover { border-color: #ffe1a0; }
 .activity-panel button { display: grid; gap: 3px; text-align: left; font-size: .77rem; }
 .activity-panel button:disabled { opacity: .65; cursor: default; }
 .activity-panel small { color: #c4cfc7; }
+
+.activity-panel article {
+  display: grid;
+  gap: 3px;
+  padding: 7px;
+  border: 1px solid #667368;
+  border-radius: 3px;
+  background: #233133;
+}
+.activity-panel article strong { color: #efcf91; font: bold .87rem Georgia, serif; }
+.activity-panel article p { margin: 2px 0; }

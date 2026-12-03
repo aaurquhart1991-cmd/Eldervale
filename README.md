@@ -34,3 +34,14 @@ The Skills panel tracks 24 skills. The existing Runecrafting XP remains valid.
 3. Buy a matching talisman under **Shop → Talismans**. Return to the altar and attune the blanks. One blank becomes one rune, and the talisman stays in your inventory. Each rune has a Runecrafting level requirement.
 
 Start hands-off training voyages at **Elder’s Landing**, south of town. The Atlas lists all four docks. Sail to Willowmere Quay at level 1, Cinder Anchorage at level 6, and Starfall Pier at level 15. The voyage awards Sailing XP on arrival.
+
+## Town interiors and quests
+
+Open **Atlas → Town buildings** to walk to and enter a building at Elder’s Cross. Leave through the marked interior door.
+
+- **Wren & Wick Provisions** has a shopkeeper who sells equipment, runes, and talismans.
+- **Cinderbeam Forge**, **The Kettle & Ash**, **Copperhand Workshop**, and **Willowglass Apothecary** have material-based training stations with level requirements.
+- **Gatewatch Drill Hall** has a practice dummy for combat skills below level 10. Normal casting costs apply.
+- **The Lantern Archive** has town lore and a field journal that leads into the crypt.
+
+Speak to a quest giver to start one of five new Eldervale quests. The Quest panel tracks prerequisites, objectives, and completion. Skills share the level 1–99 XP curve and use Eldervale’s training rules.

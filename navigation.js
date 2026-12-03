@@ -1,7 +1,8 @@
+import {buildings} from './public/town-data.js';
 import {worldRadius} from './public/world-data.js';
 
 const obstacles = [
-  ...[-10,-5,5,10].map(x=>[x-2.2,-7.2,x+2.2,-2.8]),
+  ...Object.values(buildings).map(({x,z})=>[x-2.2,z-2.2,x+2.2,z+2.2]),
   [-23,16,-1,24],
 ];
 
