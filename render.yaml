@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: eldervale
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eldervale-db
+          property: connectionString
+databases:
+  - name: eldervale-db
+    plan: basic-256mb
