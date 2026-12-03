@@ -45,3 +45,9 @@ Open **Atlas → Town buildings** to walk to and enter a building at Elder’s C
 - **The Lantern Archive** has town lore and a field journal that leads into the crypt.
 
 Speak to a quest giver to start one of five new Eldervale quests. The Quest panel tracks prerequisites, objectives, and completion. Skills share the level 1–99 XP curve and use Eldervale’s training rules.
+
+## World map and camera
+
+Tap **Map** or the minimap to open the full-screen world map. Drag to pan, pinch or use the zoom controls, search the location list, or use **My location** to center on your character. **Atlas** still lists waystone destinations and town buildings.
+
+The world uses an orthographic camera, original pixel textures, and shared road geometry across the scene and both maps. On portrait phones, chat and the current panel start collapsed so the world fills the screen.

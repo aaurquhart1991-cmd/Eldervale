@@ -263,27 +263,6 @@ button:hover { border-color: #ffe1a0; }
 }
 .exchange article small { color: #c3cfc5; overflow-wrap: anywhere; }
 .exchange p, .world-atlas p { font-size: .8rem; margin: 5px 0; }
-.region-map {
-  position: relative;
-  aspect-ratio: 1;
-  background:
-    radial-gradient(ellipse at 76% 71%, #789a97, transparent 36%),
-    radial-gradient(ellipse at 30% 66%, #9a9465, transparent 38%),
-    radial-gradient(ellipse at 50% 17%, #9d9d6d, transparent 45%),
-    #627853;
-  border: 1px solid var(--brass);
-}
-.region-map button {
-  position: absolute;
-  transform: translate(-50%,-50%);
-  width: 15px;
-  height: 15px;
-  padding: 0;
-  border-radius: 50%;
-  background: #e0c48c;
-  box-shadow: 0 0 0 2px #263733;
-}
-.region-map button:hover { background: #fff0c5; }
 .world-atlas > button { font-size: .78rem; text-align: left; }
 
 .trade-dialog {
@@ -346,3 +325,169 @@ button:hover { border-color: #ffe1a0; }
 }
 .activity-panel article strong { color: #efcf91; font: bold .87rem Georgia, serif; }
 .activity-panel article p { margin: 2px 0; }
+
+/* Weathered steel, brass, and faded linen keep the HUD readable against the world. */
+:root {
+  --ink: #262622;
+  --slate: #42433b;
+  --brass: #897a5f;
+  --linen: #eee1c1;
+  --paper: #d8c39b;
+  --rail: clamp(234px, 25vw, 310px);
+}
+#hud {
+  background: repeating-linear-gradient(125deg,#33332b 0 2px,#282922 2px 5px);
+}
+#world { background: #888f6e; }
+#world canvas { image-rendering: pixelated; }
+#world, #side, #chat { box-shadow: 0 0 0 2px #201e19, inset 0 0 0 2px #27251e; }
+#side {
+  background:
+    repeating-linear-gradient(116deg,#aaa3830a 0 1px,transparent 1px 4px),
+    linear-gradient(140deg,#4c4a3d,#302f27 75%);
+}
+#atlas {
+  background: linear-gradient(140deg,#ad9b75,#58513f 32%,#34342c 64%,#908063);
+  padding: 7px;
+}
+#atlas canvas { border-color: #28291f; }
+#orbs span {
+  padding: 2px 6px;
+  border: 1px solid #77705a;
+  border-radius: 4px;
+  background: #282820;
+}
+#tabs {
+  border-block: 1px solid #837656;
+  background: #2b2a24;
+}
+#tabs button, #cam button {
+  border-color: #706650;
+  background: linear-gradient(#565244,#39372f 53%,#2b2b24);
+  box-shadow: inset 0 1px #c4b79845,inset 0 -1px #171714aa,0 1px 2px #141410a0;
+}
+#tabs button.active {
+  border-color: #c1a66e;
+  background: linear-gradient(#7b634c,#4f3b30);
+}
+#panel b { color: #e5c88f; }
+.slot, .skill-tile {
+  border-color: #77705a;
+  background: radial-gradient(ellipse at 40% 18%,#575549,#424035);
+  box-shadow: inset 0 1px #c6bc9740,inset 0 -2px #29281f;
+}
+.slot:hover { border-color: #d3bb83; }
+.skill-icon { color: #dcca93; }
+.skill-rank { color: #f3db8b; }
+
+#worldMap {
+  padding: 0;
+  width: min(1040px,calc(100vw - 24px));
+  height: min(820px,calc(100dvh - 24px));
+  max-width: none;
+  max-height: none;
+  color: var(--linen);
+  background: #34342c;
+  border: 1px solid #b19c71;
+  box-shadow: 0 0 0 3px #22231e, 0 12px 44px #000c;
+}
+#worldMap[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr) auto;
+}
+#worldMap::backdrop { background: #191b16c7; }
+.map-header,.map-tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 10px;
+  border-bottom: 1px solid #70654e;
+}
+.map-header { justify-content: space-between; }
+.map-header h2 { margin: 0; color: #f0d29a; font: bold 22px Georgia,serif; }
+.map-tools { flex-wrap: wrap; }
+.map-tools button { white-space: nowrap; }
+.map-tools select {
+  flex: 1;
+  min-width: 135px;
+  color: var(--linen);
+  font: inherit;
+  background: var(--ink);
+  border: 1px solid var(--brass);
+  padding: 5px;
+}
+.map-viewport { position: relative; min-height: 0; overflow: hidden; }
+#worldMapCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#worldMapCanvas:active { cursor: grabbing; }
+#worldMapCanvas:focus-visible { outline: 1px solid #e6c683; outline-offset: -1px; }
+.map-key,.map-north {
+  position: absolute;
+  pointer-events: none;
+  color: #f6e7c4;
+  background: #26291fdb;
+  border: 1px solid #a99671;
+}
+.map-key { right: 7px; bottom: 7px; display: flex; gap: 9px; padding: 5px 7px; font-size: 11px; }
+.map-key span { display: flex; gap: 4px; align-items: center; }
+.map-key i { display: inline-block; width: 8px; height: 8px; }
+.region-key { border-radius: 50%; background: #e1bd72; }
+.port-key { background: #86c6ca; }
+.player-key { background: #f0f7e6; clip-path: polygon(50% 0,100% 100%,0 100%); }
+.map-key .road-key { height: 2px; background: #ccb686; }
+.map-north { top: 8px; right: 8px; padding: 4px 6px; font-weight: bold; }
+#mapDetails { margin: 0; padding: 8px 10px; border-top: 1px solid #70654e; font-size: .81rem; }
+
+@media (max-width: 650px) and (orientation: portrait) {
+  #hud, #hud:has(#chat.collapsed) { position: relative; display: block; padding: 3px; }
+  #world { position: absolute; inset: 3px; }
+  #side {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: max(4px,env(safe-area-inset-bottom));
+  }
+  #navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+    padding: 5px 4px;
+  }
+  #atlas {
+    top: auto;
+    bottom: calc(100dvh - 110px);
+    right: 8px;
+    width: 93px;
+    pointer-events: auto;
+  }
+  #orbs { align-items: center; gap: 4px; font-size: .69rem; }
+  #orbs span { padding: 1px 3px; }
+  #cam { flex-wrap: nowrap; }
+  #cam button { min-height: 27px; padding-inline: 5px; }
+  #tabs { grid-template-columns: repeat(8,minmax(0,1fr)); padding: 4px; gap: 2px; }
+  #tabs button { min-height: 37px; font-size: .57rem; }
+  #tabs .forged { width: 18px; height: 18px; }
+  #panel { max-height: min(31dvh,300px); }
+  #chat {
+    position: absolute;
+    top: 44px;
+    left: 9px;
+    width: min(310px,calc(100vw - 120px));
+    height: min(140px,24dvh);
+  }
+  #chat.collapsed { width: max-content; height: auto; }
+  #chat header { gap: 7px; }
+  #worldMap {
+    width: calc(100vw - 10px);
+    height: calc(100dvh - 12px);
+  }
+  .map-header h2 { font-size: 19px; }
+  .map-tools select { flex: 1 0 100%; }
+  .map-key { font-size: 10px; gap: 7px; }
+}
