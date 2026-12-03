@@ -306,3 +306,26 @@ button:hover { border-color: #ffe1a0; }
   padding: 5px;
 }
 .trade-dialog footer { display: flex; justify-content: end; gap: 8px; margin-top: 8px; }
+
+.shop-filter {
+  width: 100%;
+  grid-column: 1 / -1;
+  padding: 5px;
+  color: var(--linen);
+  background: var(--ink);
+  border: 1px solid var(--brass);
+  font: inherit;
+}
+#panel[data-tab="Spellbook"] .spell-list { grid-template-columns: minmax(0,1fr); }
+.spell-list p { margin: 2px 0 6px; font-size: .75rem; }
+.spell-list button {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  font-size: .76rem;
+  background: #1e2c30;
+}
+.spell-list button[aria-pressed="true"] { border-color: #efce8d; background: #4a4230; }
+.spell-list button:disabled { opacity: .65; cursor: default; }
+.spell-list small { color: #c4cfc7; }
+.spell-list small.missing-runes { color: #f1a68a; }

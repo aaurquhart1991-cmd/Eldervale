@@ -18,3 +18,9 @@ Open the Atlas to find the seven named regions. You can walk between them or use
 - At Elder’s Cross, the Grand Exchange accepts player listings priced per item. Players can buy one item or a whole stack, and cancel their own unsold listings. Sale proceeds go to the seller’s bank.
 - For direct sales, stand within three units of another player and open **Social → Trade nearby**. The recipient reviews the quantity and total coin price before accepting. Offers expire after 30 seconds.
 - The Shortbow trains Ranged at up to nine units. The Oak staff trains Magic at up to eleven. Both fire visible projectiles. Swords use the selected melee skill and require close range.
+
+## Spellbook and gear
+
+Open **Fight → Spellbook** to select a spell, then equip a staff or wand and attack. The selected spell shows its Magic requirement and what each cast consumes. Elemental staves supply only their matching Air, Water, Earth, or Fire rune. Buy rune packs in **Shop → Runes**, gather them from combat drops, or bring Ore to the Runecrafting altar.
+
+The shop separates melee weapons, ranged gear, and magic robes. Weapons and specialized armor require their corresponding combat skill. Thorn Snare roots a wilderness opponent, Fog Brand slows them, and Heart Echo restores some of the caster’s health. Roots and slows share a short protection window.

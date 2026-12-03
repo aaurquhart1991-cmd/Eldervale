@@ -47,11 +47,100 @@ export const equipment = Object.fromEntries(armorTiers.flatMap(tier => setPieces
     shopPrice, level:tier.level, color:tier.color,
   }];
 })));
-equipment.Shortbow = {slot:'Weapon',bonus:3,shopPrice:40,level:1};
-equipment['Oak staff'] = {slot:'Weapon',bonus:4,shopPrice:50,level:1};
-
 export const meleeRange = 1.8;
-export const combatWeapons = {
-  Shortbow:{style:'Ranged', range:9, kind:'arrow'},
-  'Oak staff':{style:'Magic', range:11, kind:'magic'},
+export const combatWeapons = {};
+
+function addWeapon(name, {bonus,level,shopPrice,color,model,style,range,element}){
+  equipment[name]={slot:'Weapon',bonus,level,shopPrice,color,model,
+    skill:style??'Attack',category:style??'Melee'};
+  if(style)combatWeapons[name]={style,range,element,kind:style==='Magic'?'magic':'arrow'};
+}
+
+for(const tier of armorTiers.filter(t=>t.price)){
+  const weapons=[
+    ['dagger','dagger',.75,.55],
+    ['axe','axe',1.15,1.4],
+    ['mace','mace',1.05,1.2],
+    ['greatsword','greatsword',1.32,2],
+  ];
+  for(const [piece,model,power,price] of weapons){
+    addWeapon(tier.name+' '+piece,{bonus:Math.max(1,Math.round(tier.weapon*power)),
+      level:tier.level,shopPrice:Math.round(tier.weaponPrice*price),color:tier.color,model});
+  }
+}
+
+for(const [index,name] of ['Shortbow','Ash longbow','Willow bow','Maple warbow','Yew recurve','Starwood bow','Iron crossbow','Runebound crossbow'].entries()){
+  const bowLevels=[1,10,20,30,45,60,25,65];
+  const bowPrices=[40,160,360,760,1500,3000,900,4200];
+  addWeapon(name,{bonus:[3,6,9,13,19,27,12,31][index],level:bowLevels[index],
+    shopPrice:bowPrices[index],color:[0xa47748,0xae9f80,0x7d9060,0xac7845,0x5f7444,0x9b75b6,0x979b9a,0x5c99a4][index],
+    model:index>=6?'crossbow':'bow',style:'Ranged',range:[9,11,10,11,12,13,10,12][index]});
+}
+
+for(const [name,level,price,bonus,color,element] of [
+  ['Oak staff',1,50,2,0x98704d,null],['Air staff',1,145,2,0xaac9d9,'Air rune'],
+  ['Water staff',8,175,3,0x66a0c7,'Water rune'],['Earth staff',15,230,3,0x7b9961,'Earth rune'],
+  ['Fire staff',20,320,4,0xc56b49,'Fire rune'],['Wisp wand',26,570,5,0x71c1b9,null],
+  ['Stormglass staff',38,950,7,0x80a5df,'Air rune'],['Briarwood staff',44,1300,8,0x729b62,'Earth rune'],
+  ['Frostvein staff',50,1850,10,0x81cad8,'Water rune'],['Emberheart staff',58,2400,12,0xce765b,'Fire rune'],
+  ['Astral scepter',68,3650,15,0xb08dd7,null],['Nightglass wand',78,5350,18,0x9687ce,null],
+]){
+  addWeapon(name,{bonus,level,shopPrice:price,color,model:name.includes('wand')?'wand':'staff',
+    style:'Magic',range:name.includes('wand')?9:11,element});
+}
+
+const combatArmorSlots=['Head','Body','Legs','Offhand'];
+function addCombatArmor(style,sets){
+  const magic=style==='Magic';
+  const pieces=magic?['hood','robe','skirt','focus']:['coif','vest','leggings','buckler'];
+  for(const [tier,level,price,color] of sets){
+    for(const [i,piece] of pieces.entries()){
+      equipment[tier+' '+piece]={slot:combatArmorSlots[i],level,shopPrice:price*[1,2,1.5,1.25][i],
+        color,bonus:Math.max(1,Math.floor(level/(magic?14:10)))+(i===1?1:0),
+        power:Math.floor(level/24)+(i===1?1:0),skill:style,category:style,
+        model:magic?['hood','robe','skirt','focus'][i]:['coif','leather','leggings','buckler'][i]};
+    }
+  }
+}
+
+addCombatArmor('Ranged',[
+  ['Trailhide',1,40,0x87704e],['Reedstalker',12,120,0x7e9360],['Duskhide',26,260,0x6e697a],
+  ['Wyvernscale',42,560,0x5f8c7d],['Dunewing',55,960,0xaf8b55],['Frosttalon',66,1560,0x83a5b4],
+  ['Nightquill',78,2440,0x666785],
+]);
+addCombatArmor('Magic',[
+  ['Apprentice',1,40,0x737db1],['Mistweaver',10,100,0x82a7bd],['Briar sage',22,220,0x82935d],
+  ['Ember scholar',34,400,0xa55e53],['Tidecaller',46,720,0x599aab],
+  ['Astral keeper',60,1320,0x967ab8],['Void cantor',74,2280,0x604c80],
+]);
+
+export const runes = {
+  'Air rune':{level:1,price:10},
+  'Spark rune':{level:1,price:20},
+  'Water rune':{level:5,price:20},
+  'Earth rune':{level:12,price:25},
+  'Fire rune':{level:18,price:30},
+  'Surge rune':{level:28,price:55},
+  'Veil rune':{level:38,price:75},
+  'Astral rune':{level:55,price:95},
 };
+
+export const starterSpell = 'wind-dart';
+export const spells = {
+  'wind-dart':{name:'Wind Dart',level:1,power:3,color:0xb1e6e8,cost:{'Air rune':1,'Spark rune':1}},
+  'tide-lance':{name:'Tide Lance',level:8,power:5,color:0x71bcf5,cost:{'Water rune':2,'Spark rune':1}},
+  'stone-shard':{name:'Stone Shard',level:16,power:8,color:0xd1ab6e,cost:{'Earth rune':2,'Spark rune':1}},
+  'ember-javelin':{name:'Ember Javelin',level:24,power:11,color:0xffa457,cost:{'Fire rune':2,'Spark rune':2}},
+  'thunder-fork':{name:'Thunder Fork',level:36,power:15,color:0xe7d889,cost:{'Air rune':3,'Surge rune':1}},
+  'thorn-snare':{name:'Thorn Snare',level:40,power:4,color:0x97d079,cost:{'Earth rune':2,'Veil rune':1},pvp:true,effect:'root'},
+  'fog-brand':{name:'Fog Brand',level:48,power:8,color:0x89c4d2,cost:{'Water rune':3,'Veil rune':1},pvp:true,effect:'slow'},
+  'frost-comet':{name:'Frost Comet',level:53,power:20,color:0x90e2f8,cost:{'Water rune':3,'Surge rune':2}},
+  'heart-echo':{name:'Heart Echo',level:62,power:12,color:0xe390bc,cost:{'Astral rune':1,'Veil rune':2},pvp:true,effect:'leech'},
+  'sunfall':{name:'Sunfall',level:72,power:29,color:0xffc37b,cost:{'Fire rune':4,'Surge rune':2,'Astral rune':1}},
+  'night-prism':{name:'Night Prism',level:82,power:35,color:0xd8a1fa,cost:{'Astral rune':2,'Air rune':4,'Surge rune':2}},
+};
+
+export function runeCost(spell,weapon){
+  const covered=combatWeapons[weapon]?.element;
+  return Object.entries(spell.cost).filter(([rune])=>rune!==covered);
+}
