@@ -92,6 +92,10 @@ for(const [name,level,price,bonus,color,element] of [
     style:'Magic',range:name.includes('wand')?9:11,element});
 }
 
+addWeapon('Infernal staff',{bonus:17,level:75,shopPrice:6200,color:0xd85a30,model:'staff',style:'Magic',range:11,element:'Fire rune'});
+addWeapon('Dragon scimitar',{bonus:35,level:60,shopPrice:8500,color:0xb24841,model:'sword'});
+addWeapon('Armadyl godsword',{bonus:48,level:75,shopPrice:22000,color:0xd8d4bb,model:'greatsword'});
+equipment['Rune kiteshield']={...equipment['Rune shield'],shopPrice:2400};
 const combatArmorSlots=['Head','Body','Legs','Offhand'];
 function addCombatArmor(style,sets){
   const magic=style==='Magic';
@@ -260,6 +264,7 @@ export const productionRecipes={...Object.fromEntries(Object.values(trees).map((
 Object.assign(equipment,{
  'Leather gloves':{slot:'Hands',level:1,bonus:1,shopPrice:18,color:0x96704a},
  'Leather boots':{slot:'Feet',level:1,bonus:1,shopPrice:22,color:0x795438},
+ 'Sapphire necklace':{slot:'Neck',level:15,bonus:2,shopPrice:300,color:0x447cc9,accessoryStats:{magic:3,magicDef:3}},
  'Copper ring':{slot:'Ring',level:1,bonus:1,shopPrice:45,color:0xb77945,accessoryStats:{stabDef:2,slashDef:2,crushDef:2}},
  'Iron signet':{slot:'Ring',level:10,bonus:2,shopPrice:150,color:0x9da4aa,accessoryStats:{stab:2,slash:2,crush:2,strength:2}},
  'Mithril ward ring':{slot:'Ring',level:30,bonus:4,shopPrice:650,color:0x688bc8,rarity:'Rare',accessoryStats:{stabDef:6,slashDef:6,crushDef:6,rangedDef:6,magicDef:3}},
