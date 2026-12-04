@@ -201,3 +201,6 @@ export function raidTitle(wins){return [...raidMilestones].reverse().find(m=>win
 export const warRewards=Object.fromEntries(setPieces.map((piece,i)=>['Warforged Rune '+piece,[25,45,35,30,50][i]]));
 for(const name of Object.keys(warRewards))equipment[name]={...equipment[name.replace('Warforged ','')],color:0x9e343b,shopPrice:null,rarity:'Legendary'};
 export function warTitle(wins){return wins>=25?'Siege Sovereign':wins>=10?'Castlebreaker':wins>=1?'War Veteran':'';}
+
+export const championshipGear=Object.fromEntries(setPieces.map((piece,i)=>['Champion Rune '+piece,[2,4,3,3,4][i]]));
+for(const name of Object.keys(championshipGear))equipment[name]={...equipment[name.replace('Champion ','')],color:0xe6c45b,shopPrice:null,rarity:'Legendary'};
