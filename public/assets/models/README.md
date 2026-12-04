@@ -1,0 +1,2 @@
+# Model assets
+The client supports local GLTF/GLB assets with independent skeleton cloning and named idle/walk animation clips. Put licensed model files under public/assets/models/. Existing fallback geometry remains active when a model is missing. Existing skeleton enemy path: pixellabs-skeleton-warrior-4237.glb. No external model files are bundled by this change. Before enabling a replacement player model, verify equipment attachment points, skin weights, animation names and licensing.
