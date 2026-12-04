@@ -16,8 +16,8 @@ export const regions = regionCenters.map((region,index)=>index===0?region:{
 
 export const trees = {
   Common:{level:1, item:'Logs', xp:25, height:3.2, bark:0x70533a, leaves:[0x436c38,0x688940,0x82984b]},
-  Oak:{level:15, item:'Oak logs', xp:38, height:4.3, bark:0x70513a, leaves:[0x405e31,0x54783a,0x74833c]},
-  Willow:{level:30, item:'Willow logs', xp:68, height:4.5, bark:0x776852, leaves:[0x527343,0x72994c,0x8aa45a]},
+  Oak:{level:15, item:'Oak logs', xp:37.5, height:4.3, bark:0x70513a, leaves:[0x405e31,0x54783a,0x74833c]},
+  Willow:{level:30, item:'Willow logs', xp:67.5, height:4.5, bark:0x776852, leaves:[0x527343,0x72994c,0x8aa45a]},
   Maple:{level:45, item:'Maple logs', xp:100, height:4.6, bark:0x754a37, leaves:[0x975132,0xbd703c,0xcd9a4c]},
   Yew:{level:60, item:'Yew logs', xp:175, height:5.4, bark:0x5b4b3c, leaves:[0x284d42,0x365f48,0x4b7251]},
   Magic:{level:75, item:'Magic logs', xp:250, height:5.9, bark:0x565169, leaves:[0x375d69,0x478b9c,0x76c1b4]},
@@ -25,11 +25,11 @@ export const trees = {
 
 export const armorTiers = [
   {name:'Bronze', level:1, bonus:2, price:30, color:0x9e6849, weapon:3, weaponPrice:25},
-  {name:'Iron', level:10, bonus:4, price:100, color:0x768085, weapon:6, weaponPrice:100},
-  {name:'Steel', level:20, bonus:5, price:225, color:0xb1bec9, weapon:10, weaponPrice:250},
-  {name:'Mithril', level:30, bonus:6, price:400, color:0x658ac1, weapon:14, weaponPrice:600},
-  {name:'Adamant', level:40, bonus:9, price:800, color:0x6e956b, weapon:20, weaponPrice:1200},
-  {name:'Rune', level:50, bonus:12, price:1200, color:0x53a5ae, weapon:26, weaponPrice:1800},
+  {name:'Iron', level:1, bonus:4, price:100, color:0x768085, weapon:6, weaponPrice:100},
+  {name:'Steel', level:5, bonus:5, price:225, color:0xb1bec9, weapon:10, weaponPrice:250},
+  {name:'Mithril', level:20, bonus:6, price:400, color:0x658ac1, weapon:14, weaponPrice:600},
+  {name:'Adamant', level:30, bonus:9, price:800, color:0x6e956b, weapon:20, weaponPrice:1200},
+  {name:'Rune', level:40, bonus:12, price:1200, color:0x53a5ae, weapon:26, weaponPrice:1800},
   {name:'Dragon', level:60, bonus:15, color:0xb24841, weapon:32, drop:'Cinder drake', chance:.06},
   {name:'Dawnforged', level:70, bonus:18, color:0xd8ae58, weapon:37, drop:'Cinder drake', chance:.005},
   {name:'Hollowglass', level:75, bonus:20, color:0x8fa7df, weapon:40, drop:'Hollow warden', chance:.005},
@@ -61,6 +61,7 @@ function addWeapon(name, {bonus,level,shopPrice,color,model,style,range,element}
 for(const tier of armorTiers.filter(t=>t.price)){
   const weapons=[
     ['dagger','dagger',.75,.55],
+    ['scimitar','sword',1.1,1.15],
     ['axe','axe',1.15,1.4],
     ['mace','mace',1.05,1.2],
     ['greatsword','greatsword',1.32,2],

@@ -196,7 +196,7 @@ function strikeMonster(p,n,style,bonus){
   n.aggroUntil=now+6000;
   broadcast({type:'hit',zone:zone(p),id:n.id,from:p.id,style,damage:hit});
   xp(p,style,hit*4,false);
-  xp(p,'Hitpoints',hit*2,false);
+  xp(p,'Hitpoints',hit*4/3,false);
   if(n.hp<=0){
     n.respawn=now+9000;
     if(Object.hasOwn(bossLoot,n.name)){p.bossLog??={};const record=p.bossLog[n.name]??={kills:0,drops:{}};record.kills++;const table=bossLoot[n.name];if(Math.random()<table.chance){const item=table.items[Math.floor(Math.random()*table.items.length)];if(!add(p,item)){p.bank??={};p.bank[item]=(p.bank[item]||0)+1;msg(p,'Rare loot sent to your bank.')}record.drops[item]=(record.drops[item]||0)+1;msg(p,'Legendary drop: '+item+'!')}}
