@@ -55,10 +55,43 @@ function renderArt(icon,color){
 }
 
 const spriteAtlas={"Leather gloves":[7676,0,0,29,28,218,250],"Leather boots":[7675,0,0,27,29,234,262],"Copper ring":[7674,0,29,28,30,148,167],"Iron signet":[7674,29,0,31,29,148,167],"Mithril ward ring":[7674,60,0,29,29,148,167],"Rune champion ring":[7674,89,0,29,29,148,167],"Crypt guardian ring":[7674,118,0,30,29,148,167],"Tonic":[7685,56,0,22,30,147,176],"Wooden shield":[7678,0,178,28,30,282,309]};
+
+const atlasSizes={"7672":[140,162],"7673":[107,125],"7674":[148,167],"7675":[234,262],"7676":[218,250],"7677":[269,286],"7678":[282,309],"7679":[302,340],"7680":[659,679],"7681":[368,410],"7682":[130,168],"7683":[272,320],"7684":[331,360],"7685":[147,176],"7687":[300,349]};
+const crop=(sheet,x,y,w,h)=>[sheet,x,y,w,h,...atlasSizes[sheet]];
+const tiers=['Bronze','Iron','Steel','Mithril','Adamant','Rune','Dragon'];
+const tierIndex=name=>tiers.findIndex(t=>name.includes(t+' '));
+const weaponRows={sword:[7680,0,63,21,31],dagger:[7680,0,32,21,31],scimitar:[7680,330,183,30,29],axe:[7680,80,125,27,29],mace:[7680,100,154,23,29],greatsword:[7680,0,63,21,31]};
+function equipmentSprite(name){
+ const e=equipment[name];if(!e)return null;
+ const i=tierIndex(name),j=Math.max(0,i);
+ if(e.slot==='Weapon'){
+  if(e.model==='bow')return crop(7680,0,270,31,29);
+  if(e.model==='crossbow')return crop(7680,0,450,29,29);
+  if(e.model==='staff'||e.model==='wand')return crop(7680,154,270,25,29);
+  const type=name.split(' ').at(-1),r=weaponRows[type];if(r&&i>=0){const [sheet,x,y,w,h]=r;return crop(sheet,x+Math.min(j,5)*w,y,w,h);}
+ }
+ if(e.slot==='Head'&&i>=0)return crop(7684,229+Math.min(j,4)*19,32,19,29);
+ if(e.slot==='Body'&&i>=0)return crop(7679,0+Math.min(j,5)*29,88,29,25);
+ if(e.slot==='Legs'&&i>=0)return crop(7677,24+Math.min(j,5)*18,0,18,32);
+ if(e.slot==='Offhand'&&i>=0)return crop(7678,Math.min(j,3)*28,92,28,29);
+ if(e.slot==='Hands'&&i>=0)return crop(7676,Math.min(j,6)*30,86,30,26);
+ if(e.slot==='Feet'&&i>=0)return crop(7675,Math.min(j,6)*29,139,29,26);
+ if(e.slot==='Cape'){const k=Object.keys(equipment).filter(n=>equipment[n].slot==='Cape').indexOf(name);return crop(7683,22*(Math.max(0,k)%8),32+31*(Math.floor(Math.max(0,k)/8)%3),22,31);}
+ if(e.slot==='Neck')return crop(7682,0,60,18,29);
+ if(e.slot==='Ammo')return crop(7681,Math.min(j,5)*29,name.endsWith('bolts')?31:0,29,31);
+ return null;
+}
+const supplySprites={'Attack potion':[7685,0,30,21,30],'Strength potion':[7685,21,60,21,30],Antipoison:[7685,0,60,21,30],'Vial of water':[7685,63,0,21,30],Hammer:[7680,0,330,27,29],Knife:[7680,0,630,27,29],Harpoon:[7680,0,0,35,32],'Arrow shafts':[7681,0,310,29,31],'Headless arrows':[7681,29,0,29,31]};
+function supplySprite(name){if(Object.hasOwn(supplySprites,name))return crop(...supplySprites[name]);const i=Math.max(0,tierIndex(name));if(name.endsWith('pickaxe'))return crop(7680,87+Math.min(i,5)*29,213,29,29);if(name.endsWith('hatchet'))return crop(7680,80+Math.min(i,5)*27,125,27,29);return null;}
+const spellCrops={'wind-dart':[0,0,13,20],'tide-lance':[0,59,16,16],'stone-shard':[32,0,13,20],'ember-javelin':[33,59,17,17],'thunder-fork':[16,0,15,20],'thorn-snare':[0,59,16,16],'fog-brand':[17,59,16,16],'frost-comet':[84,59,18,17],'heart-echo':[0,93,18,15],sunfall:[50,59,17,17],'night-prism':[84,76,18,17]};
+const prayerCrops={'Thick Skin':[0,32,29,28],'Burst of Strength':[29,32,29,28],'Clarity of Thought':[58,32,24,26],'Rock Skin':[0,89,28,23],'Superhuman Strength':[28,89,29,23],'Improved Reflexes':[57,89,28,23],'Steel Skin':[0,112,28,26],'Ultimate Strength':[28,112,28,26],'Incredible Reflexes':[56,112,28,26],'Protect from Magic':[84,89,29,23],'Protect from Missiles':[114,89,24,21],'Protect from Melee':[84,112,28,26],'Sharp Eye':[0,60,28,29],'Mystic Will':[28,60,28,29],'Hawk Eye':[56,60,28,29],'Mystic Lore':[84,60,28,29],'Eagle Eye':[112,60,28,29],'Mystic Might':[108,138,30,14],Chivalry:[26,140,24,18],Piety:[50,140,28,22],Rigour:[78,140,29,22],Augury:[108,138,30,14]};
+function atlasMarkup(sprite){if(!sprite)return '';const [sheet,x,y,w,h,sw,sh]=sprite;return '<svg aria-hidden="true" viewBox="'+x+' '+y+' '+w+' '+h+'" style="width:100%;height:100%;overflow:hidden;image-rendering:pixelated"><image href="/'+sheet+'.png" width="'+sw+'" height="'+sh+'" style="image-rendering:pixelated"/></svg>';}
+export function abilityArt(kind,name){const table=kind==='spell'?spellCrops:prayerCrops;const r=Object.hasOwn(table,name)?table[name]:null;const sheet=kind==='spell'?7673:7672;return r&&loadedAtlases.has(sheet)?atlasMarkup(crop(sheet,...r)):'';}
+
 const loadedAtlases=new Set();
-if(typeof Image!=='undefined')for(const sheet of new Set(Object.values(spriteAtlas).map(v=>v[0]))){const image=new Image();image.onload=()=>loadedAtlases.add(sheet);image.src='/'+sheet+'.png';}
+if(typeof Image!=='undefined')for(const sheet of Object.keys(atlasSizes).map(Number)){const image=new Image();image.onload=()=>loadedAtlases.add(sheet);image.src='/'+sheet+'.png';}
 export function itemArt(name){
- const sprite=Object.hasOwn(spriteAtlas,name)?spriteAtlas[name]:null;
+ const sprite=Object.hasOwn(spriteAtlas,name)?spriteAtlas[name]:(equipmentSprite(name)||supplySprite(name));
  if(sprite&&loadedAtlases.has(sprite[0])){const [sheet,x,y,w,h,sw,sh]=sprite;return '<svg viewBox="'+x+' '+y+' '+w+' '+h+'" style="overflow:hidden;image-rendering:pixelated"><image href="/'+sheet+'.png" width="'+sw+'" height="'+sh+'" style="image-rendering:pixelated"/></svg>';}
  if(name==='Rune pouch'||name==='Divine rune pouch')return '<svg viewBox="0 0 32 32"><path d="M10 4h12l-3 7q12 9 8 16-11 6-22 0-4-7 8-16Z" fill="'+(name.startsWith('Divine')?'#7956a3':'#86613b')+'" stroke="#30251b" stroke-width="2"/><path d="M10 10h12M12 13l-4 9M20 13l4 9" stroke="#e5bf78" fill="none"/><path d="m16 15 4 5-4 5-4-5Z" fill="#f1d38c"/></svg>';
   if(Object.hasOwn(ores,name))return renderArt('ore','#'+ores[name][2].toString(16).padStart(6,'0'));if(Object.hasOwn(bars,name)){const c=({Bronze:'#b47745',Iron:'#888b90',Steel:'#c3c9cf',Mithril:'#657fbb',Adamant:'#688b62',Rune:'#52a2aa'})[name.split(' ')[0]];return '<svg viewBox="0 0 32 32"><path d="M3 19L10 9H27L30 19L23 25H4Z" fill="'+c+'" stroke="#443b32" stroke-width="2"/><path d="M3 19H30M10 9L4 19" stroke="#e0d8c6"/></svg>';}if(/^(Raw|Cooked) /.test(name)&&Object.hasOwn(fishSpecies,name.split(' ').slice(1).join(' ')))return renderArt('fish',name.startsWith('Raw')?'#739eae':'#c28a55');if(Object.hasOwn(skillTools,name))return renderArt(name.includes('hatchet')?'axe':name.includes('pickaxe')||name==='Hammer'?'mace':'staff','#a5a9a8');const render=['Hands','Feet','Ring'].includes(equipment[name]?.slot)?null:renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
