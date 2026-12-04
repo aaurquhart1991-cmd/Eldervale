@@ -188,3 +188,6 @@ for(const [name,data] of Object.entries(equipment)){if(!/^Rune (helm|plate|greav
 
 export const bossLoot={'Crypt guardian':{chance:0.01,items:['Cryptforged Rune helm','Cryptforged Rune plate','Cryptforged Rune greaves','Cryptforged Rune shield','Cryptforged Rune sword']}};
 for(const name of bossLoot['Crypt guardian'].items){const base=equipment[name.replace('Cryptforged ','')];if(base)equipment[name]={...base,color:0x8159a6,shopPrice:null,rarity:'Legendary'};}
+
+export const bossEncounters=[{name:'Ashen colossus',region:'cinderwatch',hp:360,ability:'Flame eruption',radius:4,damage:18,color:0xff783b,prefix:'Ashbound',base:'Dragon',chance:.015},{name:'Astral revenant',region:'starfall',hp:520,ability:'Astral collapse',radius:6,damage:24,color:0x83baff,prefix:'Astralbound',base:'Starwoven',chance:.01}];
+for(const boss of bossEncounters){const items=setPieces.map(piece=>boss.prefix+' '+boss.base+' '+piece);bossLoot[boss.name]={chance:boss.chance,items};for(let i=0;i<items.length;i++)equipment[items[i]]={...equipment[boss.base+' '+setPieces[i]],color:boss.color,shopPrice:null,rarity:'Legendary'};}
