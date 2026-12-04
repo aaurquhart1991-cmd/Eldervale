@@ -44,7 +44,7 @@ const weaponClips={
 };
 
 function getClip(skill,method){
-  if(skill==='Fishing'&&method==='net')return net;
+  if(skill==='Fishing'&&method==='pot')return {...net,ms:1450,frames:[[0,-.3,-.3,0,0,0],[.3,-1.2,-1.2,.2,-.2,-.12],[.7,-.8,-.8,0,0,.05],[1,0,0,0,0,0]]};if(skill==='Fishing'&&method==='net')return net;
   if(skill==='Fishing'&&method==='spear')return spear;
   if(skill==='Hitpoints'&&method==='flinch')return flinch;
   if(skill==='Ranged'&&method==='crossbow')return weaponClips.crossbow;
