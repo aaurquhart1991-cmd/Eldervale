@@ -218,7 +218,7 @@ for(const piece of ['greaves','shield']){const name='Depthforged Rune '+piece;eq
 
 export function itemCombatStats(name){
  const d=equipment[name];const zero={stab:0,slash:0,crush:0,magic:0,ranged:0,stabDef:0,slashDef:0,crushDef:0,magicDef:0,rangedDef:0,strength:0,rangedStrength:0,magicDamage:0};if(!d)return zero;
- const b=d.bonus??0,model=d.model??'sword',style=d.category??d.skill;
+ const b=d.bonus??0,model=d.model??'sword',style=d.category??d.skill;const sc=name?.endsWith(' scimitar')?scimitarStats[name.split(' ')[0]]:null;if(sc)return {...zero,stab:sc[0],slash:sc[1],crush:sc[2],strength:sc[3]};
  if(d.slot==='Weapon'){if(style==='Magic')return {...zero,magic:b*2,magicDamage:0};if(style==='Ranged')return {...zero,ranged:b*2,rangedStrength:b};return {...zero,stab:Math.round(b*(model==='dagger'?2:1)),slash:Math.round(b*(model==='sword'||model==='greatsword'||model==='axe'?2:0.6)),crush:Math.round(b*(model==='mace'?2:0.4)),strength:Math.round(b*1.7)};}
  if(style==='Magic')return {...zero,magic:b,magicDef:b*2,stabDef:b,slashDef:b,crushDef:b};
  if(style==='Ranged')return {...zero,ranged:b,rangedDef:b*2,magicDef:b,stabDef:b,slashDef:b,crushDef:b};
@@ -235,3 +235,6 @@ for(const [i,tier] of ['Bronze','Iron','Steel','Mithril','Adamant','Rune'].entri
 export const classicSkillXP=Object.freeze({bones:4.5,copper:17.5,essence:5,shrimpCooking:30,bronzeSmithing:12.5});
 
 export const regionalSites=regions.slice(1).flatMap((r,i)=>[{id:r.id+'-mine',name:r.name+' quarry',x:r.x-36,z:r.z+8,type:'Mining',detail:'Mining training area'},{id:r.id+'-fish',name:r.name+' fishing camp',x:r.x+8,z:r.z+36,type:'Fishing',detail:'Fishing training area'},{id:r.id+'-market',name:r.name+' trading post',x:r.x+9,z:r.z-8,type:'Shop',detail:'Regional supplies and equipment'},{id:r.id+'-forge',name:r.name+' forge',x:r.x-9,z:r.z-8,type:'Smithing',detail:'Smithing station'},{id:r.id+'-cook',name:r.name+' campfire',x:r.x+13,z:r.z+8,type:'Cooking',detail:'Cooking station'},{id:r.id+'-combat',name:r.name+' training grounds',x:r.x+30,z:r.z+16,type:'Combat',detail:r.foe+' training area'}]);
+
+export const prayers={ 'Thick Skin':{level:1,defence:.05,drain:1},'Burst of Strength':{level:4,strength:.05,drain:1},'Clarity of Thought':{level:7,attack:.05,drain:1},'Rock Skin':{level:10,defence:.10,drain:2},'Superhuman Strength':{level:13,strength:.10,drain:2},'Improved Reflexes':{level:16,attack:.10,drain:2},'Steel Skin':{level:28,defence:.15,drain:4},'Ultimate Strength':{level:31,strength:.15,drain:4},'Incredible Reflexes':{level:34,attack:.15,drain:4},'Protect from Magic':{level:37,protect:'Magic',drain:4},'Protect from Missiles':{level:40,protect:'Ranged',drain:4},'Protect from Melee':{level:43,protect:'Melee',drain:4}};export const tutorialLessons=[['Woodcutting','Chop a tree'],['Mining','Mine ore'],['Fishing','Catch a fish'],['Cooking','Cook a fish'],['Attack','Hit a training enemy'],['Prayer','Bury bones']];
+const scimitarStats={Bronze:[5,7,-2,6],Iron:[7,10,-2,9],Steel:[10,15,-2,14],Mithril:[14,21,-2,20],Adamant:[20,29,-2,28],Rune:[7,45,-2,44],Dragon:[8,67,-2,66]};
