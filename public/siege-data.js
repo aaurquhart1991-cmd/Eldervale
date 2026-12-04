@@ -1,0 +1,1 @@
+export const siegeEquipment=Object.freeze({Ram:{cost:600,level:1,range:5,damage:45,cooldown:4000},Catapult:{cost:1200,level:2,range:12,damage:80,cooldown:7000},Trebuchet:{cost:2400,level:3,range:20,damage:140,cooldown:11000}});
