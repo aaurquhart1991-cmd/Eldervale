@@ -1,3 +1,4 @@
+import {equipmentCombatStats} from './public/world-data.js';
 import {warRewards,warTitle,championshipGear,dungeonGear,guildResearch,dungeonTiers,dungeonTitle} from './public/world-data.js';
 import {siegeEquipment} from './public/siege-data.js';
 import express from 'express';import {WebSocketServer} from 'ws';import {randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';import fs from 'node:fs';import pg from 'pg';
@@ -180,7 +181,7 @@ function launchAttack(player,target,profile,impact){
   },duration);
 }
 
-function classicDamage(p,target,profile,bonus){const ranged=profile.style==='Ranged',magic=profile.style==='Magic';const attack=level(p.xp[magic?'Magic':ranged?'Ranged':'Attack']||0)+8+(p.style==='Attack'&&!ranged&&!magic?3:0);const strength=level(p.xp[ranged?'Ranged':'Strength']||0)+(p.style==='Strength'&&!ranged&&!magic?3:0);const defence=target.xp?level(target.xp.Defence||0):Math.max(1,Math.floor((target.max??10)/5));const guard=target.equip?Object.values(target.equip).reduce((sum,item)=>sum+(gear[item]?.slot!=='Weapon'?(gear[item]?.bonus??0):0),0):0;return rollHit({attack:attack*(64+Math.max(0,bonus)),defence:(defence+8)*(64+guard),strength,bonus,cap:magic?Math.max(1,Math.floor(profile.spell?.power??2)):undefined});}
+function classicDamage(p,target,profile,bonus){const ranged=profile.style==='Ranged',magic=profile.style==='Magic',model=gear[p.equip.Weapon]?.model;const type=magic?'magic':ranged?'ranged':model==='dagger'?'stab':model==='mace'?'crush':'slash';const stats=equipmentCombatStats(p.equip),def=equipmentCombatStats(target.equip);const attack=level(p.xp[magic?'Magic':ranged?'Ranged':'Attack']||0)+8+(p.style==='Attack'&&!ranged&&!magic?3:0);const strength=level(p.xp[ranged?'Ranged':'Strength']||0)+(p.style==='Strength'&&!ranged&&!magic?3:0);const defence=target.xp?level(target.xp.Defence||0):Math.max(1,Math.floor((target.max??10)/5));const upgrade=(p.enhancement?.[p.equip.Weapon]??0)+(p.enchantment?.[p.equip.Weapon]==='Flame'?2:0);return rollHit({attack:attack*Math.max(0,64+stats[type]+upgrade),defence:(defence+8)*Math.max(0,64+def[type+'Def']),strength,bonus:(ranged?stats.rangedStrength:stats.strength)+upgrade,cap:magic?Math.max(1,Math.floor((profile.spell?.power??2)*(1+stats.magicDamage/100))):undefined});}
 function strikeMonster(p,n,style,bonus,profile){
   if(n.hp<=0||n.eventMob&&!worldEvent.active)return;
   const now=Date.now();
