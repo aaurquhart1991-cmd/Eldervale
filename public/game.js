@@ -48,7 +48,7 @@ function sizeCamera(distance){
 }
 resizeWorld();
 new ResizeObserver(resizeWorld).observe(worldView);
-const ambient=new T.HemisphereLight(0xe1dec5,0x767351,1.62);scene.add(ambient);const sun=new T.DirectionalLight(0xffe9ca,1.68);sun.position.set(-15,25,10);scene.add(sun); renderer.outputColorSpace=T.SRGBColorSpace; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:80}); sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;sun.shadow.radius=2; scene.add(sun.target);
+const ambient=new T.HemisphereLight(0xe1dec5,0x767351,1.62);scene.add(ambient);const sun=new T.DirectionalLight(0xffe9ca,1.68);sun.position.set(-15,25,10);scene.add(sun); renderer.outputColorSpace=T.SRGBColorSpace; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.25; renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:80}); sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;sun.shadow.radius=2; scene.add(sun.target);
 const qualityProfiles={Low:[1,512,false],Medium:[1.25,512,true],High:[2,1024,true],Ultra:[2.5,2048,true]};
 function setGraphicsQuality(name){const [ratio,shadow,enabled]=qualityProfiles[name]??qualityProfiles.High;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=enabled;sun.castShadow=enabled;if(sun.shadow.mapSize.x!==shadow){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(shadow,shadow);}resizeWorld();try{localStorage.setItem('eldervaleGraphics',name)}catch{}}
 const qualitySelect=$('graphicsQuality');if(qualitySelect){let saved=matchMedia('(pointer:coarse)').matches?'Medium':'High';try{saved=localStorage.getItem('eldervaleGraphics')||saved}catch{}qualitySelect.value=Object.hasOwn(qualityProfiles,saved)?saved:'High';qualitySelect.onchange=()=>setGraphicsQuality(qualitySelect.value);setGraphicsQuality(qualitySelect.value);}
@@ -173,7 +173,7 @@ const stone=pixelTexture(384,384,ctx=>{
     ctx.fillStyle='#6e635449';ctx.fillRect(dx+4,dy+6,5,1);
   }
 });
-const stonePath=new T.MeshStandardMaterial({map:stone,bumpMap:stone,bumpScale:.045,roughness:.92,side:T.DoubleSide});
+const stonePath=new T.MeshStandardMaterial({map:stone,bumpMap:stone,bumpScale:.012,roughness:.92,side:T.DoubleSide});
 for(const [i,road] of townRoads.entries()){
   surface.add(ribbon(road,i>=2?2.6:4.25,.027+i*.0005,pathEdge),
     ribbon(road,i>=2?2.05:3.4,.035+i*.001,i>=2?pathMaterial:stonePath));
@@ -698,7 +698,7 @@ function avatar(parent=scene){
       ...legs.map(leg=>['Legs',leg.children[2],steel]),
     ]};return result;
 }
-let ws,id,self={inv:{},bank:{},xp:{},hp:20,quest:0},tab='Inventory',avatars=new Map(),angle=.56,zoom=5.5;function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}function log(s){let d=document.createElement('div');d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}const flightEffects=[];
+let ws,id,self={inv:{},bank:{},xp:{},hp:20,quest:0},tab='Inventory',avatars=new Map(),angle=.56,zoom=3.8;function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}function log(s){let d=document.createElement('div');d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}const flightEffects=[];
 const forward=new T.Vector3(0,0,1);
 const tangent=new T.Vector3();
 const shaftGeometry=new T.BoxGeometry(.044,.044,.62);
@@ -1450,8 +1450,8 @@ const swordData=equipment[p.equip?.Weapon];
 applySword(a,t,moving,!!swordData&&['sword','greatsword','dagger'].includes(swordData.model??'sword'));
 applySkillMotion(a,p,moving,t);
 combatMotion(a,p,moving,t);
-updateFishing(a,p,moving,t);if(a.g.userData.knight){a.g.userData.knightFill.visible=p.id===id&&qualitySelect?.value!=='Low';const near=a.g.position.distanceToSquared(camera.position)<45**2||p.id===id;if(near||t-(a.lastKnightFrame??0)>100){knightMotion(a,p,moving,t,Math.min(.12,(t-(a.lastKnightFrame??t))/1000||frameDt));a.lastKnightFrame=t;}}}for(let g of targets){if(g.visible&&g.userData.hd)animateHD(g.userData.hd,!!g.userData.citizenTarget,frameDt);const dest=g.userData.citizenTarget;if(dest){const dx=dest.x-g.position.x,dz=dest.z-g.position.z,moving=Math.hypot(dx,dz)>.002;if(moving)g.rotation.y=Math.atan2(dx,dz);g.position.lerp(dest,.15);for(const [i,leg] of g.userData.citizenLegs.entries())leg.rotation.x=moving?Math.sin(t*.006+i*Math.PI)*.22:0;}g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();updateAtmosphere(t,pos,self.zone,qualitySelect?.value??'High');updateLandmarks(t,pos);updateSettlement(t,pos,qualitySelect?.value??'High');grass.visible=(self.zone||'surface')==='surface'&&Math.abs(pos.x)<95&&Math.abs(pos.z)<95;grassWind.value=t*.001;grass.count=Math.floor(fullGrassCount*({Low:.25,Medium:.55,High:1,Ultra:1}[qualitySelect?.value]??1));drawMap(pos);const inRoom=interiors.has(self.zone)||self.zone?.startsWith('guildhall:')||self.zone?.startsWith('dungeon:')||self.zone?.startsWith('home:')||self.zone?.startsWith('duel:');const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
-camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);
+updateFishing(a,p,moving,t);if(a.g.userData.knight){a.g.userData.knightFill.visible=p.id===id&&qualitySelect?.value!=='Low';const near=a.g.position.distanceToSquared(camera.position)<45**2||p.id===id;if(near||t-(a.lastKnightFrame??0)>100){knightMotion(a,p,moving,t,Math.min(.12,(t-(a.lastKnightFrame??t))/1000||frameDt));a.lastKnightFrame=t;}}}for(let g of targets){if(g.visible&&g.userData.hd)animateHD(g.userData.hd,!!g.userData.citizenTarget,frameDt);const dest=g.userData.citizenTarget;if(dest){const dx=dest.x-g.position.x,dz=dest.z-g.position.z,moving=Math.hypot(dx,dz)>.002;if(moving)g.rotation.y=Math.atan2(dx,dz);g.position.lerp(dest,.15);for(const [i,leg] of g.userData.citizenLegs.entries())leg.rotation.x=moving?Math.sin(t*.006+i*Math.PI)*.22:0;}g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();updateAtmosphere(t,pos,self.zone,qualitySelect?.value??'High');ambient.intensity=Math.max(ambient.intensity,1.15);sun.intensity=Math.max(sun.intensity,.65);updateLandmarks(t,pos);updateSettlement(t,pos,qualitySelect?.value??'High');grass.visible=(self.zone||'surface')==='surface'&&Math.abs(pos.x)<95&&Math.abs(pos.z)<95;grassWind.value=t*.001;grass.count=Math.floor(fullGrassCount*({Low:.25,Medium:.55,High:1,Ultra:1}[qualitySelect?.value]??1));drawMap(pos);const inRoom=interiors.has(self.zone)||self.zone?.startsWith('guildhall:')||self.zone?.startsWith('dungeon:')||self.zone?.startsWith('home:')||self.zone?.startsWith('duel:');const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
+camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?15:11),pos.z+Math.cos(angle)*15);
 camera.lookAt(pos.x,inRoom ? .59 : .87,pos.z);
 walkMarker.visible=t<walkUntil;
 if(walkMarker.visible)walkMarker.material.opacity=Math.min(.9,(walkUntil-t)/350);
