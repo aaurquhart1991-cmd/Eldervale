@@ -673,7 +673,7 @@ if(n.type==='Door'){
   send(p,{type:'panel',panel:'Inventory'});
   msg(p,roomOf(p)?'Entered '+roomOf(p).name+'.':'Returned to Elder’s Cross.');
 }
-}else if(n.type==='Citizen'){msg(p,n.name+': '+n.dialogue[Math.floor(now/60000)%n.dialogue.length]);p.target=null;}else if(n.type==='Training'){
+}else if(n.type==='Citizen'){send(p,{type:'citizenDialogue',name:n.name,lines:n.dialogue});p.target=null;}else if(n.type==='Training'){
   trainAt(p,n);
 }else if(n.type==='QuestGiver'||n.type==='QuestSite'||n.type==='Lore'){
   if(n.type==='QuestGiver')advanceQuest(p,n.questId);
