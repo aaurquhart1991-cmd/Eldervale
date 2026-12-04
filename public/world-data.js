@@ -218,6 +218,7 @@ for(const piece of ['greaves','shield']){const name='Depthforged Rune '+piece;eq
 
 export function itemCombatStats(name){
  const d=equipment[name];const zero={stab:0,slash:0,crush:0,magic:0,ranged:0,stabDef:0,slashDef:0,crushDef:0,magicDef:0,rangedDef:0,strength:0,rangedStrength:0,magicDamage:0};if(!d)return zero;
+ if(d.accessoryStats)return {...zero,...d.accessoryStats};
  const b=d.bonus??0,model=d.model??'sword',style=d.category??d.skill;const sc=name?.endsWith(' scimitar')?scimitarStats[name.split(' ')[0]]:null;if(sc)return {...zero,stab:sc[0],slash:sc[1],crush:sc[2],strength:sc[3]};
  const scale=metalArmorScale[name?.split(' ')[0]],piece=armorSlotStats[d.slot];if(scale&&piece)return {...zero,stabDef:Math.round(piece[0]*scale),slashDef:Math.round(piece[1]*scale),crushDef:Math.round(piece[2]*scale),rangedDef:Math.round(piece[3]*scale),magicDef:-Math.ceil(piece[0]/3),magic:-Math.ceil(piece[0]/2),ranged:-Math.ceil(piece[0]/3)};if(d.slot==='Ammo')return zero;
  if(d.slot==='Weapon'){if(style==='Magic')return {...zero,magic:b*2,magicDamage:0};if(style==='Ranged')return {...zero,ranged:b*2,rangedStrength:b};return {...zero,stab:Math.round(b*(model==='dagger'?2:1)),slash:Math.round(b*(model==='sword'||model==='greatsword'||model==='axe'?2:0.6)),crush:Math.round(b*(model==='mace'?2:0.4)),strength:Math.round(b*1.7)};}
@@ -254,3 +255,23 @@ export const skillTools={'Bronze pickaxe':['Mining',1,25,1],'Iron pickaxe':['Min
 
 export const fishingRequirements={Shrimp:['Fishing net',null,'net'],Sardine:['Fishing rod','Fishing bait','rod'],Herring:['Fishing rod','Fishing bait','rod'],Trout:['Fly fishing rod','Feather','rod'],Salmon:['Fly fishing rod','Feather','rod'],Lobster:['Lobster pot',null,'pot'],Swordfish:['Harpoon',null,'spear'],Shark:['Harpoon',null,'spear']};skillTools['Fly fishing rod']=['Fishing',20,100,1.2];export const supplies={'Fishing bait':2,Feather:2,'Guam seed':5,'Marrentill seed':12,'Tarromin seed':25,'Vial of water':4,'Eye of newt':6,'Tinderbox':10,Knife:10,Needle:10,Thread:2};
 export const productionRecipes={...Object.fromEntries(Object.values(trees).map((t,i)=>['Burn '+t.item,['Firemaking',[1,15,30,45,60,75][i],[40,60,90,135,202.5,303.8][i],{[t.item]:1},{},'Tinderbox']])), 'Arrow shafts':['Fletching',1,5,{Logs:1},{'Arrow shafts':15},'Knife'],'Headless arrows':['Fletching',1,15,{'Arrow shafts':15,Feather:15},{'Headless arrows':15},null],'Bronze arrows':['Fletching',1,19.5,{'Headless arrows':15,'Bronze bar':1},{'Bronze arrows':15},null],'Leather gloves':['Crafting',1,13.8,{Hide:1,Thread:1},{'Leather gloves':1},'Needle'],'Carved charm':['Crafting',5,20,{Logs:1},{'Carved charm':1},'Knife'],'Attack potion':['Herblore',3,25,{'Guam leaf':1,'Vial of water':1,'Eye of newt':1},{'Attack potion':1},null],'Antipoison':['Herblore',5,37.5,{'Marrentill leaf':1,'Vial of water':1},{Antipoison:1},null],'Strength potion':['Herblore',12,50,{'Tarromin leaf':1,'Vial of water':1},{'Strength potion':1},null]};export const crops={'Guam seed':[9,20,60,'Guam leaf'],'Marrentill seed':[14,30,120,'Marrentill leaf'],'Tarromin seed':[19,40,180,'Tarromin leaf']};export const regionalDungeons=regions.slice(1).map((r,i)=>({id:'cave:'+r.id,name:r.name+' catacombs',x:r.x,z:r.z-24,foe:['Cave rat','Bone sentinel','Cave spider','Hollow knight','Crystal fiend','Ash drake'][i],hp:20+i*22,loot:['Guam seed','Marrentill seed','Tarromin seed','Mithril ore','Adamantite ore','Runite ore'][i]}));
+
+/* Accessory progression: existing Hands/Feet keys remain save-compatible. */
+Object.assign(equipment,{
+ 'Leather gloves':{slot:'Hands',level:1,bonus:1,shopPrice:18,color:0x96704a},
+ 'Leather boots':{slot:'Feet',level:1,bonus:1,shopPrice:22,color:0x795438},
+ 'Copper ring':{slot:'Ring',level:1,bonus:1,shopPrice:45,color:0xb77945,accessoryStats:{stabDef:2,slashDef:2,crushDef:2}},
+ 'Iron signet':{slot:'Ring',level:10,bonus:2,shopPrice:150,color:0x9da4aa,accessoryStats:{stab:2,slash:2,crush:2,strength:2}},
+ 'Mithril ward ring':{slot:'Ring',level:30,bonus:4,shopPrice:650,color:0x688bc8,rarity:'Rare',accessoryStats:{stabDef:6,slashDef:6,crushDef:6,rangedDef:6,magicDef:3}},
+ 'Rune champion ring':{slot:'Ring',level:40,bonus:6,shopPrice:2200,color:0x54a5ae,rarity:'Rare',accessoryStats:{stab:4,slash:4,crush:4,strength:5}},
+ 'Crypt guardian ring':{slot:'Ring',level:50,bonus:8,shopPrice:null,color:0x9569c8,rarity:'Legendary',accessoryStats:{stab:6,slash:6,crush:6,strength:7,magic:4,ranged:4}}
+});
+bossLoot['Crypt guardian'].items.push('Crypt guardian ring');
+for(const [bar,[lv,xp]] of Object.entries(bars)){for(const [piece,amount] of [['gauntlets',1],['boots',2]]){const name=bar.replace(' bar','')+' '+piece;if(equipment[name])smithRecipes[name]=[Math.min(99,lv+5),amount,bar,xp*2];}}
+Object.assign(productionRecipes,{
+ 'Leather boots':['Crafting',7,16.2,{Hide:1,Thread:1},{'Leather boots':1},'Needle'],
+ 'Copper ring':['Crafting',5,20,{'Bronze bar':1},{'Copper ring':1},null],
+ 'Iron signet':['Crafting',15,35,{'Iron bar':1},{'Iron signet':1},null],
+ 'Mithril ward ring':['Crafting',40,65,{'Mithril bar':1},{'Mithril ward ring':1},null],
+ 'Rune champion ring':['Crafting',70,100,{'Rune bar':1},{'Rune champion ring':1},null]
+});
