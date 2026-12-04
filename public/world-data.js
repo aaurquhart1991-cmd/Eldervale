@@ -191,3 +191,6 @@ for(const name of bossLoot['Crypt guardian'].items){const base=equipment[name.re
 
 export const bossEncounters=[{name:'Ashen colossus',region:'cinderwatch',hp:360,ability:'Flame eruption',radius:4,damage:18,color:0xff783b,prefix:'Ashbound',base:'Dragon',chance:.015},{name:'Astral revenant',region:'starfall',hp:520,ability:'Astral collapse',radius:6,damage:24,color:0x83baff,prefix:'Astralbound',base:'Starwoven',chance:.01}];
 for(const boss of bossEncounters){const items=setPieces.map(piece=>boss.prefix+' '+boss.base+' '+piece);bossLoot[boss.name]={chance:boss.chance,items};for(let i=0;i<items.length;i++)equipment[items[i]]={...equipment[boss.base+' '+setPieces[i]],color:boss.color,shopPrice:null,rarity:'Legendary'};}
+
+export const raidRewards=Object.fromEntries(setPieces.map((piece,i)=>['Dawnguard Rune '+piece,[20,35,25,25,40][i]]));
+for(const name of Object.keys(raidRewards)){equipment[name]={...equipment[name.replace('Dawnguard ','')],color:0xd6a84f,shopPrice:null,rarity:'Legendary'};}
