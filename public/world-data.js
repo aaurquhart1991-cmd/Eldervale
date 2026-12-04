@@ -225,3 +225,9 @@ export function itemCombatStats(name){
  return {...zero,stabDef:b*2,slashDef:b*2,crushDef:Math.round(b*1.5),rangedDef:b*2,magicDef:-Math.floor(b/2),magic:-Math.floor(b/2),ranged:-Math.floor(b/3)};
 }
 export function equipmentCombatStats(equip){const total=itemCombatStats(null);for(const name of Object.values(equip??{})){const stats=itemCombatStats(name);for(const k of Object.keys(total))total[k]+=stats[k];}return total;}
+
+export function stackableItem(name){return name==='Coins'||Object.hasOwn(runes,name)||/ (?:arrows|bolts)$/.test(name)||name==='Arrow shafts';}
+export function inventorySlots(inv){return Object.entries(inv??{}).reduce((sum,[name,qty])=>sum+(qty>0?(stackableItem(name)?1:qty):0),0);}
+export function inventoryFits(before,after){return inventorySlots(after)<=Math.max(28,inventorySlots(before));}
+export const ammunition={};
+for(const [i,tier] of ['Bronze','Iron','Steel','Mithril','Adamant','Rune'].entries())for(const kind of ['arrows','bolts']){const name=tier+' '+kind;ammunition[name]={kind,strength:[7,10,16,22,31,49][i],price:i+1};equipment[name]={slot:'Ammo',skill:'Ranged',level:1,bonus:0,shopPrice:i+1,color:0xa99a75};}
