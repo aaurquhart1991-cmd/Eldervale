@@ -215,3 +215,13 @@ export const dungeonTiers={Normal:{scale:1,loot:.12,coins:500},Heroic:{scale:1.5
 export const dungeonTitle=w=>w>=50?'Depth Sovereign':w>=10?'Depth Champion':w>=1?'Depth Explorer':'';
 
 for(const piece of ['greaves','shield']){const name='Depthforged Rune '+piece;equipment[name]={...equipment['Rune '+piece],color:0x398b83,shopPrice:null,rarity:'Legendary'};dungeonGear.push(name);}
+
+export function itemCombatStats(name){
+ const d=equipment[name];const zero={stab:0,slash:0,crush:0,magic:0,ranged:0,stabDef:0,slashDef:0,crushDef:0,magicDef:0,rangedDef:0,strength:0,rangedStrength:0,magicDamage:0};if(!d)return zero;
+ const b=d.bonus??0,model=d.model??'sword',style=d.category??d.skill;
+ if(d.slot==='Weapon'){if(style==='Magic')return {...zero,magic:b*2,magicDamage:0};if(style==='Ranged')return {...zero,ranged:b*2,rangedStrength:b};return {...zero,stab:Math.round(b*(model==='dagger'?2:1)),slash:Math.round(b*(model==='sword'||model==='greatsword'||model==='axe'?2:0.6)),crush:Math.round(b*(model==='mace'?2:0.4)),strength:Math.round(b*1.7)};}
+ if(style==='Magic')return {...zero,magic:b,magicDef:b*2,stabDef:b,slashDef:b,crushDef:b};
+ if(style==='Ranged')return {...zero,ranged:b,rangedDef:b*2,magicDef:b,stabDef:b,slashDef:b,crushDef:b};
+ return {...zero,stabDef:b*2,slashDef:b*2,crushDef:Math.round(b*1.5),rangedDef:b*2,magicDef:-Math.floor(b/2),magic:-Math.floor(b/2),ranged:-Math.floor(b/3)};
+}
+export function equipmentCombatStats(equip){const total=itemCombatStats(null);for(const name of Object.values(equip??{})){const stats=itemCombatStats(name);for(const k of Object.keys(total))total[k]+=stats[k];}return total;}
