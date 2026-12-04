@@ -1,5 +1,5 @@
 import express from 'express';import {WebSocketServer} from 'ws';import {randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';import fs from 'node:fs';import pg from 'pg';
-import {capeMastery, armorTiers, blankRune, combatWeapons, equipment as gear, fishingMethods, isWilderness as wilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, skillLevel as level, spells, starterSpell, talismans, trees} from './public/world-data.js';
+import {bossLoot, capeMastery, armorTiers, blankRune, combatWeapons, equipment as gear, fishingMethods, isWilderness as wilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, skillLevel as level, spells, starterSpell, talismans, trees} from './public/world-data.js';
 import {buildings, entranceOffset, interiorBounds, quests} from './public/town-data.js';
 import {blocked, bound, clear, route} from './navigation.js';
 
@@ -42,7 +42,7 @@ const navigate=(p,x,z)=>{
 for(const [x,z] of [[25,-13],[26,-17],[27,-21]])node('Essence',x,z,{name:'Rune essence vein'});
 for(const port of ports)node('Sailing',port.x,port.z,{name:port.name});
 
-const send=(p,o)=>{if(p.ws.readyState===1)p.ws.send(JSON.stringify(o))};const broadcast=o=>players.forEach(p=>send(p,o));const msg=(p,text)=>send(p,{type:'chat',name:'System',text});const add=(p,k,n=1)=>{if(!p.inv[k]&&Object.keys(p.inv).length>=28)return false;p.inv[k]=(p.inv[k]||0)+n;return true};const take=(p,k,n=1)=>{if((p.inv[k]||0)<n)return false;if(!(p.inv[k]-=n))delete p.inv[k];return true};const state=p=>send(p,{type:'self',id:p.id,inv:p.inv,bank:p.bank,xp:p.xp,hp:p.hp,fishingMethod:p.fishingMethod??'rod',quest:p.quest,questLog:p.questLog??{},questClues:p.questClues??{},equip:p.equip,spell:p.spell??starterSpell,voyage:p.voyage?.port.name??null,style:p.style,clan:p.clan,prayer:p.prayer,appearance:p.appearance,friends:p.friends||[],zone:zone(p),energy:p.energy??100,prayerPoints:p.prayerPoints??10,story:p.story||0,assignment:p.assignment||0,run:!!p.run});function animateSkill(player,skill,method){
+const send=(p,o)=>{if(p.ws.readyState===1)p.ws.send(JSON.stringify(o))};const broadcast=o=>players.forEach(p=>send(p,o));const msg=(p,text)=>send(p,{type:'chat',name:'System',text});const add=(p,k,n=1)=>{if(!p.inv[k]&&Object.keys(p.inv).length>=28)return false;p.inv[k]=(p.inv[k]||0)+n;return true};const take=(p,k,n=1)=>{if((p.inv[k]||0)<n)return false;if(!(p.inv[k]-=n))delete p.inv[k];return true};const state=p=>send(p,{type:'self',id:p.id,inv:p.inv,bank:p.bank,xp:p.xp,hp:p.hp,fishingMethod:p.fishingMethod??'rod',quest:p.quest,bossLog:p.bossLog??{},questLog:p.questLog??{},questClues:p.questClues??{},equip:p.equip,spell:p.spell??starterSpell,voyage:p.voyage?.port.name??null,style:p.style,clan:p.clan,prayer:p.prayer,appearance:p.appearance,friends:p.friends||[],zone:zone(p),energy:p.energy??100,prayerPoints:p.prayerPoints??10,story:p.story||0,assignment:p.assignment||0,run:!!p.run});function animateSkill(player,skill,method){
   broadcast({type:'skillMotion',id:player.id,zone:zone(player),skill,method});
 }
 
@@ -149,6 +149,7 @@ function strikeMonster(p,n,style,bonus){
   xp(p,'Hitpoints',hit*2,false);
   if(n.hp<=0){
     n.respawn=now+9000;
+    if(Object.hasOwn(bossLoot,n.name)){p.bossLog??={};const record=p.bossLog[n.name]??={kills:0,drops:{}};record.kills++;const table=bossLoot[n.name];if(Math.random()<table.chance){const item=table.items[Math.floor(Math.random()*table.items.length)];if(!add(p,item)){p.bank??={};p.bank[item]=(p.bank[item]||0)+1;msg(p,'Rare loot sent to your bank.')}record.drops[item]=(record.drops[item]||0)+1;msg(p,'Legendary drop: '+item+'!')}}
     if(n.name==='Crypt skeleton'&&p.questClues?.['last-lantern']?.includes('journal'))recordClue(p,'last-lantern','guard');
     xp(p,'Slayer',n.max);
     if(p.assignment>0&&!--p.assignment){
