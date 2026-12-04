@@ -1,3 +1,4 @@
+import {renderItem3D} from './item-render.js';
 import {equipment} from './world-data.js';
 
 const ink='#3b3025';
@@ -50,6 +51,7 @@ function renderArt(icon,color){
 }
 
 export function itemArt(name){
+  const render=renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
   if(equipment[name]?.model==='skillcape'){const color='#'+equipment[name].color.toString(16).padStart(6,'0');return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 4H28L34 35Q20 40 6 35Z" fill="'+color+'" stroke="#b79a54" stroke-width="2"/><path d="M20 13L23 20L29 22L23 24L20 31L17 24L11 22L17 20Z" fill="#eee0b7"/></svg>';}
 
   const data=equipment[name];
