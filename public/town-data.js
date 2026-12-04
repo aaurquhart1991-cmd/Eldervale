@@ -97,3 +97,5 @@ export const quests = {
 
 export const interiorBounds={x:5.4,z:4.1};
 export const entranceOffset=2.55;
+
+Object.assign(quests,{'first-tools':{title:'Tools of the Trade',giver:'Guide Elin',room:'provisions',intro:'Gather supplies before leaving town.',objective:'Bring 2 Logs and 2 Ore.',items:{Logs:2,Ore:2},rewards:{coins:75,xp:{Mining:50,Woodcutting:50}},ending:'You are ready to explore.'},'camp-supper':{title:'A Traveller’s Supper',giver:'Guide Elin',room:'provisions',previous:'first-tools',intro:'Prepare food for the road.',objective:'Bring 2 Cooked fish.',items:{'Cooked fish':2},rewards:{coins:100,xp:{Cooking:75}},ending:'Keep food handy.'},'oak-expedition':{title:'Beyond the Cross',giver:'Guide Elin',room:'provisions',previous:'camp-supper',intro:'Explore Oakwatch.',objective:'Reach Woodcutting 15 and bring 3 Oak logs.',skill:'Woodcutting',level:15,items:{'Oak logs':3},rewards:{coins:250,xp:{Woodcutting:250}},ending:'You are an explorer.',points:2}});export const questPoints=log=>Object.entries(quests).reduce((sum,[id,q])=>sum+(log?.[id]===2?(q.points??1):0),0);
