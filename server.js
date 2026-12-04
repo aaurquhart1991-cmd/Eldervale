@@ -4,6 +4,7 @@ import express from 'express';import {WebSocketServer} from 'ws';import {randomU
 import {raidMilestones, raidTitle, raidRewards, bossEncounters, bossLoot, capeMastery, armorTiers, blankRune, combatWeapons, equipment as gear, fishingMethods, isWilderness as wilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, skillLevel as level, spells, starterSpell, talismans, trees} from './public/world-data.js';
 import {buildings, entranceOffset, interiorBounds, quests} from './public/town-data.js';
 import {blocked, bound, clear, route} from './navigation.js';
+import {TICK_MS,weaponTicks,rollHit} from './combat-engine.js';
 
 const pool=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL}):null;
 
@@ -104,12 +105,12 @@ const meleeStyles = ['Attack','Strength','Defence'];
 function combatProfile(player){
   const weapon=player.equip.Weapon;
   const ranged=combatWeapons[weapon];
-  if(ranged?.style==='Magic')return {...ranged,spell:spells[player.spell]??spells[starterSpell]};
-  if(ranged)return ranged;
+  if(ranged?.style==='Magic')return {...ranged,cooldown:TICK_MS*weaponTicks(gear[weapon]?.model,'Magic'),spell:spells[player.spell]??spells[starterSpell]};
+  if(ranged)return {...ranged,cooldown:TICK_MS*weaponTicks(gear[weapon]?.model,ranged.style)};
   return {
     style:meleeStyles.includes(player.style)?player.style:'Attack',
     range:meleeRange,
-    cooldown:gear[weapon]?.model==='greatsword'?1500:1200,
+    cooldown:TICK_MS*weaponTicks(gear[weapon]?.model,'Melee'),
   };
 }
 
@@ -179,10 +180,11 @@ function launchAttack(player,target,profile,impact){
   },duration);
 }
 
-function strikeMonster(p,n,style,bonus){
+function classicDamage(p,target,profile,bonus){const ranged=profile.style==='Ranged',magic=profile.style==='Magic';const attack=level(p.xp[magic?'Magic':ranged?'Ranged':'Attack']||0)+8+(p.style==='Attack'&&!ranged&&!magic?3:0);const strength=level(p.xp[ranged?'Ranged':'Strength']||0)+(p.style==='Strength'&&!ranged&&!magic?3:0);const defence=target.xp?level(target.xp.Defence||0):Math.max(1,Math.floor((target.max??10)/5));const guard=target.equip?Object.values(target.equip).reduce((sum,item)=>sum+(gear[item]?.slot!=='Weapon'?(gear[item]?.bonus??0):0),0):0;return rollHit({attack:attack*(64+Math.max(0,bonus)),defence:(defence+8)*(64+guard),strength,bonus,cap:magic?Math.max(1,Math.floor(profile.spell?.power??2)):undefined});}
+function strikeMonster(p,n,style,bonus,profile){
   if(n.hp<=0||n.eventMob&&!worldEvent.active)return;
   const now=Date.now();
-  const hit=Math.min(n.hp,1+Math.floor(Math.random()*(3+bonus+level(p.xp[style]||0)/2)));
+  const hit=Math.min(n.hp,classicDamage(p,n,profile,bonus));
   if(n.worldBoss)titanEvent.damage.set(p.id,(titanEvent.damage.get(p.id)??0)+hit);if(n.eventMob)worldEvent.contributors.set(p.id,(worldEvent.contributors.get(p.id)||0)+Math.min(hit,n.hp));
   n.hp-=hit;
   if(n.dummy){
@@ -601,8 +603,8 @@ case 'pvp':{
       const piece=gear[item];
       return sum+(piece&&piece.slot!=='Weapon'?piece.bonus:0);
     },0);
-    const damage=Math.max(1,3+Math.floor(power/5)-Math.floor(guard/7));
-    applyPvPSpell(p,opponent,profile.spell,Math.min(damage,opponent.hp));
+    const damage=Math.min(opponent.hp,classicDamage(p,opponent,profile,power));
+    if(damage>0)applyPvPSpell(p,opponent,profile.spell,damage);
     opponent.hp-=damage;
     broadcast({type:'hit',zone:zone(p),id:opponent.id,from:p.id,style:profile.style,damage,defeated:opponent.hp<=0});
     if(opponent.hp<=0&&duel){endDuel(p,p.name);return;}if(opponent.hp<=0){
@@ -660,7 +662,7 @@ let s=now<(p.rootUntil??0)?0:Math.min(d,movement*(now<(p.slowUntil??0) ? .48 : 1
     p.next=now+(profile.cooldown??1200);
     const bonus=attackBonus(p,profile);
     if(profile.spell)state(p);
-    launchAttack(p,n,profile,()=>strikeMonster(p,n,profile.style,bonus));
+    launchAttack(p,n,profile,()=>strikeMonster(p,n,profile.style,bonus,profile));
   }
   continue;
 }if(n?.type==='Woodcutting'&&level(p.xp.Woodcutting||0)<trees[n.species].level){
