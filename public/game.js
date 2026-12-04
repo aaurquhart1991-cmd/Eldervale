@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {capeMastery, blankRune, combatWeapons, equipment, fishingMethods, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
+import {bossLoot, capeMastery, blankRune, combatWeapons, equipment, fishingMethods, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
 import {buildings, interiorBounds, quests} from './town-data.js';
 import {distanceToTrail, millpond, townRoads, trails} from './landscape-data.js';
 import {groundGeometry, groundMaterial, masonryTexture, pixelTexture, plasterTexture, ribbon, shingleTexture, trailMaterial} from './retro-scene.js';
@@ -821,11 +821,12 @@ function renderEquipmentPreview(grid){
  let last=null;view.domElement.onpointerdown=e=>{last=e.clientX;view.domElement.setPointerCapture(e.pointerId)};view.domElement.onpointermove=e=>{if(last!==null){previewAngle+=(e.clientX-last)*.018;last=e.clientX;draw()}};view.domElement.onpointerup=view.domElement.onpointercancel=()=>{last=null};
  const controls=document.createElement('div');controls.className='preview-controls';controls.append(control('↶',()=>{previewAngle-=.5;draw()}),control('−',()=>{previewZoom=Math.max(.75,previewZoom-.1);draw()}),control('+',()=>{previewZoom=Math.min(1.4,previewZoom+.1);draw()}),control('↷',()=>{previewAngle+=.5;draw()}));wrap.append(controls);draw();
 }
+function renderBossLog(grid){for(const [name,table] of Object.entries(bossLoot)){const record=self.bossLog?.[name];const h=document.createElement('strong');h.textContent=name+' • '+(record?.kills??0)+' kills • '+Math.round(table.chance*100)+'% set drop chance';h.style.gridColumn='1/-1';grid.append(h);for(const item of table.items){const b=document.createElement('div');b.className='skill-tile';const art=document.createElement('span');art.innerHTML=itemArt(item);art.style.width='32px';const label=document.createElement('small');label.textContent=item+' × '+(record?.drops?.[item]??0);b.append(art,label);grid.append(b)}}}
 function renderEquipment(grid){
  grid.classList.add('classic-equipment');renderEquipmentPreview(grid);const layout=document.createElement('div');layout.className='paperdoll';grid.append(layout);
  const positions={Head:[2,1],Cape:[1,2],Neck:[2,2],Ammo:[3,2],Weapon:[1,3],Body:[2,3],Offhand:[3,3],Legs:[2,4],Hands:[1,5],Feet:[2,5],Ring:[3,5]};
  for(const [slot,[x,y]] of Object.entries(positions)){const name=self.equip?.[slot];const b=control('',()=>{if(name)send({type:'unequip',item:slot})});b.className='equip-square';b.style.gridColumn=x;b.style.gridRow=y;b.title=name||slot;b.setAttribute('aria-label',name?'Unequip '+name:slot+' empty');b.disabled=!name;const art=document.createElement('span');if(name)art.innerHTML=itemArt(name);else art.textContent=({Head:'♜',Cape:'▱',Neck:'◇',Ammo:'➶',Weapon:'⚔',Body:'♟',Offhand:'⛨',Legs:'Ⅱ',Hands:'✊',Feet:'▰',Ring:'○'})[slot];const label=document.createElement('small');label.textContent=slot;b.append(art,label);layout.append(b)}
- const stats=document.createElement('div');stats.className='equip-stats';const weapon=equipment[self.equip?.Weapon];const defence=Object.entries(self.equip||{}).filter(([slot])=>slot!=='Weapon').reduce((sum,[,name])=>sum+(equipment[name]?.bonus||0),0);stats.textContent='Weapon bonus: '+(weapon?.bonus||0)+'  •  Armour bonus: '+defence;grid.append(stats,control('Change outfit',()=>send({type:'appearance'})));
+ const stats=document.createElement('div');stats.className='equip-stats';const weapon=equipment[self.equip?.Weapon];const defence=Object.entries(self.equip||{}).filter(([slot])=>slot!=='Weapon').reduce((sum,[,name])=>sum+(equipment[name]?.bonus||0),0);stats.textContent='Weapon bonus: '+(weapon?.bonus||0)+'  •  Armour bonus: '+defence;grid.append(stats,control('Change outfit',()=>send({type:'appearance'})),control('Boss collection log',()=>{tab='Boss log';renderPanel()}));
 }
 function renderSkills(grid){
   grid.classList.add('skill-grid');
@@ -1130,7 +1131,7 @@ else if(tab==='Spellbook'){renderSpellbook(grid)}
 else if(tab==='Runecrafting'){renderRunecrafting(grid)}
 else if(tab==='Sailing'){renderSailing(grid)}
 else if(tab==='Fishing'){renderFishingMethods(grid)}
-else if(tab==='Equipment'){renderEquipment(grid)}else if(tab==='Combat'){
+else if(tab==='Boss log'){renderBossLog(grid)}else if(tab==='Equipment'){renderEquipment(grid)}else if(tab==='Combat'){
   const profile=combatWeapons[self.equip?.Weapon];
   if(profile)cell(profile.style+' · '+profile.range+' units');
   else for(const style of ['Attack','Strength','Defence'])cell((self.style===style?'✓ ':'')+style,()=>send({type:'style',style}));

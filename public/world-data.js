@@ -185,3 +185,6 @@ equipment['Max cape']={slot:'Cape',skill:'Attack',level:99,bonus:0,color:0x742c3
 
 // Cosmetic variants retain base combat statistics and requirements.
 for(const [name,data] of Object.entries(equipment)){if(!/^Rune (helm|plate|greaves|shield|sword)$/.test(name))continue;for(const [prefix,color] of [['Gilded',0xd4af37],['Silverbound',0xc2cbd1],['Emberbound',0x9d4433]]){const variant=prefix+' '+name;equipment[variant]={...data,color,shopPrice:data.shopPrice?data.shopPrice*5:null};if(combatWeapons[name])combatWeapons[variant]={...combatWeapons[name]};}}
+
+export const bossLoot={'Crypt guardian':{chance:0.01,items:['Cryptforged Rune helm','Cryptforged Rune plate','Cryptforged Rune greaves','Cryptforged Rune shield','Cryptforged Rune sword']}};
+for(const name of bossLoot['Crypt guardian'].items){const base=equipment[name.replace('Cryptforged ','')];if(base)equipment[name]={...base,color:0x8159a6,shopPrice:null,rarity:'Legendary'};}
