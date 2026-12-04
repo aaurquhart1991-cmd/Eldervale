@@ -1,3 +1,4 @@
+import {barkTexture} from './retro-scene.js';
 import {createAtmosphere} from './world-atmosphere.js';
 import {locomotion,combatMotion,startAttack} from './advanced-motion.js';
 import * as T from 'three';
@@ -93,7 +94,7 @@ const targetsById=new Map();let seed=123;const rnd=()=>((seed=Math.imul(seed,166
 const dummy=new T.Object3D();
 // Instanced tapered, curved grass blades, with per-instance natural color variation.
 const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.055,0,0,.055,0,0,-.035,.22,.035,.035,.22,.035,0,.43,.13],3));blade.setIndex([0,1,2,1,3,2,2,3,4]);blade.computeVertexNormals();
-const grass=new T.InstancedMesh(blade,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:1}),4800);let count=0;for(let i=0;i<4800;i++){let x=rnd()*65-30,z=rnd()*60-30;if(townRoads.some(road=>distanceToTrail(x,z,road)<2.1)||(x>-23&&x<1&&z>14&&z<26)||([-10,-5,5,10].some(h=>Math.abs(x-h)<2.5)&&Math.abs(z+5)<2.5))continue;dummy.position.set(x,.015,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.setScalar(.45+rnd()*.85);dummy.updateMatrix();grass.setMatrixAt(count,dummy.matrix);grass.setColorAt(count++,new T.Color().setHSL(.20+rnd()*.09,.32+rnd()*.22,.20+rnd()*.18));}grass.count=count;surface.add(grass);grass.receiveShadow=true;
+const grass=new T.InstancedMesh(blade,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:1}),4800);let count=0;for(let i=0;i<4800;i++){let x=rnd()*65-30,z=rnd()*60-30;if(townRoads.some(road=>distanceToTrail(x,z,road)<2.1)||(x>-23&&x<1&&z>14&&z<26)||([-10,-5,5,10].some(h=>Math.abs(x-h)<2.5)&&Math.abs(z+5)<2.5))continue;dummy.position.set(x,.015,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.setScalar(.45+rnd()*.85);dummy.updateMatrix();grass.setMatrixAt(count,dummy.matrix);grass.setColorAt(count++,new T.Color().setHSL(.20+rnd()*.09,.32+rnd()*.22,.20+rnd()*.18));}const fullGrassCount=count;grass.count=count;surface.add(grass);grass.receiveShadow=true;
 const shoreShape=new T.Shape(millpond.map(([x,z])=>new T.Vector2(x,-z)));
 const shore=mesh(new T.ShapeGeometry(shoreShape),0x9d9474,-.25,.026,-.25,surface);
 shore.rotation.x=-Math.PI/2;shore.scale.set(1.045,1.027,1);shore.castShadow=false;
@@ -198,7 +199,7 @@ for(const x of [-1.46,1.46]){
   box(.15,1.42,.08,0xc4a66d,x,4.48,2.51,watchtower);
   box(.54,1.12,.07,0x5c716e,x,4.44,2.59,watchtower);
 }
-const treeModels=new Map();
+const treeModels=new Map();const barkMap=barkTexture();
 
 const foliage=new T.IcosahedronGeometry(1,2);
 const vertices=foliage.getAttribute('position');
@@ -214,7 +215,7 @@ function treeModel(species){
   const tree=trees[species]??trees.Common;
   const model=new T.Group();
   const height=tree.height;
-  const trunk=mesh(new T.CylinderGeometry(.12,.34,height*.73,12),tree.bark,0,height*.36,0,model);trunk.material.roughness=1;for(let i=0;i<5;i++){const a=i*1.256;const root=mesh(new T.ConeGeometry(.13,.65,5),tree.bark,Math.cos(a)*.23,.16,Math.sin(a)*.23,model);root.rotation.z=Math.PI*.34;root.rotation.y=a;}
+  const trunk=mesh(new T.CylinderGeometry(.12,.34,height*.73,12),tree.bark,0,height*.36,0,model);trunk.material.roughness=1;trunk.material.map=barkMap;trunk.material.bumpMap=barkMap;trunk.material.bumpScale=.045;for(let i=0;i<5;i++){const a=i*1.256;const root=mesh(new T.ConeGeometry(.13,.65,5),tree.bark,Math.cos(a)*.23,.16,Math.sin(a)*.23,model);root.rotation.z=Math.PI*.34;root.rotation.y=a;}
   const willow=species==='Willow';
   const yew=species==='Yew';
   for(let i=0;i<7;i++){
@@ -1396,7 +1397,7 @@ const swordData=equipment[p.equip?.Weapon];
 applySword(a,t,moving,!!swordData&&['sword','greatsword','dagger'].includes(swordData.model??'sword'));
 applySkillMotion(a,p,moving,t);
 combatMotion(a,p,moving,t);
-updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();updateAtmosphere(t,pos,self.zone,qualitySelect?.value??'High');drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
+updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();updateAtmosphere(t,pos,self.zone,qualitySelect?.value??'High');grass.visible=Math.abs(pos.x)<95&&Math.abs(pos.z)<95;grass.count=Math.floor(fullGrassCount*({Low:.25,Medium:.55,High:1,Ultra:1}[qualitySelect?.value]??1));drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
 camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);
 camera.lookAt(pos.x,inRoom ? .59 : .87,pos.z);
 walkMarker.visible=t<walkUntil;
