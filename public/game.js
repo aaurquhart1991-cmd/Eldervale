@@ -785,6 +785,7 @@ function openDirectTrade(recipient){
     me&&other&&other.id!==id&&(other.zone||'surface')===(self.zone||'surface')&&
     Math.hypot(other.x-me.x,other.z-me.z)<3);
   const items=Object.keys(self.inv).filter(item=>item!=='Coins');
+  if(typeof recipient==='string'&&!people.some(other=>other.id===recipient)){log('Move closer to that player to trade.');return;}
   if(!people.length||!items.length){
     log('Stand next to another player and bring an item to trade.');
     return;
@@ -1316,25 +1317,24 @@ function connect(){
     while(object.userData.id===undefined&&object.userData.playerId===undefined&&object.parent)object=object.parent;
     const other=avatars.get(object.userData.playerId)?.target;
     if(other){
-      showActions(event,other.name,{
-        label:'Attack '+other.name,
-        disabled:!isWilderness(avatars.get(id)?.target)||!isWilderness(other),
-        run:()=>send({type:'pvp',id:other.id}),
-        secondary:{label:'Offer trade',run:()=>openDirectTrade(other.id)},
-      });
+      const me=avatars.get(id)?.target;
+      const near=me&&Math.hypot(other.x-me.x,other.z-me.z)<3;
+      showActions(event,other.name,[
+        {label:'Trade with '+other.name,run:()=>openDirectTrade(other.id),disabled:!near},
+        {label:'Walk to player',run:()=>send({type:'move',x:other.x,z:other.z+1})},
+        {label:'Add friend',run:()=>send({type:'friend',name:other.name})},
+        {label:'Examine player',run:()=>log(other.name+(other.title?' • '+other.title:'')+(other.clan?' • Guild: '+other.clan:''))},
+        {label:'Attack '+other.name,run:()=>send({type:'pvp',id:other.id})}
+      ]);
       return;
     }
     if(object.userData.id!==undefined){
-      const action=()=>send({type:'act',id:object.userData.id});
-      if(event.button===2||Date.now()-held>500){
-        const secondary=object.userData.type==='Fishing'
-          ?{label:'Fishing methods',run:()=>{tab='Fishing';$('panel').hidden=false;renderPanel();}}
-          :null;
-        showActions(event,object.userData.label,{label:'Interact',run:action,secondary});
-      }else{
-        $('actions').hidden=true;
-        action();
-      }
+      const data=object.userData, type=data.type;
+      const verbs={Combat:'Attack',Woodcutting:'Chop',Mining:'Mine',Fishing:'Fish',Shop:'Shop',Bank:'Open bank',Citizen:'Talk to',Waystone:'Travel',Smithing:'Smith',Cooking:'Cook',Runecrafting:'Craft runes',Construction:'Build',Market:'Open market'};
+      const options=[{label:(verbs[type]??'Interact with')+' '+data.label,run:()=>send({type:'act',id:data.id})}];
+      if(type==='Fishing')options.push({label:'Fishing methods',run:()=>{tab='Fishing';$('panel').hidden=false;renderPanel();}});
+      options.push({label:'Walk here',run:()=>send({type:'move',x:object.position.x,z:object.position.z})},{label:'Examine',run:()=>log(data.label+' • '+type)});
+      showActions(event,data.label,options);
       return;
     }
   }
@@ -1346,21 +1346,21 @@ function connect(){
   }
 });
 
-function showActions(event,name,action){
+function showActions(event,name,options){
   const menu=$('actions');
-  const primary=$('interact');
-  const trade=$('targetTrade');
-  $('actionName').textContent=name;
-  primary.textContent=action.disabled?'Attack in the wilderness':action.label;
-  primary.disabled=!!action.disabled;
-  primary.onclick=()=>{menu.hidden=true;action.run();};
-  trade.hidden=!action.secondary;
-  trade.textContent=action.secondary?.label??'';
-  trade.onclick=()=>{menu.hidden=true;action.secondary?.run();};
+  menu.replaceChildren();
+  const title=document.createElement('strong');title.textContent=name;menu.append(title);
+  for(const option of [...options,{label:'Cancel',run:()=>{}}]){
+    const button=control(option.label,()=>{menu.hidden=true;option.run();});
+    button.disabled=!!option.disabled;menu.append(button);
+  }
   menu.hidden=false;
   menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-menu.offsetWidth-4))+'px';
   menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-menu.offsetHeight-4))+'px';
 }
+document.addEventListener('pointerdown',e=>{const menu=$('actions');if(!menu.contains(e.target))menu.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('actions').hidden=true;});
+window.addEventListener('resize',()=>{$('actions').hidden=true;});
 
 const capeTextures=new Map();
 function capeTexture(name,color,trimmed){const key=name+'|'+trimmed;if(capeTextures.has(key))return capeTextures.get(key);const c=document.createElement('canvas');c.width=128;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,128,256);ctx.fillStyle=trimmed?'#e2bd56':'#40382d';ctx.fillRect(0,0,12,256);ctx.fillRect(116,0,12,256);ctx.fillRect(0,244,128,12);ctx.font='bold 58px serif';ctx.textAlign='center';ctx.fillStyle='#eee0b7';ctx.fillText(name==='Max cape'?'✦':skillIcons[name.replace(' cape','')]||'✦',64,125);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;capeTextures.set(key,texture);return texture;}
