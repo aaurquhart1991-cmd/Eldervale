@@ -325,6 +325,8 @@ function advanceQuest(player,id){
   }
   for(const [skill,amount] of Object.entries(quest.rewards.xp))xp(player,skill,amount,false);
   log[id]=2;
+  save(player);
+  send(player,{type:'questReward',id,title:quest.title,points:quest.points??1,totalPoints:questPoints(log),coins:quest.rewards.coins,xp:quest.rewards.xp});
   msg(player,quest.giver+': '+quest.ending);
   msg(player,'Quest complete: '+quest.title+'.');
   send(player,{type:'panel',panel:'Quest'});
