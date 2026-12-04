@@ -4,6 +4,9 @@ import {equipment} from './world-data.js';
 
 const ink='#3b3025';
 const icons={
+ gloves:c=>`<path d="M8 28 5 17 3 12 6 10 10 15 9 5 12 4 15 13 15 3 18 3 20 13 22 6 25 7 24 17 28 13 30 16 24 27Z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M8 22h17M12 17l9 2" stroke="#e4cba1" fill="none"/>`,
+ boots:c=>`<path d="M8 3h13l-1 15 9 5v5H5l-2-5 5-7Z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M8 7h13M8 12h12M5 24h24" stroke="#d9bd8c" fill="none"/>`,
+ ring:c=>`<ellipse cx="16" cy="19" rx="10" ry="11" fill="none" stroke="#30251b" stroke-width="6"/><ellipse cx="16" cy="19" rx="10" ry="11" fill="none" stroke="${c}" stroke-width="4"/><path d="m10 6 6-4 6 4-2 7h-8Z" fill="${c}" stroke="#e8d8a2" stroke-width="1.2"/>`,
   shield:c=>`<path d="M5 5h22v9c0 8-6 12-11 15C11 26 5 22 5 14Z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M16 8v16M9 14h14" stroke="#e3c38b" stroke-width="2"/>`,
   helm:c=>`<path d="M5 26V13l5-7h12l5 7v13l-6 1v-8H11v8Z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M8 13h16M14 19h4" stroke="#d6c9a9"/>`,
   robe:c=>`<path d="M10 5l6 3 6-3 6 7-4 6-3-2 3 12H8l3-12-3 2-4-6Z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M13 9l3 4 3-4M12 19h8" stroke="#dbc183" fill="none"/>`,
@@ -28,7 +31,7 @@ const runeColors={
   Spark:'#bd9d66', Surge:'#8da07b', Veil:'#a081a1', Astral:'#8c8abd', Blank:'#a0a293',
 };
 const models={axe:'axe',mace:'mace',crossbow:'bow',bow:'bow',staff:'staff',wand:'staff'};
-const slots={Weapon:'sword',Head:'helm',Body:'robe',Legs:'legs',Offhand:'shield'};
+const slots={Weapon:'sword',Head:'helm',Body:'robe',Legs:'legs',Offhand:'shield',Hands:'gloves',Feet:'boots',Ring:'ring'};
 
 
 // Each SVG has unique paint IDs so inventory and bank copies never cross-reference.
@@ -52,7 +55,7 @@ function renderArt(icon,color){
 }
 
 export function itemArt(name){
-  if(Object.hasOwn(ores,name))return renderArt('ore','#'+ores[name][2].toString(16).padStart(6,'0'));if(Object.hasOwn(bars,name)){const c=({Bronze:'#b47745',Iron:'#888b90',Steel:'#c3c9cf',Mithril:'#657fbb',Adamant:'#688b62',Rune:'#52a2aa'})[name.split(' ')[0]];return '<svg viewBox="0 0 32 32"><path d="M3 19L10 9H27L30 19L23 25H4Z" fill="'+c+'" stroke="#443b32" stroke-width="2"/><path d="M3 19H30M10 9L4 19" stroke="#e0d8c6"/></svg>';}if(/^(Raw|Cooked) /.test(name)&&Object.hasOwn(fishSpecies,name.split(' ').slice(1).join(' ')))return renderArt('fish',name.startsWith('Raw')?'#739eae':'#c28a55');if(Object.hasOwn(skillTools,name))return renderArt(name.includes('hatchet')?'axe':name.includes('pickaxe')||name==='Hammer'?'mace':'staff','#a5a9a8');const render=renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
+  if(Object.hasOwn(ores,name))return renderArt('ore','#'+ores[name][2].toString(16).padStart(6,'0'));if(Object.hasOwn(bars,name)){const c=({Bronze:'#b47745',Iron:'#888b90',Steel:'#c3c9cf',Mithril:'#657fbb',Adamant:'#688b62',Rune:'#52a2aa'})[name.split(' ')[0]];return '<svg viewBox="0 0 32 32"><path d="M3 19L10 9H27L30 19L23 25H4Z" fill="'+c+'" stroke="#443b32" stroke-width="2"/><path d="M3 19H30M10 9L4 19" stroke="#e0d8c6"/></svg>';}if(/^(Raw|Cooked) /.test(name)&&Object.hasOwn(fishSpecies,name.split(' ').slice(1).join(' ')))return renderArt('fish',name.startsWith('Raw')?'#739eae':'#c28a55');if(Object.hasOwn(skillTools,name))return renderArt(name.includes('hatchet')?'axe':name.includes('pickaxe')||name==='Hammer'?'mace':'staff','#a5a9a8');const render=['Hands','Feet','Ring'].includes(equipment[name]?.slot)?null:renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
   if(equipment[name]?.model==='skillcape'){const color='#'+equipment[name].color.toString(16).padStart(6,'0');return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 4H28L34 35Q20 40 6 35Z" fill="'+color+'" stroke="#b79a54" stroke-width="2"/><path d="M20 13L23 20L29 22L23 24L20 31L17 24L11 22L17 20Z" fill="#eee0b7"/></svg>';}
 
   const data=equipment[name];
