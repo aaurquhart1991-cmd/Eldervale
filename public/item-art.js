@@ -28,6 +28,27 @@ const runeColors={
 const models={axe:'axe',mace:'mace',crossbow:'bow',bow:'bow',staff:'staff',wand:'staff'};
 const slots={Weapon:'sword',Head:'helm',Body:'robe',Legs:'legs',Offhand:'shield'};
 
+
+// Each SVG has unique paint IDs so inventory and bank copies never cross-reference.
+let serial=0;
+function renderArt(icon,color){
+ const id='itempaint'+(++serial), metal='url(#'+id+'m)', wood='url(#'+id+'w)', gold='url(#'+id+'g)', stone='url(#'+id+'s)';
+ const defs=`<defs>
+ <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f4e8"/><stop offset=".22" stop-color="${color}"/><stop offset=".49" stop-color="#343a40"/><stop offset=".54" stop-color="#e1e4df"/><stop offset=".76" stop-color="${color}"/><stop offset="1" stop-color="#252321"/></linearGradient>
+ <linearGradient id="${id}w" x2=".3" y2="1"><stop stop-color="#d0a26a"/><stop offset=".35" stop-color="${color}"/><stop offset="1" stop-color="#39251a"/></linearGradient>
+ <linearGradient id="${id}g" x2=".8" y2="1"><stop stop-color="#fff2a4"/><stop offset=".32" stop-color="#e3b44b"/><stop offset=".65" stop-color="#97601c"/><stop offset=".85" stop-color="#edc86c"/><stop offset="1" stop-color="#70400d"/></linearGradient>
+ <radialGradient id="${id}s" cx=".32" cy=".22" r=".85"><stop stop-color="#d4d9cf"/><stop offset=".38" stop-color="${color}"/><stop offset="1" stop-color="#292d2c"/></radialGradient>
+ <filter id="${id}d" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx=".6" dy="1.3" stdDeviation=".85" flood-color="#000" flood-opacity=".7"/></filter>
+ </defs>`;
+ let art;
+ if(icon==='sword')art=`<path d="M9 21 23 4 29 2 27 9 13 24Z" fill="${metal}" stroke="#26282a" stroke-width=".6"/><path d="M11 22 26 5 24 10 13 23Z" fill="#e4e4d9" opacity=".7"/><path d="M13 19 24 7" stroke="#34383b" stroke-width=".55"/><path d="M5 18 15 26 13 28 3 20Z" fill="${gold}" stroke="#4d3217" stroke-width=".6"/><path d="M8 23 4 28 6 30 11 25Z" fill="${wood}" stroke="#38291f"/><path d="m6 25 3 2m-4 0 2 2" stroke="#bba17a" stroke-width=".6"/><circle cx="4.8" cy="29" r="1.6" fill="${gold}"/>`;
+ else if(icon==='coins')art=`<g stroke="#65400f" stroke-width=".55"><ellipse cx="11" cy="24" rx="9" ry="4" fill="${gold}"/><ellipse cx="11" cy="22" rx="9" ry="4" fill="${gold}"/><ellipse cx="11" cy="20" rx="9" ry="4" fill="${gold}"/><ellipse cx="21" cy="17" rx="9" ry="8" fill="#87551b"/><ellipse cx="20" cy="15" rx="9" ry="8" fill="${gold}"/><ellipse cx="20" cy="15" rx="7.1" ry="6.2" fill="none" stroke="#fff0a0"/><ellipse cx="20" cy="15" rx="6.2" ry="5.3" fill="none"/><path d="m17 18 1-5 2 2 3-3 1 6Z" fill="#a36d23" stroke="#f4d47d"/></g>`;
+ else if(icon==='logs')art=`<path d="M3 19 22 5Q29 5 30 13L10 28Z" fill="${wood}" stroke="#38261b" stroke-width=".8"/><g fill="none" stroke-linecap="round"><path d="m7 18 17-11m-13 14 16-11m-13 13 13-10m-9 2 5-4" stroke="#39271b" stroke-width="1"/><path d="m8 19 15-10m-10 13 13-10" stroke="#d4a36a" stroke-width=".65"/></g><ellipse cx="7" cy="23" rx="5.5" ry="5.2" fill="#c59a61" stroke="#4c3220"/><ellipse cx="7" cy="23" rx="4" ry="3.8" fill="none" stroke="#8e6037" stroke-width=".6"/><ellipse cx="7" cy="23" rx="2.4" ry="2.2" fill="none" stroke="#9b7044" stroke-width=".6"/><path d="m7 23 4 3" stroke="#654329" stroke-width=".5"/>`;
+ else if(icon==='runestone')art=`<path d="m9 3 15 3 6 12-7 12-15-4L2 13Z" fill="${stone}" stroke="#252725" stroke-width=".7"/><path d="m9 3 15 3-2 3-12-3-5 8-3-1Z" fill="#d4d7c7" opacity=".55"/><path d="m30 18-7 12-15-4 2-3 12 3 5-9Z" fill="#252927" opacity=".6"/><path d="m11 8 10 5-9 4 8 5-8 3" stroke="#252a29" stroke-width="2.2" fill="none"/><path d="m11 7.6 10 5-9 4 8 5-8 3" stroke="#f3e9b7" stroke-width="1.15" fill="none"/><path d="m7 12 2-3m14 10 2-2m-17 3 2 2" stroke="#e1dfcf" opacity=".45" stroke-width=".45"/>`;
+ else art=icons[icon](['ore','bones','herb','fish','runestone'].includes(icon)?stone:['robe','legs','bow'].includes(icon)?wood:metal).replace(/stroke-width="2"/g,'stroke-width=".8"').replace(/stroke-width="3"/g,'stroke-width="1.8"');
+ return '<svg viewBox="0 0 32 32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+defs+'<g filter="url(#'+id+'d)">'+art+'</g></svg>';
+}
+
 export function itemArt(name){
   if(equipment[name]?.model==='skillcape'){const color='#'+equipment[name].color.toString(16).padStart(6,'0');return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 4H28L34 35Q20 40 6 35Z" fill="'+color+'" stroke="#b79a54" stroke-width="2"/><path d="M20 13L23 20L29 22L23 24L20 31L17 24L11 22L17 20Z" fill="#eee0b7"/></svg>';}
 
@@ -50,5 +71,5 @@ export function itemArt(name){
   }else if(name==='Rune essence')color='#9dded9';
   else if(name==='Hide') {icon='robe';color='#98734f';}
 
-  return '<svg viewBox="0 0 32 32" aria-hidden="true">'+icons[icon](color)+'</svg>';
+  return renderArt(icon,color);
 }
