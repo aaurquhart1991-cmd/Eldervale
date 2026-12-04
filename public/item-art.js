@@ -29,6 +29,8 @@ const models={axe:'axe',mace:'mace',crossbow:'bow',bow:'bow',staff:'staff',wand:
 const slots={Weapon:'sword',Head:'helm',Body:'robe',Legs:'legs',Offhand:'shield'};
 
 export function itemArt(name){
+  if(equipment[name]?.model==='skillcape'){const color='#'+equipment[name].color.toString(16).padStart(6,'0');return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 4H28L34 35Q20 40 6 35Z" fill="'+color+'" stroke="#b79a54" stroke-width="2"/><path d="M20 13L23 20L29 22L23 24L20 31L17 24L11 22L17 20Z" fill="#eee0b7"/></svg>';}
+
   const data=equipment[name];
   let icon='ore',color='#78917a';
   if(data){
