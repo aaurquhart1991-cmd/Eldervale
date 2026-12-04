@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {blankRune, combatWeapons, equipment, fishingMethods, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
+import {capeMastery, blankRune, combatWeapons, equipment, fishingMethods, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
 import {buildings, interiorBounds, quests} from './town-data.js';
 import {distanceToTrail, millpond, townRoads, trails} from './landscape-data.js';
 import {groundGeometry, groundMaterial, masonryTexture, pixelTexture, plasterTexture, ribbon, shingleTexture, trailMaterial} from './retro-scene.js';
@@ -617,7 +617,7 @@ function avatar(){
   const clasp = mesh(new T.OctahedronGeometry(.074),brass,0,.174,.269,plate);
   clasp.scale.z = .46;
   box(.046,.265,.031,0x4b626e,0,-.02,.251,plate);
-  const cape = mesh(new T.PlaneGeometry(.58,.93),0x784d3a,0,1.01,-.26,g);
+  const cape = mesh(new T.PlaneGeometry(.58,.93,4,8),0x784d3a,0,1.01,-.26,g);
   cape.material.side = T.DoubleSide;
   cape.rotation.x = .15;
   const bow = mesh(new T.TorusGeometry(.43,.045,5,12,Math.PI),0x9c6336,0,-.4,.15,arms[1]);
@@ -857,6 +857,8 @@ function renderSkills(grid){
   value.textContent = total.toLocaleString();
   summary.append(label,value);
   grid.append(summary);
+  for(const name of Object.keys(skillIcons).filter(name=>level(self.xp[name]??0)===99)){const b=control('Claim '+name+' cape',()=>send({type:'claimCape',item:name+' cape'}));b.style.gridColumn='1/-1';grid.append(b)}
+  if(capeMastery(self.xp)===24){const b=control('Claim Max cape',()=>send({type:'claimCape',item:'Max cape'}));b.style.gridColumn='1/-1';grid.append(b)}
 }
 function control(text,onClick){
   const button=document.createElement('button');
@@ -1282,6 +1284,8 @@ function showActions(event,name,action){
   menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-menu.offsetHeight-4))+'px';
 }
 
+const capeTextures=new Map();
+function capeTexture(name,color,trimmed){const key=name+'|'+trimmed;if(capeTextures.has(key))return capeTextures.get(key);const c=document.createElement('canvas');c.width=128;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,128,256);ctx.fillStyle=trimmed?'#e2bd56':'#40382d';ctx.fillRect(0,0,12,256);ctx.fillRect(116,0,12,256);ctx.fillRect(0,244,128,12);ctx.font='bold 58px serif';ctx.textAlign='center';ctx.fillStyle='#eee0b7';ctx.fillText(name==='Max cape'?'✦':skillIcons[name.replace(' cape','')]||'✦',64,125);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;capeTextures.set(key,texture);return texture;}
 function updateEquipment(avatar,player){
   const equip=player.equip??{};
   const weapon=equipment[equip.Weapon];
@@ -1303,12 +1307,15 @@ function updateEquipment(avatar,player){
   avatar.shield.visible=!!equip.Offhand&&offhand!=='focus';
   avatar.shield.scale.setScalar(offhand==='buckler' ? .73 : 1);
   avatar.focus.visible=offhand==='focus';
-  avatar.cape.visible=player.appearance===3;
+  const capeData=equipment[equip.Cape];avatar.cape.visible=!!capeData||player.appearance===3;
+  const capeKey=capeData?equip.Cape+'|'+(capeMastery(player.xp)>=2):'outfit';
+  if(avatar.cape.userData.key!==capeKey){avatar.cape.userData.key=capeKey;const material=avatar.cape.material;material.map=capeData?capeTexture(equip.Cape,capeData.color,capeMastery(player.xp)>=2):null;material.color.setHex(capeData?0xffffff:0x784d3a);material.needsUpdate=true;}
   avatar.tunic.material.color.setHex(outfitColors[player.appearance]??outfitColors[0]);
   for(const [slot,mesh,fallback] of avatar.armorColors)mesh.material.color.setHex(equipment[equip[slot]]?.color??fallback);
 }
 
 function frame(t){requestAnimationFrame(frame);updateProjectiles(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*.65:0;a.arms[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*-.5:t<(a.releaseAt??0)?-.9:0}
+if(a.cape.visible)a.cape.rotation.x=.15+(moving?.22:0)+Math.sin(t*.006)*.045;
 applySkillMotion(a,p,moving,t);
 updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
 camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);

@@ -1,5 +1,5 @@
 import express from 'express';import {WebSocketServer} from 'ws';import {randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';import fs from 'node:fs';import pg from 'pg';
-import {armorTiers, blankRune, combatWeapons, equipment as gear, fishingMethods, isWilderness as wilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, skillLevel as level, spells, starterSpell, talismans, trees} from './public/world-data.js';
+import {capeMastery, armorTiers, blankRune, combatWeapons, equipment as gear, fishingMethods, isWilderness as wilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, setPieces, skillLevel as level, spells, starterSpell, talismans, trees} from './public/world-data.js';
 import {buildings, entranceOffset, interiorBounds, quests} from './public/town-data.js';
 import {blocked, bound, clear, route} from './navigation.js';
 
@@ -406,10 +406,10 @@ case 'sail':{
 case 'style':if(meleeStyles.includes(m.style))p.style=m.style;break;case 'appearance':p.appearance=(p.appearance+1)%4;break;case 'run':p.run=!p.run;break;case 'prayer':
   p.prayer=!p.prayer&&(p.prayerPoints??10)>0;
   if(p.prayer)animateSkill(p,'Prayer');
-  break;case 'equip':if(Object.hasOwn(gear,k)&&p.inv[k]){
+  break;case 'claimCape':{const cape=Object.hasOwn(gear,k)?gear[k]:null;if(!cape||cape.model!=='skillcape'||level(p.xp[cape.skill]||0)<99||(k==='Max cape'&&capeMastery(p.xp)!==24)){msg(p,'Mastery requirement not met.');break}if(p.inv[k]||p.bank[k]||p.equip.Cape===k){msg(p,'You already own this cape.');break}if(add(p,k))msg(p,'Mastery cape claimed: '+k);break;}case 'equip':if(Object.hasOwn(gear,k)&&p.inv[k]){
   const {slot,level:required}=gear[k];
   const skill=gear[k].skill??(slot==='Weapon'?'Attack':'Defence');
-  if(level(p.xp[skill]||0)<required){msg(p,k+' requires '+skill+' level '+required+'.');break}
+  if((k==='Max cape'&&capeMastery(p.xp)!==24)||level(p.xp[skill]||0)<required){msg(p,k+' requires '+skill+' level '+required+'.');break}
   let old=p.equip[slot];take(p,k);if(old&&!add(p,old)){add(p,k);break}p.equip[slot]=k}break;case 'unequip':if(p.equip[k]&&add(p,p.equip[k]))delete p.equip[k];break;case 'eat':{
   const food=k==='Smoked fish'?'Smoked fish':'Cooked fish';
   if(take(p,food)){

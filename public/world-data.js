@@ -177,3 +177,8 @@ export const fishingMethods = {
   net:{name:'Net fishing',level:1,quantity:2,xp:34,interval:2100,description:'Cast a wide net and haul in two fish.'},
   spear:{name:'Spearfishing',level:20,quantity:2,xp:53,interval:1600,description:'Thrust a fishing spear into the shallows.'},
 };
+
+export const capeSkills=["Attack","Strength","Defence","Ranged","Magic","Prayer","Woodcutting","Mining","Fishing","Cooking","Smithing","Hitpoints","Agility","Thieving","Crafting","Herblore","Farming","Slayer","Firemaking","Fletching","Runecrafting","Hunter","Construction","Sailing"];
+export const capeMastery=xp=>capeSkills.filter(s=>skillLevel(xp?.[s]??0)===99).length;
+for(const [i,skill] of capeSkills.entries())equipment[skill+' cape']={slot:'Cape',skill,level:99,bonus:0,color:[9120041,1471572,6651844,5795884,3491488,14735807,7231796,4475728,7446464,6567808,5594208,14736852,2439816,5649230,9730125,2322489,3234617,2697002,13072418,1659995,14801349,5327421,10325360,4751005][i],model:'skillcape'};
+equipment['Max cape']={slot:'Cape',skill:'Attack',level:99,bonus:0,color:0x742c37,model:'skillcape'};
