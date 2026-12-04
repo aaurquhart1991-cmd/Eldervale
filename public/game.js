@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {startSword,applySword} from './sword-motion.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const hdLoader=new GLTFLoader(), hdCache=new Map();
 function hdModel(file,height){if(!hdCache.has(file))hdCache.set(file,hdLoader.loadAsync('/assets/models/'+file).then(x=>x.scene).catch(()=>null));return hdCache.get(file).then(source=>{if(!source)return null;const model=source.clone(true),bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());if(!size.y)return null;const scale=height/size.y;model.scale.multiplyScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);const group=new T.Group();group.add(model);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return group;});}
@@ -1189,6 +1190,9 @@ function updateSkillFeedback(previous,current){
 
 function showHit(event){
   if(event.zone!==(self.zone||'surface'))return;
+  const attacker=avatars.get(event.from);
+  const weapon=equipment[attacker?.target?.equip?.Weapon];
+  if(attacker&&weapon&&['sword','greatsword','dagger'].includes(weapon.model??'sword')&&!['Ranged','Magic'].includes(event.style))startSword(attacker,performance.now());
   const group=avatars.get(event.id)?.g??targets.find(target=>target.userData.id===event.id);
   if(!group)return;
   const now=performance.now();
@@ -1351,6 +1355,8 @@ function updateEquipment(avatar,player){
 function frame(t){requestAnimationFrame(frame);updateProjectiles(t);animateBossWarnings(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*.65:0;a.arms[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*-.5:t<(a.releaseAt??0)?-.9:0}
 if(a.g.userData.hd){a.g.userData.hd.position.y=moving?Math.abs(Math.sin(t*.012))*.06:0;a.g.userData.hd.rotation.z=moving?Math.sin(t*.012)*.025:0;}
 if(a.cape.visible)a.cape.rotation.x=.15+(moving?.22:0)+Math.sin(t*.006)*.045;
+const swordData=equipment[p.equip?.Weapon];
+applySword(a,t,moving,!!swordData&&['sword','greatsword','dagger'].includes(swordData.model??'sword'));
 applySkillMotion(a,p,moving,t);
 updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
 camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);
