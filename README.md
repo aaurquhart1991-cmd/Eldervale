@@ -57,3 +57,6 @@ The world uses an orthographic camera, original pixel textures, and shared road 
 Skill actions show tools, poses, and effects to nearby players. Weapon families have their own attacks, including dagger thrusts, axe swings, crossbow shots, and wand casts.
 
 To change fishing tools, open **Skills → Fishing**, or hold/right-click a fishing spot and choose **Fishing methods**. Rod fishing and net fishing are available from level 1. Spearfishing unlocks at level 20. Fishing spots supply the tools for these methods.
+
+## Combined deployment
+Three.js addons are served locally at /three/addons/. The free Render blueprint does not provision PostgreSQL; configure DATABASE_URL separately for durable player saves. Direct dependencies are pinned. Run npm install and npm run check before deployment. Original source assets remain intact; a rigged character replacement is not included.

@@ -520,16 +520,16 @@ function updateFishing(avatar,player,moving,time){
 function avatar(){
   const g = new T.Group();
   scene.add(g);
-  const tunic = mesh(new T.CylinderGeometry(.31,.23,.68,6),outfitColors[0],0,1.16,0,g);
+  const tunic = mesh(new T.CylinderGeometry(.31,.23,.68,16),outfitColors[0],0,1.16,0,g);
   const leather = 0x6b4d3e;
   const brass = 0xc59856;
   const steel = 0x869ca7;
   const skin = 0xcba07b;
   const hair = 0x3b2928;
   mesh(new T.CylinderGeometry(.11,.13,.18,6),skin,0,1.53,0,g);
-  const head = mesh(new T.SphereGeometry(.23,10,7),skin,0,1.77,0,g);
+  const head = mesh(new T.SphereGeometry(.23,20,14),skin,0,1.77,0,g);
   head.scale.set(.86,1.13,.88);
-  const hairCap = mesh(new T.SphereGeometry(.237,9,5,0,Math.PI*2,0,Math.PI*.43),hair,0,1.82,0,g);
+  const hairCap = mesh(new T.SphereGeometry(.237,20,12,0,Math.PI*2,0,Math.PI*.43),hair,0,1.82,0,g);
   hairCap.scale.set(.89,1.04,.91);
   const fringe = box(.28,.08,.08,hair,.045,1.94,.15,g);
   fringe.rotation.z = -.22;
@@ -551,8 +551,8 @@ function avatar(){
     const leg = new T.Group();
     leg.position.set(side*.155,.79,0);
     g.add(leg);
-    mesh(new T.CylinderGeometry(.125,.1,.52,6),0x374958,0,-.26,0,leg);
-    mesh(new T.CylinderGeometry(.118,.09,.3,6),0x485e66,0,-.5,0,leg);
+    mesh(new T.CylinderGeometry(.125,.1,.52,12),0x374958,0,-.26,0,leg);
+    mesh(new T.CylinderGeometry(.118,.09,.3,12),0x485e66,0,-.5,0,leg);
     box(.15,.17,.06,steel,0,-.405,.09,leg);
     box(.2,.153,.32,0x382e2a,0,-.69,.058,leg);
     legs.push(leg);
@@ -560,10 +560,10 @@ function avatar(){
     const arm = new T.Group();
     arm.position.set(side*.37,1.44,0);
     g.add(arm);
-    mesh(new T.CylinderGeometry(.12,.091,.29,6),0x47636c,0,-.135,0,arm);
+    mesh(new T.CylinderGeometry(.12,.091,.29,12),0x47636c,0,-.135,0,arm);
     const pauldron = mesh(new T.IcosahedronGeometry(.171,0),steel,0,-.04,0,arm);
     pauldron.scale.set(1,.85,1.15);
-    mesh(new T.CylinderGeometry(.094,.074,.21,6),leather,0,-.376,0,arm);
+    mesh(new T.CylinderGeometry(.094,.074,.21,12),leather,0,-.376,0,arm);
     box(.14,.127,.05,steel,0,-.36,.079,arm);
     mesh(new T.SphereGeometry(.081,6,4),skin,0,-.525,0,arm);
     arms.push(arm);

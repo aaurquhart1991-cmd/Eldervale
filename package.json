@@ -3,13 +3,14 @@
   "version": "0.5.0",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check server.js && node --check navigation.js && node --check public/game.js && node --check public/world-data.js && node --check public/town-data.js && node --check public/skill-animations.js && node --check public/world-map.js && node --check public/retro-scene.js && node --check public/landscape-data.js && node --check public/item-art.js"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "three": "^0.170.0",
-    "ws": "^8.18.0",
-    "pg": "^8.13.1"
+    "express": "4.21.2",
+    "three": "0.170.0",
+    "ws": "8.18.0",
+    "pg": "8.13.1"
   },
   "engines": {
     "node": ">=22"
