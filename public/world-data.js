@@ -197,3 +197,7 @@ for(const name of Object.keys(raidRewards)){equipment[name]={...equipment[name.r
 
 export const raidMilestones=[{wins:1,title:'Raid Survivor',coins:100},{wins:10,title:'Gate Defender',coins:1000},{wins:50,title:'Dawnguard Champion',coins:5000}];
 export function raidTitle(wins){return [...raidMilestones].reverse().find(m=>wins>=m.wins)?.title??'';}
+
+export const warRewards=Object.fromEntries(setPieces.map((piece,i)=>['Warforged Rune '+piece,[25,45,35,30,50][i]]));
+for(const name of Object.keys(warRewards))equipment[name]={...equipment[name.replace('Warforged ','')],color:0x9e343b,shopPrice:null,rarity:'Legendary'};
+export function warTitle(wins){return wins>=25?'Siege Sovereign':wins>=10?'Castlebreaker':wins>=1?'War Veteran':'';}
