@@ -8,3 +8,6 @@ Node 22+, npm install, npm start. Open http://localhost:3000. Without DATABASE_U
 
 ## Changes
 Five new basic skills, higher equipment tiers, resource depletion, reconnect attempts, database snapshots and graceful shutdown. A crash can lose recent progress. This is a prototype; not production hardened. Browser, database and multiplayer integration not tested.
+
+## Deployment checks (v12)
+Run `npm install` and `npm run check` before deployment. Three.js and its addons are served locally. The Render blueprint uses a free web service and does not create a database; configure persistent PostgreSQL and set DATABASE_URL in Render before relying on player saves. Never commit credentials or world.json. Unity tank files and Stand.obj are retained as source assets but are not used by the game; a rigged medieval character with compatible animations is still needed. Direct dependencies are pinned; generate and commit package-lock.json with npm install on Node 22.
