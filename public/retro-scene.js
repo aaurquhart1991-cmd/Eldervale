@@ -22,7 +22,7 @@ export function groundMaterial(radius){
     for(let i=0;i<19000;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=['#858f68','#b2bd94','#d5d9b3','#9da77e'][i%4];ctx.lineWidth=.6+rand()*1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+rand()*4-2,y-3,x+rand()*8-4,y-2-rand()*7);ctx.stroke();}
   });
   grain.repeat.set(radius/3,radius/3);
-  return new T.MeshStandardMaterial({map:grain,color:0xffffff,roughness:.96,vertexColors:true});
+  return new T.MeshStandardMaterial({map:grain,bumpMap:grain,bumpScale:.035,color:0xffffff,roughness:.96,vertexColors:true});
 }
 
 export function groundGeometry(radius){
@@ -39,7 +39,7 @@ export function groundGeometry(radius){
 }
 
 export function masonryTexture(){
-  return pixelTexture(96,72,ctx=>{
+  return pixelTexture(384,288,ctx=>{ctx.scale(4,4);
     ctx.fillStyle='#535049';ctx.fillRect(0,0,96,72);
     const colors=['#9b978a','#a9a497','#8b897d','#b1ac9c','#959186'];
     for(let row=0;row<6;row++){
@@ -66,7 +66,7 @@ export function plasterTexture(){
 }
 
 export function shingleTexture(){
-  return pixelTexture(48,48,ctx=>{
+  return pixelTexture(192,192,ctx=>{ctx.scale(4,4);
     ctx.fillStyle='#483931';ctx.fillRect(0,0,48,48);
     for(let y=0;y<6;y++)for(let x=-1;x<4;x++){
       const dx=x*16+y%2*8, dy=y*8;
@@ -108,3 +108,5 @@ export function ribbon(points,width,height,material){
   road.receiveShadow=true;
   return road;
 }
+
+export function barkTexture(){return pixelTexture(256,256,ctx=>{ctx.fillStyle='#a69a85';ctx.fillRect(0,0,256,256);for(let i=0;i<150;i++){const x=(i*73)%256;ctx.strokeStyle=i%3===0?'#51483b':'#c5b7a0';ctx.lineWidth=1+i%4;ctx.beginPath();ctx.moveTo(x,0);for(let y=0;y<=256;y+=16)ctx.lineTo(x+Math.sin(y*.04+i)*3,y);ctx.stroke();}});}

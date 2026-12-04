@@ -1,3 +1,5 @@
+import {createLandmarks} from './world-landmarks.js';
+import {barkTexture} from './retro-scene.js';
 import {createAtmosphere} from './world-atmosphere.js';
 import {locomotion,combatMotion,startAttack} from './advanced-motion.js';
 import * as T from 'three';
@@ -51,7 +53,7 @@ const plaster=plasterTexture();
 const shingles=shingleTexture();
 function house(x,z){let g=new T.Group();g.position.set(x,0,z);scene.add(g);const base=box(4.2,.42,4.2,0x969184,0,.21,0,g);base.material.map=brick;
 const wall=box(4,2.72,4,x<0?0xc9b794:0xd1c0a0,0,1.65,0,g);wall.material.map=plaster;
-const lower=box(4.1,.92,4.1,0x989085,0,.81,0,g);lower.material.map=brick;for(let xx of [-1.95,0,1.95])for(let zz of [-2.03,2.03])box(.16,2.8,.15,0x543b29,xx,1.65,zz,g);for(let zz of [-2.03,2.03])for(let yy of [.45,1.5,2.9])box(4.1,.14,.16,0x543b29,0,yy,zz,g);for(let xx of [-2.03,2.03])for(let yy of [.45,2.9])box(.16,.14,4.1,0x543b29,xx,yy,0,g);for(let side of [-1,1]){let r=box(2.95,.18,4.65,x<-8?0x766e70:x>12?0x747e6c:0x95664d,side*1.18,3.7,0,g);r.rotation.z=-side*.62;r.material.map=shingles;for(let i=0;i<9;i++){let tile=box(.08,.09,4.65,0x654032,side*(.12+i*.26),4.48-i*.19,0,g);tile.rotation.z=-side*.62}}for(let zz of [-2,2]){let shape=new T.Shape();shape.moveTo(-2,0);shape.lineTo(2,0);shape.lineTo(0,1.5);shape.closePath();let roof=mesh(new T.ShapeGeometry(shape),0xb29a76,0,3,zz,g);roof.material.side=T.DoubleSide;}box(.95,1.9,.12,0x503622,0,1.25,2.1,g);for(let i=0;i<5;i++)box(.025,1.8,.025,0x89613b,-.38+i*.19,1.25,2.18,g);for(let xx of [-1.25,1.25]){box(.85,.85,.12,0x513b29,xx,1.9,2.09,g);box(.65,.65,.13,0x68858a,xx,1.9,2.15,g);box(.06,.65,.15,0x513b29,xx,1.9,2.2,g);box(.65,.06,.15,0x513b29,xx,1.9,2.2,g);}box(.65,1.5,.65,0xa09b8c,1.2,4,-.9,g).material.map=brick;box(.8,.16,.8,0x544e47,1.2,4.8,-.9,g);for(const side of [-1,1]){const brace=box(.13,1.4,.13,0x65452d,side*1.45,2.15,2.15,g);brace.rotation.z=side*.6;box(1.05,.13,.35,0x89765b,side*1.25,1.42,2.22,g);box(.13,.88,.2,0x755032,side*1.73,1.9,2.18,g);}box(1.25,.15,.48,0x8c8170,0,.2,2.22,g);for(const side of [-1,1]){box(.85,.23,.34,0x59402c,side*1.25,1.52,2.36,g);for(let i=0;i<3;i++)mesh(new T.IcosahedronGeometry(.14,1),i%2?0x778e46:0x456a39,side*1.25+(i-1)*.22,1.69,2.36,g);}return g}for(let x of [-10,-5,5,10])house(x,-5);for(let x of [-24])for(let z=-24;z<25;z+=4)box(2,1.4,3.8,0x8d8b78,x,.7,z);const surface=new T.Group(),crypt=new T.Group();for(const o of [...scene.children])if((o.isMesh&&o!==ground)||o.isGroup)surface.add(o);scene.add(surface,crypt);crypt.visible=false;for(let x=36;x<=56;x+=4)for(let z=-16;z<=12;z+=4){box(3.95,.05,3.95,(x+z)%8?0x55535b:0x65616a,x,.03,z,crypt);if(x===36||x===56||z===-16||z===12)box(3.9,2.8,3.9,0x494650,x,1.4,z,crypt)}for(let x of [39,53])for(let z of [-10,7]){box(.4,2,.4,0x67523c,x,1,z,crypt);mesh(new T.ConeGeometry(.3,.7,5),0xff9b36,x,2.3,z,crypt)}const interiors = new Map();
+const lower=box(4.1,.92,4.1,0x989085,0,.81,0,g);lower.material.map=brick;for(let xx of [-1.95,0,1.95])for(let zz of [-2.03,2.03])box(.16,2.8,.15,0x543b29,xx,1.65,zz,g);for(let zz of [-2.03,2.03])for(let yy of [.45,1.5,2.9])box(4.1,.14,.16,0x543b29,0,yy,zz,g);for(let xx of [-2.03,2.03])for(let yy of [.45,2.9])box(.16,.14,4.1,0x543b29,xx,yy,0,g);for(let side of [-1,1]){let r=box(2.95,.18,4.65,x<-8?0x766e70:x>12?0x747e6c:0x95664d,side*1.18,3.7,0,g);r.rotation.z=-side*.62;r.material.map=shingles;for(let i=0;i<9;i++){let tile=box(.08,.09,4.65,0x654032,side*(.12+i*.26),4.48-i*.19,0,g);tile.rotation.z=-side*.62}}for(let zz of [-2,2]){let shape=new T.Shape();shape.moveTo(-2,0);shape.lineTo(2,0);shape.lineTo(0,1.5);shape.closePath();let roof=mesh(new T.ShapeGeometry(shape),0xb29a76,0,3,zz,g);roof.material.side=T.DoubleSide;}box(.95,1.9,.12,0x503622,0,1.25,2.1,g);for(let i=0;i<5;i++)box(.025,1.8,.025,0x89613b,-.38+i*.19,1.25,2.18,g);for(let xx of [-1.25,1.25]){box(.85,.85,.12,0x513b29,xx,1.9,2.09,g);box(.65,.65,.13,0x68858a,xx,1.9,2.15,g);box(.06,.65,.15,0x513b29,xx,1.9,2.2,g);box(.65,.06,.15,0x513b29,xx,1.9,2.2,g);}box(.65,1.5,.65,0xa09b8c,1.2,4,-.9,g).material.map=brick;box(.8,.16,.8,0x544e47,1.2,4.8,-.9,g);for(const side of [-1,1]){const brace=box(.13,1.4,.13,0x65452d,side*1.45,2.15,2.15,g);brace.rotation.z=side*.6;box(1.05,.13,.35,0x89765b,side*1.25,1.42,2.22,g);box(.13,.88,.2,0x755032,side*1.73,1.9,2.18,g);}box(1.25,.15,.48,0x8c8170,0,.2,2.22,g);for(const side of [-1,1]){box(.85,.23,.34,0x59402c,side*1.25,1.52,2.36,g);for(let i=0;i<3;i++)mesh(new T.IcosahedronGeometry(.14,1),i%2?0x778e46:0x456a39,side*1.25+(i-1)*.22,1.69,2.36,g);}return g}for(let x of [-10,-5,5,10])house(x,-5);for(let x of [-24])for(let z=-24;z<25;z+=4)box(2,1.4,3.8,0x8d8b78,x,.7,z);const surface=new T.Group(),crypt=new T.Group();for(const o of [...scene.children])if((o.isMesh&&o!==ground)||o.isGroup)surface.add(o);scene.add(surface,crypt);crypt.visible=false;const updateLandmarks=createLandmarks(surface);for(let x=36;x<=56;x+=4)for(let z=-16;z<=12;z+=4){box(3.95,.05,3.95,(x+z)%8?0x55535b:0x65616a,x,.03,z,crypt);if(x===36||x===56||z===-16||z===12)box(3.9,2.8,3.9,0x494650,x,1.4,z,crypt)}for(let x of [39,53])for(let z of [-10,7]){box(.4,2,.4,0x67523c,x,1,z,crypt);mesh(new T.ConeGeometry(.3,.7,5),0xff9b36,x,2.3,z,crypt)}const interiors = new Map();
 for(const [id,building] of Object.entries(buildings)){
   if(Math.abs(building.x)>10)surface.add(house(building.x,building.z));
   const room=new T.Group();
@@ -93,7 +95,7 @@ const targetsById=new Map();let seed=123;const rnd=()=>((seed=Math.imul(seed,166
 const dummy=new T.Object3D();
 // Instanced tapered, curved grass blades, with per-instance natural color variation.
 const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.055,0,0,.055,0,0,-.035,.22,.035,.035,.22,.035,0,.43,.13],3));blade.setIndex([0,1,2,1,3,2,2,3,4]);blade.computeVertexNormals();
-const grass=new T.InstancedMesh(blade,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:1}),4800);let count=0;for(let i=0;i<4800;i++){let x=rnd()*65-30,z=rnd()*60-30;if(townRoads.some(road=>distanceToTrail(x,z,road)<2.1)||(x>-23&&x<1&&z>14&&z<26)||([-10,-5,5,10].some(h=>Math.abs(x-h)<2.5)&&Math.abs(z+5)<2.5))continue;dummy.position.set(x,.015,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.setScalar(.45+rnd()*.85);dummy.updateMatrix();grass.setMatrixAt(count,dummy.matrix);grass.setColorAt(count++,new T.Color().setHSL(.20+rnd()*.09,.32+rnd()*.22,.20+rnd()*.18));}grass.count=count;surface.add(grass);grass.receiveShadow=true;
+const grass=new T.InstancedMesh(blade,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:1}),4800);let count=0;for(let i=0;i<4800;i++){let x=rnd()*65-30,z=rnd()*60-30;if(townRoads.some(road=>distanceToTrail(x,z,road)<2.1)||(x>-23&&x<1&&z>14&&z<26)||([-10,-5,5,10].some(h=>Math.abs(x-h)<2.5)&&Math.abs(z+5)<2.5))continue;dummy.position.set(x,.015,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.setScalar(.45+rnd()*.85);dummy.updateMatrix();grass.setMatrixAt(count,dummy.matrix);grass.setColorAt(count++,new T.Color().setHSL(.20+rnd()*.09,.32+rnd()*.22,.20+rnd()*.18));}const fullGrassCount=count;grass.count=count;surface.add(grass);grass.receiveShadow=true;
 const shoreShape=new T.Shape(millpond.map(([x,z])=>new T.Vector2(x,-z)));
 const shore=mesh(new T.ShapeGeometry(shoreShape),0x9d9474,-.25,.026,-.25,surface);
 shore.rotation.x=-Math.PI/2;shore.scale.set(1.045,1.027,1);shore.castShadow=false;
@@ -198,7 +200,7 @@ for(const x of [-1.46,1.46]){
   box(.15,1.42,.08,0xc4a66d,x,4.48,2.51,watchtower);
   box(.54,1.12,.07,0x5c716e,x,4.44,2.59,watchtower);
 }
-const treeModels=new Map();
+const treeModels=new Map();const barkMap=barkTexture();
 
 const foliage=new T.IcosahedronGeometry(1,2);
 const vertices=foliage.getAttribute('position');
@@ -214,7 +216,7 @@ function treeModel(species){
   const tree=trees[species]??trees.Common;
   const model=new T.Group();
   const height=tree.height;
-  const trunk=mesh(new T.CylinderGeometry(.12,.34,height*.73,12),tree.bark,0,height*.36,0,model);trunk.material.roughness=1;for(let i=0;i<5;i++){const a=i*1.256;const root=mesh(new T.ConeGeometry(.13,.65,5),tree.bark,Math.cos(a)*.23,.16,Math.sin(a)*.23,model);root.rotation.z=Math.PI*.34;root.rotation.y=a;}
+  const trunk=mesh(new T.CylinderGeometry(.12,.34,height*.73,12),tree.bark,0,height*.36,0,model);trunk.material.roughness=1;trunk.material.map=barkMap;trunk.material.bumpMap=barkMap;trunk.material.bumpScale=.045;for(let i=0;i<5;i++){const a=i*1.256;const root=mesh(new T.ConeGeometry(.13,.65,5),tree.bark,Math.cos(a)*.23,.16,Math.sin(a)*.23,model);root.rotation.z=Math.PI*.34;root.rotation.y=a;}
   const willow=species==='Willow';
   const yew=species==='Yew';
   for(let i=0;i<7;i++){
@@ -1396,7 +1398,7 @@ const swordData=equipment[p.equip?.Weapon];
 applySword(a,t,moving,!!swordData&&['sword','greatsword','dagger'].includes(swordData.model??'sword'));
 applySkillMotion(a,p,moving,t);
 combatMotion(a,p,moving,t);
-updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();updateAtmosphere(t,pos,self.zone,qualitySelect?.value??'High');drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
+updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();updateAtmosphere(t,pos,self.zone,qualitySelect?.value??'High');updateLandmarks(t,pos);grass.visible=Math.abs(pos.x)<95&&Math.abs(pos.z)<95;grass.count=Math.floor(fullGrassCount*({Low:.25,Medium:.55,High:1,Ultra:1}[qualitySelect?.value]??1));drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
 camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);
 camera.lookAt(pos.x,inRoom ? .59 : .87,pos.z);
 walkMarker.visible=t<walkUntil;
