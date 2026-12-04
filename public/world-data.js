@@ -182,3 +182,6 @@ export const capeSkills=["Attack","Strength","Defence","Ranged","Magic","Prayer"
 export const capeMastery=xp=>capeSkills.filter(s=>skillLevel(xp?.[s]??0)===99).length;
 for(const [i,skill] of capeSkills.entries())equipment[skill+' cape']={slot:'Cape',skill,level:99,bonus:0,color:[9120041,1471572,6651844,5795884,3491488,14735807,7231796,4475728,7446464,6567808,5594208,14736852,2439816,5649230,9730125,2322489,3234617,2697002,13072418,1659995,14801349,5327421,10325360,4751005][i],model:'skillcape'};
 equipment['Max cape']={slot:'Cape',skill:'Attack',level:99,bonus:0,color:0x742c37,model:'skillcape'};
+
+// Cosmetic variants retain base combat statistics and requirements.
+for(const [name,data] of Object.entries(equipment)){if(!/^Rune (helm|plate|greaves|shield|sword)$/.test(name))continue;for(const [prefix,color] of [['Gilded',0xd4af37],['Silverbound',0xc2cbd1],['Emberbound',0x9d4433]]){const variant=prefix+' '+name;equipment[variant]={...data,color,shopPrice:data.shopPrice?data.shopPrice*5:null};if(combatWeapons[name])combatWeapons[variant]={...combatWeapons[name]};}}

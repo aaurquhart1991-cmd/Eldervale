@@ -517,9 +517,9 @@ function updateFishing(avatar,player,moving,time){
   points.needsUpdate=true;
 }
 
-function avatar(){
+function avatar(parent=scene){
   const g = new T.Group();
-  scene.add(g);
+  parent.add(g);
   const tunic = mesh(new T.CylinderGeometry(.31,.23,.68,16),outfitColors[0],0,1.16,0,g);
   const leather = 0x6b4d3e;
   const brass = 0xc59856;
@@ -807,8 +807,22 @@ function renderBank(grid){
  function draw(){contents.replaceChildren();for(const [heading,items,withdraw] of [['Deposit',self.inv,false],['Withdraw',self.bank,true]]){const h=document.createElement('strong');h.textContent=heading;contents.append(h);for(const [name,count] of Object.entries(items||{})){if(!name.toLowerCase().includes(bankSearch.toLowerCase())||(bankCategory==='Equipment'&&!equipment[name])||(bankCategory==='Resources'&&equipment[name]))continue;const b=control('',()=>send({type:'bank',item:name,withdraw,qty:bankQuantity==='All'?undefined:Number(bankQuantity)}));b.className='classic-item';b.title=heading+' '+name; b.setAttribute('aria-label',b.title);const art=document.createElement('span');art.innerHTML=itemArt(name);const label=document.createElement('small');label.textContent=count; b.append(art,label);contents.append(b)}}}
  search.oninput=()=>{bankSearch=search.value;draw()};category.onchange=()=>{bankCategory=category.value;draw()};quantity.onchange=()=>{bankQuantity=quantity.value};draw();
 }
+let equipmentPreview=null,previewAngle=.4,previewZoom=1;
+function renderEquipmentPreview(grid){
+ const wrap=document.createElement('div');wrap.className='equipment-preview';grid.append(wrap);
+ if(!equipmentPreview){try{
+ const stage=new T.Scene();stage.background=new T.Color(0x302c26);
+ stage.add(new T.HemisphereLight(0xffead0,0x666b7a,2.2));const light=new T.DirectionalLight(0xffe3b3,2);light.position.set(3,5,4);stage.add(light);
+ const model=avatar(stage);const cam=new T.PerspectiveCamera(35,1,.1,30);const view=new T.WebGLRenderer({antialias:true});view.setPixelRatio(Math.min(devicePixelRatio,2));view.setSize(240,210);view.outputColorSpace=T.SRGBColorSpace;
+ equipmentPreview={stage,model,cam,view};
+ }catch(e){wrap.textContent='3D preview unavailable on this device.';return}}
+ const {stage,model,cam,view}=equipmentPreview;wrap.append(view.domElement);
+ function draw(){updateEquipment(model,self);model.g.rotation.y=previewAngle;cam.position.set(0,1.15,4.5/previewZoom);cam.lookAt(0,1.02,0);cam.aspect=240/210;cam.updateProjectionMatrix();view.render(stage,cam)}
+ let last=null;view.domElement.onpointerdown=e=>{last=e.clientX;view.domElement.setPointerCapture(e.pointerId)};view.domElement.onpointermove=e=>{if(last!==null){previewAngle+=(e.clientX-last)*.018;last=e.clientX;draw()}};view.domElement.onpointerup=view.domElement.onpointercancel=()=>{last=null};
+ const controls=document.createElement('div');controls.className='preview-controls';controls.append(control('↶',()=>{previewAngle-=.5;draw()}),control('−',()=>{previewZoom=Math.max(.75,previewZoom-.1);draw()}),control('+',()=>{previewZoom=Math.min(1.4,previewZoom+.1);draw()}),control('↷',()=>{previewAngle+=.5;draw()}));wrap.append(controls);draw();
+}
 function renderEquipment(grid){
- grid.classList.add('classic-equipment');const layout=document.createElement('div');layout.className='paperdoll';grid.append(layout);
+ grid.classList.add('classic-equipment');renderEquipmentPreview(grid);const layout=document.createElement('div');layout.className='paperdoll';grid.append(layout);
  const positions={Head:[2,1],Cape:[1,2],Neck:[2,2],Ammo:[3,2],Weapon:[1,3],Body:[2,3],Offhand:[3,3],Legs:[2,4],Hands:[1,5],Feet:[2,5],Ring:[3,5]};
  for(const [slot,[x,y]] of Object.entries(positions)){const name=self.equip?.[slot];const b=control('',()=>{if(name)send({type:'unequip',item:slot})});b.className='equip-square';b.style.gridColumn=x;b.style.gridRow=y;b.title=name||slot;b.setAttribute('aria-label',name?'Unequip '+name:slot+' empty');b.disabled=!name;const art=document.createElement('span');if(name)art.innerHTML=itemArt(name);else art.textContent=({Head:'♜',Cape:'▱',Neck:'◇',Ammo:'➶',Weapon:'⚔',Body:'♟',Offhand:'⛨',Legs:'Ⅱ',Hands:'✊',Feet:'▰',Ring:'○'})[slot];const label=document.createElement('small');label.textContent=slot;b.append(art,label);layout.append(b)}
  const stats=document.createElement('div');stats.className='equip-stats';const weapon=equipment[self.equip?.Weapon];const defence=Object.entries(self.equip||{}).filter(([slot])=>slot!=='Weapon').reduce((sum,[,name])=>sum+(equipment[name]?.bonus||0),0);stats.textContent='Weapon bonus: '+(weapon?.bonus||0)+'  •  Armour bonus: '+defence;grid.append(stats,control('Change outfit',()=>send({type:'appearance'})));
