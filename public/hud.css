@@ -570,3 +570,5 @@ button.skill-tile:hover { border-color: #c7ac73; }
 
 /* Medieval interface refresh */
 :root{--ink:#161819;--slate:#282a29;--brass:#ad8c54;--linen:#f2e3c5}#hud{background:linear-gradient(135deg,#3b3023,#141719 45%,#29251e);gap:6px}#world,#side,#chat{border-radius:7px;border-color:#8f7449;box-shadow:inset 0 0 0 1px #ffffff12,0 2px 8px #0008}#side{background:linear-gradient(155deg,#40382b,#1c2021 45%,#17191a)}button{background:linear-gradient(#514635,#282722);border-radius:5px;box-shadow:inset 0 1px #e4c78b33,0 1px 2px #0006}button:active{background:#746044}#tabs button{font-weight:600;color:#ead9b5}#top{border-radius:4px;background:#201e19e8}#orbs span{background:#17191c;border:1px solid #78623e;border-radius:12px;padding:3px 7px}@media(pointer:coarse){#tabs button{min-height:44px}#cam button{min-height:34px}button{touch-action:manipulation}}
+
+@media(max-width:700px) and (orientation:portrait){#hud{gap:4px;padding:3px}#tabs button{min-height:44px;font-size:.78rem}#orbs{gap:4px}#orbs span{padding:3px 5px}#chat{border-radius:5px}}@media(prefers-reduced-motion:reduce){button{transition:none!important}}
