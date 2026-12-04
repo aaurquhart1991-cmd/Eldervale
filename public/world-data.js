@@ -47,6 +47,8 @@ export const equipment = Object.fromEntries(armorTiers.flatMap(tier => setPieces
     shopPrice, level:tier.level, color:tier.color,
   }];
 })));
+for(const tier of armorTiers){for(const [piece,slot] of [['gauntlets','Hands'],['boots','Feet']])equipment[tier.name+' '+piece]={slot,level:tier.level,bonus:Math.max(1,Math.floor(tier.bonus/3)),shopPrice:tier.price?Math.ceil(tier.price*.65):null,color:tier.color};}
+for(const [name,slot,model] of [['Spellweaver hood','Head','hood'],['Spellweaver robe','Body','robe'],['Spellweaver leggings','Legs','skirt'],['Spellweaver gloves','Hands','cloth'],['Spellweaver boots','Feet','cloth']])equipment[name]={slot,model,skill:'Magic',level:30,bonus:2,shopPrice:450,color:0x8b75bd};
 export const meleeRange = 1.8;
 export const combatWeapons = {};
 
