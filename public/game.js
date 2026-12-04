@@ -563,6 +563,9 @@ function avatar(parent=scene){
   badge.rotation.z = Math.PI/4;
 
   for(let i=0;i<7;i++){const lock=mesh(new T.SphereGeometry(.065,10,7),hair,(i-3)*.045,1.93,.12,g);lock.scale.set(.7,1,.8);lock.rotation.z=-.25;}
+  const faceParts={skin:[],hair:[],eyes:[]};
+  g.traverse(o=>{if(o.isMesh){const c=o.material.color.getHex();if(c===skin)faceParts.skin.push(o);if(c===hair)faceParts.hair.push(o);if(c===0x354044)faceParts.eyes.push(o);}});
+  const beard=mesh(new T.SphereGeometry(.13,16,10),hair,0,1.64,.10,g);beard.scale.set(.85,.55,.65);beard.visible=false;
   const legs = [];
   const arms = [];
   for(const side of [-1,1]){
@@ -665,7 +668,7 @@ function avatar(parent=scene){
   addHealthBar(g,2.2);
   const fishing=makeFishingRig(arms[1]);
   // Keep the articulated avatar visible; static imported meshes cannot follow limb animations.
-  return {g,legs,arms,fishing,sword,shield,helm,plate,cape,bow,staff,tunic,focus,hood,robe,skirt,weaponParts,
+  return {g,faceParts,beard,hairCap,fringe,legs,arms,fishing,sword,shield,helm,plate,cape,bow,staff,tunic,focus,hood,robe,skirt,weaponParts,
     armorColors:[
       ['Weapon',blade,0xc7d5d9],['Weapon',axeBlade,steel],['Weapon',maceHead,steel],['Weapon',bow,0x9c6336],
       ['Weapon',crossPiece,steel],['Weapon',orb,0x58a9d5],['Head',visor,0x546e79],
@@ -847,7 +850,7 @@ function renderEquipment(grid){
  grid.classList.add('classic-equipment');renderEquipmentPreview(grid);const layout=document.createElement('div');layout.className='paperdoll';grid.append(layout);
  const positions={Head:[2,1],Cape:[1,2],Neck:[2,2],Ammo:[3,2],Weapon:[1,3],Body:[2,3],Offhand:[3,3],Legs:[2,4],Hands:[1,5],Feet:[2,5],Ring:[3,5]};
  for(const [slot,[x,y]] of Object.entries(positions)){const name=self.equip?.[slot];const b=control('',()=>{if(name)send({type:'unequip',item:slot})});b.className='equip-square';b.style.gridColumn=x;b.style.gridRow=y;b.title=name?itemDetails(name):slot;if(name)b.dataset.rarity=rarityOf(name);b.setAttribute('aria-label',name?'Unequip '+name:slot+' empty');b.disabled=!name;const art=document.createElement('span');if(name)art.innerHTML=itemArt(name);else art.textContent=({Head:'♜',Cape:'▱',Neck:'◇',Ammo:'➶',Weapon:'⚔',Body:'♟',Offhand:'⛨',Legs:'Ⅱ',Hands:'✊',Feet:'▰',Ring:'○'})[slot];const label=document.createElement('small');label.textContent=slot;b.append(art,label);layout.append(b)}
- const stats=document.createElement('div');stats.className='equip-stats';const weapon=equipment[self.equip?.Weapon];const defence=Object.entries(self.equip||{}).filter(([slot])=>slot!=='Weapon').reduce((sum,[,name])=>sum+(equipment[name]?.bonus||0),0);stats.textContent='Weapon bonus: '+(weapon?.bonus||0)+'  •  Armour bonus: '+defence;grid.append(stats,control('Change outfit',()=>send({type:'appearance'})),control('Boss collection log',()=>{tab='Boss log';renderPanel()}));
+ const stats=document.createElement('div');stats.className='equip-stats';const weapon=equipment[self.equip?.Weapon];const defence=Object.entries(self.equip||{}).filter(([slot])=>slot!=='Weapon').reduce((sum,[,name])=>sum+(equipment[name]?.bonus||0),0);stats.textContent='Weapon bonus: '+(weapon?.bonus||0)+'  •  Armour bonus: '+defence;grid.append(stats,control('Customize appearance',openAppearance),control('Boss collection log',()=>{tab='Boss log';renderPanel()}));
 }
 function renderSkills(grid){
   grid.classList.add('skill-grid');
@@ -1332,7 +1335,27 @@ function updateEnchantment(avatar,equip,t){
  if(legendary&&!avatar.enchantment){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(36),3));const points=new T.Points(geometry,new T.PointsMaterial({color:0xcba2ff,size:.065,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));points.frustumCulled=false;avatar.g.add(points);avatar.enchantment=points;}
  if(avatar.enchantment){avatar.enchantment.visible=legendary;if(legendary){const pos=avatar.enchantment.geometry.attributes.position;for(let i=0;i<12;i++){const phase=t*.0018+i*Math.PI/6;pos.setXYZ(i,Math.cos(phase)*.55,.15+((t*.0004+i/12)%1)*1.8,Math.sin(phase)*.55)}pos.needsUpdate=true;}}
 }
+const lookPalettes={skin:[0xcba07b,0xf0c6a5,0xd9ad83,0xa87650,0x815337,0x503326],hair:[0x3b2928,0x181719,0x795034,0xd0ac64,0x9b4931,0xb8b7b1],eyes:[0x354044,0x426b8c,0x55794a,0x765137,0x898b91]};
+function applyLook(a,look){
+ if(!look)return;const key=JSON.stringify(look);if(a.lookKey===key)return;a.lookKey=key;
+ for(const k of ['skin','hair','eyes'])for(const part of a.faceParts[k])part.material.color.setHex(lookPalettes[k][look[k]]??lookPalettes[k][0]);
+ a.hairCap.visible=look.style!==3;a.fringe.visible=look.style===0||look.style===2;
+ for(const part of a.faceParts.hair)if(part!==a.hairCap&&part!==a.fringe&&part.geometry.type==='SphereGeometry')part.visible=look.style===0||look.style===2;
+ a.hairCap.scale.y=look.style===2?1.22:1.04;
+ a.beard.visible=look.beard>0;a.beard.scale.y=look.beard===2?.85:.42;a.beard.material.color.setHex(lookPalettes.hair[look.hair]??lookPalettes.hair[0]);
+ a.g.scale.x=look.body===1?.88:1;
+}
+function openAppearance(){
+ const d=document.createElement('dialog');d.className='trade-dialog';const form=document.createElement('form');d.append(form);const title=document.createElement('h2');title.textContent='Character wardrobe';form.append(title);
+ const fields={skin:['Warm','Fair','Tan','Bronze','Brown','Deep'],hair:['Brown','Black','Chestnut','Blond','Red','Silver'],eyes:['Grey','Blue','Green','Brown','Silver'],style:['Swept','Short','Full','Shaved'],beard:['None','Short','Full'],body:['Broad','Slender'],outfit:['Blue','Red','Green','Violet']};
+ const look={skin:0,hair:0,eyes:0,style:0,beard:0,body:0,outfit:self.appearance??0,...self.look};
+ let preview=null;try{const stage=new T.Scene();stage.background=new T.Color(0x302c26);stage.add(new T.HemisphereLight(0xffead0,0x666b7a,2.2));const light=new T.DirectionalLight(0xffe3b3,2);light.position.set(3,5,4);stage.add(light);const model=avatar(stage),cam=new T.PerspectiveCamera(35,1,.1,30),view=new T.WebGLRenderer({antialias:true});view.setSize(180,180);cam.position.set(2,1.5,4);cam.lookAt(0,1,0);form.append(view.domElement);preview={stage,model,cam,view};}catch{}
+ const redraw=()=>{if(preview){updateEquipment(preview.model,{...self,look,appearance:look.outfit});preview.view.render(preview.stage,preview.cam);}};
+ for(const [k,options] of Object.entries(fields)){const label=document.createElement('label');label.textContent=k;const select=document.createElement('select');options.forEach((v,i)=>select.add(new Option(v,i)));select.value=look[k];select.onchange=()=>{look[k]=Number(select.value);redraw();};label.append(select);form.append(label);}
+ const save=document.createElement('button');save.textContent='Save appearance';save.type='submit';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>d.close();form.append(save,cancel);form.onsubmit=e=>{e.preventDefault();send({type:'appearance',look});d.close();};d.onclose=()=>{if(preview){preview.stage.traverse(o=>{if(o.isMesh){/* shared geometry retained */}});preview.view.dispose();}d.remove();};document.body.append(d);d.showModal();redraw();
+}
 function updateEquipment(avatar,player){
+  applyLook(avatar,player.look);
   const equip=player.equip??{};
   const weapon=equipment[equip.Weapon];
   const model=weapon?.model??(weapon?'sword':null);
