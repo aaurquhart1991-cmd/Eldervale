@@ -8,21 +8,20 @@ export function pixelTexture(width,height,paint){
   const texture=new T.CanvasTexture(canvas);
   texture.colorSpace=T.SRGBColorSpace;
   texture.wrapS=texture.wrapT=T.RepeatWrapping;
-  texture.magFilter=T.NearestFilter;
-  texture.minFilter=T.NearestMipmapLinearFilter;
+  texture.magFilter=T.LinearFilter;
+  texture.minFilter=T.LinearMipmapLinearFilter;
+  texture.anisotropy=4;
   return texture;
 }
 
 export function groundMaterial(radius){
-  const grain=pixelTexture(64,64,ctx=>{
-    ctx.fillStyle='#e7e2ca';ctx.fillRect(0,0,64,64);
-    for(let i=0;i<1050;i++){
-      const tone=172+(i*47)%71;
-      ctx.fillStyle=`rgb(${tone} ${tone-3} ${tone-13})`;
-      ctx.fillRect((i*37+i*i)%64,(i*29+(i>>2)*13)%64,i%9===0?3:1,i%8===0?2:1);
-    }
+  const grain=pixelTexture(512,512,ctx=>{
+    let seed=1729;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+    ctx.fillStyle='#c4c7ad';ctx.fillRect(0,0,512,512);
+    for(let i=0;i<8500;i++){const x=rand()*512,y=rand()*512,r=2+rand()*12;ctx.fillStyle=['#a1a58b55','#e4e5c555','#777e6655'][i%3];ctx.beginPath();ctx.ellipse(x,y,r,r*.6,rand()*6.28,0,6.29);ctx.fill();}
+    for(let i=0;i<19000;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=['#858f68','#b2bd94','#d5d9b3','#9da77e'][i%4];ctx.lineWidth=.6+rand()*1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+rand()*4-2,y-3,x+rand()*8-4,y-2-rand()*7);ctx.stroke();}
   });
-  grain.repeat.set(radius/2,radius/2);
+  grain.repeat.set(radius/3,radius/3);
   return new T.MeshStandardMaterial({map:grain,color:0xffffff,roughness:.96,vertexColors:true});
 }
 
@@ -79,12 +78,11 @@ export function shingleTexture(){
 }
 
 export function trailMaterial(){
-  const map=pixelTexture(64,32,ctx=>{
-    ctx.fillStyle='#b19b71';ctx.fillRect(0,0,64,32);
-    for(let i=0;i<350;i++){
-      ctx.fillStyle=['#a48b61','#c0a77b','#97805b'][i%3];
-      ctx.fillRect((i*37+i*i)%64,(i*21+(i>>1))%32,1+(i%4),1);
-    }
+  const map=pixelTexture(256,256,ctx=>{
+    let seed=71;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+    ctx.fillStyle='#a18b65';ctx.fillRect(0,0,256,256);
+    for(let i=0;i<5000;i++){ctx.fillStyle=['#76644b55','#d3bb8d66','#b19a7355'][i%3];ctx.beginPath();ctx.ellipse(rand()*256,rand()*256,1+rand()*5,1+rand()*2,rand()*6.28,0,6.29);ctx.fill();}
+    for(let i=0;i<180;i++){const x=rand()*256,y=rand()*256;ctx.fillStyle='#786b55';ctx.beginPath();ctx.ellipse(x,y,2+rand()*3,1.5,rand()*6.28,0,6.29);ctx.fill();ctx.fillStyle='#d4c5a2';ctx.fillRect(x-1,y-1,2,1);}
   });
   return new T.MeshStandardMaterial({map,roughness:1,side:T.DoubleSide});
 }

@@ -39,7 +39,7 @@ function sizeCamera(distance){
 }
 resizeWorld();
 new ResizeObserver(resizeWorld).observe(worldView);
-scene.add(new T.HemisphereLight(0xe1dec5,0x767351,1.62));const sun=new T.DirectionalLight(0xffe9ca,1.68);sun.position.set(-15,25,10);scene.add(sun); renderer.outputColorSpace=T.SRGBColorSpace; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(512,512); Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:80}); sun.shadow.bias=-.001; scene.add(sun.target);const mat=c=>new T.MeshStandardMaterial({color:c,flatShading:true});function mesh(g,c,x,y,z,parent=scene){let o=new T.Mesh(g,mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}const ground=mesh(groundGeometry(worldRadius),0xffffff,0,0,0);ground.material=groundMaterial(worldRadius);ground.castShadow=false;ground.rotation.x=-Math.PI/2;const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);const brick=masonryTexture();
+scene.add(new T.HemisphereLight(0xe1dec5,0x767351,1.62));const sun=new T.DirectionalLight(0xffe9ca,1.68);sun.position.set(-15,25,10);scene.add(sun); renderer.outputColorSpace=T.SRGBColorSpace; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:80}); sun.shadow.bias=-.001; scene.add(sun.target);const mat=c=>new T.MeshStandardMaterial({color:c,flatShading:true});function mesh(g,c,x,y,z,parent=scene){let o=new T.Mesh(g,mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}const ground=mesh(groundGeometry(worldRadius),0xffffff,0,0,0);ground.material=groundMaterial(worldRadius);ground.castShadow=false;ground.rotation.x=-Math.PI/2;const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);const brick=masonryTexture();
 const plaster=plasterTexture();
 const shingles=shingleTexture();
 function house(x,z){let g=new T.Group();g.position.set(x,0,z);scene.add(g);const base=box(4.2,.42,4.2,0x969184,0,.21,0,g);base.material.map=brick;
@@ -102,7 +102,8 @@ const waterGrain=pixelTexture(64,64,ctx=>{
 const poolUv=pool.geometry.getAttribute('uv');
 for(let i=0;i<poolUv.count;i++)poolUv.setXY(i,poolUv.getX(i)*.32,poolUv.getY(i)*.32);
 pool.material.map=waterGrain;
-pool.material.roughness=.66;
+pool.material.roughness=.29;
+pool.material.metalness=.12;
 const ripples=[];
 for(let i=0;i<32;i++){
   const ripple=mesh(new T.PlaneGeometry(.28+rnd()*.56,.027),0xa6c2b1,-20+rnd()*17,.055,18+rnd()*4,surface);
@@ -190,7 +191,7 @@ for(const x of [-1.46,1.46]){
 }
 const treeModels=new Map();
 
-const foliage=new T.IcosahedronGeometry(1,0);
+const foliage=new T.IcosahedronGeometry(1,2);
 const vertices=foliage.getAttribute('position');
 for(let i=0;i<vertices.count;i++){
   const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i);
@@ -664,7 +665,7 @@ function avatar(parent=scene){
       ...legs.map(leg=>['Legs',leg.children[2],steel]),
     ]};
 }
-let ws,id,self={inv:{},bank:{},xp:{},hp:20,quest:0},tab='Inventory',avatars=new Map(),angle=.56,zoom=7.5;function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}function log(s){let d=document.createElement('div');d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}const flightEffects=[];
+let ws,id,self={inv:{},bank:{},xp:{},hp:20,quest:0},tab='Inventory',avatars=new Map(),angle=.56,zoom=5.5;function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}function log(s){let d=document.createElement('div');d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}const flightEffects=[];
 const forward=new T.Vector3(0,0,1);
 const tangent=new T.Vector3();
 const shaftGeometry=new T.BoxGeometry(.044,.044,.62);
@@ -1248,7 +1249,7 @@ function connect(){
 }if(m.type==='trade')reviewTrade(m);if(m.type==='projectile')startProjectile(m);if(m.type==='bossWarning')bossWarning(m);if(m.type==='error'){joined=false;$('error').textContent=m.text;}if(m.type==='market'){self.offers=m.offers;renderPanel()}if(m.type==='leaderboard'){self.rows=m.rows;renderPanel()}if(m.type==='self'){updateSkillFeedback(self.xp??{},m.xp??{});if(self.zone!==m.zone)walkUntil=0;self={...self,...m};renderPanel();updateVitals(self);showZone(self.zone)}if(m.type==='panel'){tab=m.panel;renderPanel()}if(m.type==='chat')log(m.name+': '+m.text);if(m.type==='hit')showHit(m);if(m.type==='world'){for(const n of m.resources||[]){const g=targets.find(g=>g.userData.id===n.id);if(g){g.scale.setScalar(n.available?1:.35);}}for(let n of m.monsters||[]){let g=targets.find(g=>g.userData.id===n.id);if(g){g.userData.alive=n.hp>0;g.visible=n.hp>0&&(n.zone||'surface')===(self.zone||'surface');updateHealth(g,n.hp,n.max);if(g.userData.bossBody){g.userData.enraged=n.hp<n.max/2;const dx=n.x-g.position.x,dz=n.z-g.position.z;if(Math.hypot(dx,dz)>.02)g.rotation.y=Math.atan2(dx,dz);}g.position.x=n.x;g.position.z=n.z}}let seen=new Set();for(let p of m.players){seen.add(p.id);if(!avatars.has(p.id)){let a=avatar();a.g.position.set(p.x,0,p.z);avatars.set(p.id,a)}const figure=avatars.get(p.id);
       figure.target=p;
       figure.g.userData.playerId=p.id;
-      if(Number.isFinite(p.hp)&&p.maxHp>0)updateHealth(figure.g,p.hp,p.maxHp);}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g,a.fishing.line,a.fishing.float);a.fishing.line.geometry.dispose();destroySkillMotion(a);avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me){updateVitals(me);worldMap.update(me,self.zone);$('wildernessFlag').hidden=!isWilderness(me);}if(tab==='Sailing'&&nearestPort(me)?.id!==displayedPort)renderPanel();}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(4.5,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(4.5,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',event=>{
+      if(Number.isFinite(p.hp)&&p.maxHp>0)updateHealth(figure.g,p.hp,p.maxHp);}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g,a.fishing.line,a.fishing.float);a.fishing.line.geometry.dispose();destroySkillMotion(a);avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me){updateVitals(me);worldMap.update(me,self.zone);$('wildernessFlag').hidden=!isWilderness(me);}if(tab==='Sailing'&&nearestPort(me)?.id!==displayedPort)renderPanel();}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(3.2,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(3.2,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',event=>{
   fingers.delete(event.pointerId);
   lastDist=0;
   if(gesture)return;
