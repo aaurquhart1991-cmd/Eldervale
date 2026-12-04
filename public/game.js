@@ -1,4 +1,9 @@
 import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const hdLoader=new GLTFLoader(), hdCache=new Map();
+function hdModel(file,height){if(!hdCache.has(file))hdCache.set(file,hdLoader.loadAsync('/assets/models/'+file).then(x=>x.scene).catch(()=>null));return hdCache.get(file).then(source=>{if(!source)return null;const model=source.clone(true),bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());if(!size.y)return null;const scale=height/size.y;model.scale.multiplyScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);const group=new T.Group();group.add(model);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return group;});}
+function replaceHD(group,file,height){const old=[...group.children];hdModel(file,height).then(model=>{if(!model||!group.parent)return;for(const child of old)if(!child.userData.healthBar)child.visible=false;group.add(model);group.userData.hd=model;});}
+
 import {bossLoot, capeMastery, blankRune, combatWeapons, equipment, fishingMethods, isWilderness, meleeRange, ports, regions, runeCost, runeEssence, runes, skillLevel as level, spells, starterSpell, talismans, trees, worldRadius} from './world-data.js';
 import {buildings, interiorBounds, quests} from './town-data.js';
 import {distanceToTrail, millpond, townRoads, trails} from './landscape-data.js';
@@ -8,8 +13,8 @@ import {applySkillMotion, destroySkillMotion, startSkillMotion} from './skill-an
 import {initWorldMap} from './world-map.js';
 const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x969c7d);scene.fog=new T.Fog(0x969c7d,44,106);const worldView = $('world');
 const camera = new T.OrthographicCamera(-6,6,6,-6,.1,160);
-const renderer = new T.WebGLRenderer({antialias:false});
-renderer.setPixelRatio(1);
+const renderer = new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 let viewportAspect=1;
 const worldMap=initWorldMap();
 $('worldMapOpen').onclick=()=>worldMap.open();
@@ -465,7 +470,7 @@ function node(n){let g=new T.Group();g.position.set(n.x,0,n.z);scene.add(g);g.us
   box(1.43,.14,.16,0x8c6b41,0,1.41,0,g);
   mesh(new T.IcosahedronGeometry(.236,0),0xbfa374,0,1.72,0,g);
 }
-else if(n.type==='Combat'&&['Ashen colossus','Astral revenant'].includes(n.name)){buildBoss(g,n)}else if(n.type==='Combat'){let c=n.name.includes('keleton')?0xc5c0a9:0x78934b;box(.65,.8,.4,c,0,1,0,g);box(.48,.48,.48,c,0,1.65,0,g);for(let a of [-1,1]){box(.2,.65,.22,c,a*.19,.35,0,g);box(.2,.65,.22,c,a*.46,1,0,g);box(.07,.07,.04,0x201c18,a*.12,1.7,.25,g)}if(n.max>100)g.scale.setScalar(1.5);addHealthBar(g,2.25)}else{box(1.7,.85,1.1,0x78512c,0,.43,0,g);box(1.8,.18,1.2,0x9b7647,0,.94,0,g);for(let x of [-.6,.6]){box(.12,1,.08,0x57554b,x,.5,.58,g);box(.12,.12,1.2,0x57554b,x,1.04,0,g)}box(.22,.25,.1,0xc7a55a,0,.7,.62,g)}if(n.name==='Crypt guardian'){
+else if(n.type==='Combat'&&['Ashen colossus','Astral revenant'].includes(n.name)){buildBoss(g,n)}else if(n.type==='Combat'){let c=n.name.includes('keleton')?0xc5c0a9:0x78934b;box(.65,.8,.4,c,0,1,0,g);box(.48,.48,.48,c,0,1.65,0,g);for(let a of [-1,1]){box(.2,.65,.22,c,a*.19,.35,0,g);box(.2,.65,.22,c,a*.46,1,0,g);box(.07,.07,.04,0x201c18,a*.12,1.7,.25,g)}if(n.max>100)g.scale.setScalar(1.5);if(n.name.toLowerCase().includes('skeleton'))replaceHD(g,'pixellabs-skeleton-warrior-4237.glb',2.1);addHealthBar(g,2.25)}else{box(1.7,.85,1.1,0x78512c,0,.43,0,g);box(1.8,.18,1.2,0x9b7647,0,.94,0,g);for(let x of [-.6,.6]){box(.12,1,.08,0x57554b,x,.5,.58,g);box(.12,.12,1.2,0x57554b,x,1.04,0,g)}box(.22,.25,.1,0xc7a55a,0,.7,.62,g)}if(n.name==='Crypt guardian'){
   const shoulder=new T.DodecahedronGeometry(.34,0);
   for(const side of [-1,1]){
     mesh(shoulder,0x756d59,side*.46,1.34,0,g);
@@ -648,6 +653,7 @@ function avatar(parent=scene){
   for(const piece of [...Object.values(weaponParts),shield,helm,plate,cape,focus,hood,robe,skirt])piece.visible=false;
   addHealthBar(g,2.2);
   const fishing=makeFishingRig(arms[1]);
+  const baseParts=[...g.children];hdModel('pixellabs-dark-fantasy-knight-3471.glb',2.05).then(model=>{if(!model||!g.parent)return;g.add(model);g.userData.hd=model;g.userData.baseParts=baseParts;});
   return {g,legs,arms,fishing,sword,shield,helm,plate,cape,bow,staff,tunic,focus,hood,robe,skirt,weaponParts,
     armorColors:[
       ['Weapon',blade,0xc7d5d9],['Weapon',axeBlade,steel],['Weapon',maceHead,steel],['Weapon',bow,0x9c6336],
@@ -1339,9 +1345,11 @@ function updateEquipment(avatar,player){
   avatar.tunic.material.color.setHex(outfitColors[player.appearance]??outfitColors[0]);
   for(const [slot,mesh,fallback] of avatar.armorColors){const data=equipment[equip[slot]];mesh.material.color.setHex(data?.color??fallback);if(mesh.material.emissive){mesh.material.emissive.setHex(data?.rarity==='Legendary'?0x8d3ad6:0);mesh.material.emissiveIntensity=data?.rarity==='Legendary'?.35+.25*Math.sin(performance.now()*.004):0;}}
  updateEnchantment(avatar,equip,performance.now());
+ if(avatar.g.userData.hd){for(const part of avatar.g.userData.baseParts)part.visible=false;const key=model==='dagger'?'pixellabs-dagger-3178.glb':model==='axe'?'plaggy_cc0-axe-472.glb':model==='greatsword'?null:null;if(avatar.g.userData.weaponKey!==key){avatar.g.userData.weaponKey=key;avatar.g.userData.hdWeapon?.removeFromParent();avatar.g.userData.hdWeapon=null;if(key)hdModel(key,.75).then(w=>{if(!w||avatar.g.userData.weaponKey!==key)return;w.position.set(.55,.65,.15);avatar.g.add(w);avatar.g.userData.hdWeapon=w;});}if(!key){avatar.arms[1].visible=true;for(const child of avatar.arms[1].children)if(!Object.values(avatar.weaponParts).includes(child))child.visible=false;} }
 }
 
 function frame(t){requestAnimationFrame(frame);updateProjectiles(t);animateBossWarnings(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*.65:0;a.arms[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*-.5:t<(a.releaseAt??0)?-.9:0}
+if(a.g.userData.hd){a.g.userData.hd.position.y=moving?Math.abs(Math.sin(t*.012))*.06:0;a.g.userData.hd.rotation.z=moving?Math.sin(t*.012)*.025:0;}
 if(a.cape.visible)a.cape.rotation.x=.15+(moving?.22:0)+Math.sin(t*.006)*.045;
 applySkillMotion(a,p,moving,t);
 updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
