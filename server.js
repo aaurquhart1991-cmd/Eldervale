@@ -462,9 +462,9 @@ case 'sail':{
   break;
 }
 case 'style':if(meleeStyles.includes(m.style))p.style=m.style;break;case 'appearance':{
- const limits={skin:6,hair:6,eyes:5,style:4,beard:3,body:2,outfit:4};
+ const limits={skin:6,hair:10,eyes:5,style:6,beard:3,body:2,outfit:10,trousers:10};
  if(m.look&&typeof m.look==='object'&&Object.entries(limits).every(([k,n])=>Number.isInteger(m.look[k])&&m.look[k]>=0&&m.look[k]<n)){p.look=Object.fromEntries(Object.keys(limits).map(k=>[k,m.look[k]]));p.appearance=p.look.outfit;save(p);state(p);}
- else if(!m.look){p.appearance=(p.appearance+1)%4;if(p.look)p.look.outfit=p.appearance;}
+ else if(!m.look){p.appearance=(p.appearance+1)%10;if(p.look)p.look.outfit=p.appearance;}
  break;}case 'run':p.run=!p.run;break;case 'prayer':
   p.prayer=!p.prayer&&(p.prayerPoints??10)>0;
   if(p.prayer)animateSkill(p,'Prayer');
