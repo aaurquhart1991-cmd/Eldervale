@@ -210,3 +210,5 @@ export const guildResearch={Industry:{cost:4000,requires:null},Logistics:{cost:6
 
 export const dungeonTiers={Normal:{scale:1,loot:.12,coins:500},Heroic:{scale:1.5,loot:.20,coins:1000},Legendary:{scale:2,loot:.30,coins:2000}};
 export const dungeonTitle=w=>w>=50?'Depth Sovereign':w>=10?'Depth Champion':w>=1?'Depth Explorer':'';
+
+for(const piece of ['greaves','shield']){const name='Depthforged Rune '+piece;equipment[name]={...equipment['Rune '+piece],color:0x398b83,shopPrice:null,rarity:'Legendary'};dungeonGear.push(name);}
