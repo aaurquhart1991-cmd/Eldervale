@@ -537,7 +537,7 @@ function updateFishing(avatar,player,moving,time){
 function avatar(parent=scene){
   const g = new T.Group();
   parent.add(g);
-  const tunic = mesh(new T.CylinderGeometry(.31,.23,.68,16),outfitColors[0],0,1.16,0,g);
+  const tunic = mesh(new T.CylinderGeometry(.29,.22,.68,24),outfitColors[0],0,1.16,0,g);
   const leather = 0x6b4d3e;
   const brass = 0xc59856;
   const steel = 0x869ca7;
@@ -545,15 +545,15 @@ function avatar(parent=scene){
   const hair = 0x3b2928;
   mesh(new T.CylinderGeometry(.11,.13,.18,6),skin,0,1.53,0,g);
   const head = mesh(new T.SphereGeometry(.23,20,14),skin,0,1.77,0,g);
-  head.scale.set(.86,1.13,.88);
+  head.scale.set(.78,1.02,.83);head.material.flatShading=false;head.material.roughness=.84;
   const hairCap = mesh(new T.SphereGeometry(.237,20,12,0,Math.PI*2,0,Math.PI*.43),hair,0,1.82,0,g);
   hairCap.scale.set(.89,1.04,.91);
   const fringe = box(.28,.08,.08,hair,.045,1.94,.15,g);
   fringe.rotation.z = -.22;
-  box(.064,.087,.09,skin,0,1.76,.18,g);
+  const nose=mesh(new T.SphereGeometry(.045,12,8),skin,0,1.76,.174,g);nose.scale.set(.65,1.1,1.1);box(.078,.012,.018,0x88594a,0,1.68,.163,g);
   for(const side of [-1,1]){
-    box(.034,.026,.025,0x24292b,side*.077,1.82,.183,g);
-    mesh(new T.SphereGeometry(.044,6,4),skin,side*.184,1.775,0,g);
+    box(.055,.024,.018,0xded4c5,side*.067,1.81,.168,g);box(.022,.024,.021,0x354044,side*.067,1.81,.179,g);const brow=box(.066,.015,.02,hair,side*.067,1.845,.17,g);brow.rotation.z=side*.12;
+    mesh(new T.SphereGeometry(.036,12,8),skin,side*.184,1.775,0,g);
   }
   box(.46,.105,.41,leather,0,.83,0,g);
   box(.105,.09,.04,brass,0,.83,.218,g);
@@ -562,6 +562,7 @@ function avatar(parent=scene){
   const badge = box(.085,.085,.025,brass,-.11,1.37,.27,g);
   badge.rotation.z = Math.PI/4;
 
+  for(let i=0;i<7;i++){const lock=mesh(new T.SphereGeometry(.065,10,7),hair,(i-3)*.045,1.93,.12,g);lock.scale.set(.7,1,.8);lock.rotation.z=-.25;}
   const legs = [];
   const arms = [];
   for(const side of [-1,1]){
@@ -578,11 +579,11 @@ function avatar(parent=scene){
     arm.position.set(side*.37,1.44,0);
     g.add(arm);
     mesh(new T.CylinderGeometry(.12,.091,.29,12),0x47636c,0,-.135,0,arm);
-    const pauldron = mesh(new T.IcosahedronGeometry(.171,0),steel,0,-.04,0,arm);
+    const pauldron = mesh(new T.IcosahedronGeometry(.15,2),steel,0,-.04,0,arm);
     pauldron.scale.set(1,.85,1.15);
     mesh(new T.CylinderGeometry(.094,.074,.21,12),leather,0,-.376,0,arm);
     box(.14,.127,.05,steel,0,-.36,.079,arm);
-    mesh(new T.SphereGeometry(.081,6,4),skin,0,-.525,0,arm);
+    mesh(new T.SphereGeometry(.075,12,8),skin,0,-.525,0,arm);
     arms.push(arm);
   }
 
@@ -620,7 +621,7 @@ function avatar(parent=scene){
   const helm = new T.Group();
   helm.position.y = 1.83;
   g.add(helm);
-  mesh(new T.SphereGeometry(.246,8,5,0,Math.PI*2,0,Math.PI*.55),steel,0,.047,0,helm);
+  mesh(new T.SphereGeometry(.246,24,16,0,Math.PI*2,0,Math.PI*.55),steel,0,.047,0,helm);
   const visor = mesh(new T.CylinderGeometry(.221,.177,.165,6,1,true,-Math.PI*.39,Math.PI*.78),0x546e79,0,-.051,0,helm);
   visor.material.side = T.DoubleSide;
   box(.27,.026,.034,brass,0,.028,.185,helm);
@@ -630,7 +631,9 @@ function avatar(parent=scene){
   }
   const crest = mesh(new T.IcosahedronGeometry(.098,0),0x9b4d38,0,.275,-.032,helm);
   crest.scale.set(.52,1.15,1.58);
-  const plate = mesh(new T.CylinderGeometry(.33,.24,.53,6),steel,0,1.22,0,g);
+  const plate = mesh(new T.CylinderGeometry(.32,.24,.53,20),steel,0,1.22,0,g);
+  plate.material.metalness=.65;plate.material.roughness=.34;plate.material.flatShading=false;
+  for(let i=0;i<3;i++){const band=mesh(new T.CylinderGeometry(.255+i*.012,.25+i*.012,.045,20),steel,0,-.23+i*.055,0,plate);band.material.metalness=.55;band.material.roughness=.4;}
   const clasp = mesh(new T.OctahedronGeometry(.074),brass,0,.174,.269,plate);
   clasp.scale.z = .46;
   box(.046,.265,.031,0x4b626e,0,-.02,.251,plate);
@@ -661,7 +664,7 @@ function avatar(parent=scene){
   for(const piece of [...Object.values(weaponParts),shield,helm,plate,cape,focus,hood,robe,skirt])piece.visible=false;
   addHealthBar(g,2.2);
   const fishing=makeFishingRig(arms[1]);
-  const baseParts=[...g.children];hdModel('pixellabs-dark-fantasy-knight-3471.glb',2.05).then(model=>{if(!model||!g.parent)return;g.add(model);g.userData.hd=model;g.userData.baseParts=baseParts;});
+  // Keep the articulated avatar visible; static imported meshes cannot follow limb animations.
   return {g,legs,arms,fishing,sword,shield,helm,plate,cape,bow,staff,tunic,focus,hood,robe,skirt,weaponParts,
     armorColors:[
       ['Weapon',blade,0xc7d5d9],['Weapon',axeBlade,steel],['Weapon',maceHead,steel],['Weapon',bow,0x9c6336],
@@ -1359,7 +1362,7 @@ function updateEquipment(avatar,player){
  if(avatar.g.userData.hd){for(const part of avatar.g.userData.baseParts)part.visible=false;const key=model==='dagger'?'pixellabs-dagger-3178.glb':model==='axe'?'plaggy_cc0-axe-472.glb':model==='greatsword'?null:null;if(avatar.g.userData.weaponKey!==key){avatar.g.userData.weaponKey=key;avatar.g.userData.hdWeapon?.removeFromParent();avatar.g.userData.hdWeapon=null;if(key)hdModel(key,.75).then(w=>{if(!w||avatar.g.userData.weaponKey!==key)return;w.position.set(.55,.65,.15);avatar.g.add(w);avatar.g.userData.hdWeapon=w;});}if(!key){avatar.arms[1].visible=true;for(const child of avatar.arms[1].children)if(!Object.values(avatar.weaponParts).includes(child))child.visible=false;} }
 }
 
-function frame(t){requestAnimationFrame(frame);updateProjectiles(t);animateBossWarnings(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*.65:0;a.arms[i].rotation.x=moving?Math.sin(t*.012+i*Math.PI)*-.5:t<(a.releaseAt??0)?-.9:0}
+function frame(t){requestAnimationFrame(frame);updateProjectiles(t);animateBossWarnings(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=T.MathUtils.lerp(a.legs[i].rotation.x,moving?Math.sin(t*.010+i*Math.PI)*.52:0,.24);a.arms[i].rotation.x=T.MathUtils.lerp(a.arms[i].rotation.x,moving?Math.sin(t*.010+i*Math.PI)*-.42:t<(a.releaseAt??0)?-.9:0,.24)}
 if(a.g.userData.hd){a.g.userData.hd.position.y=moving?Math.abs(Math.sin(t*.012))*.06:0;a.g.userData.hd.rotation.z=moving?Math.sin(t*.012)*.025:0;}
 if(a.cape.visible)a.cape.rotation.x=.15+(moving?.22:0)+Math.sin(t*.006)*.045;
 const swordData=equipment[p.equip?.Weapon];
