@@ -22,7 +22,8 @@ export function groundMaterial(radius){
     for(let i=0;i<19000;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=['#858f68','#b2bd94','#d5d9b3','#9da77e'][i%4];ctx.lineWidth=.6+rand()*1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+rand()*4-2,y-3,x+rand()*8-4,y-2-rand()*7);ctx.stroke();}
   });
   grain.repeat.set(radius/3,radius/3);
-  return new T.MeshStandardMaterial({map:grain,bumpMap:grain,bumpScale:.035,color:0xffffff,roughness:.96,vertexColors:true});
+ const relief=pixelTexture(256,256,ctx=>{ctx.fillStyle='#808080';ctx.fillRect(0,0,256,256);let seed=891;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;for(let i=0;i<9000;i++){const v=80+Math.floor(rand()*100);ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(rand()*256,rand()*256,1+rand()*3,1+rand()*2);}});relief.colorSpace=T.NoColorSpace;relief.repeat.copy(grain.repeat);
+  return new T.MeshStandardMaterial({map:grain,bumpMap:relief,bumpScale:.055,color:0xffffff,roughness:.96,vertexColors:true});
 }
 
 export function groundGeometry(radius){
