@@ -1,3 +1,4 @@
+import {regionalSites} from './public/world-data.js';
 import {classicSkillXP} from './public/world-data.js';
 import {inventorySlots,inventoryFits,ammunition} from './public/world-data.js';
 import {equipmentCombatStats} from './public/world-data.js';
@@ -72,6 +73,7 @@ for(const region of regions){
   for(let i=0;i<5;i++)node('Woodcutting',x-23+i*5,z-24,{species:reserve,name:reserve+' tree (Lv '+trees[reserve].level+')'});
   for(let i=0;i<4;i++)node('Combat',x+23+i*5,z+12+i*3,{name:foe,hp,max:hp});
 }
+for(const site of regionalSites){if(site.type==='Combat')continue;if(site.type==='Mining'||site.type==='Fishing'){for(let i=0;i<4;i++)node(site.type,site.x+(i%2)*3,site.z+Math.floor(i/2)*3,{name:site.name});}else node(site.type,site.x,site.z,{name:site.name});}
 for(const boss of bossEncounters){const r=regions.find(r=>r.id===boss.region);node('Combat',r.x+38,r.z-18,{name:boss.name,hp:boss.hp,max:boss.hp,boss});}
 for(const [id,building] of Object.entries(buildings)){
   const doorZ=building.z+entranceOffset;

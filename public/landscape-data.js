@@ -1,4 +1,4 @@
-import {regions} from './world-data.js';
+import {regions,regionalSites} from './world-data.js';
 
 export const millpond = [
   [-22.8,17.1],[-19.5,16.15],[-14.2,16.7],[-8.6,16.1],[-3.4,16.55],[-1.2,18.1],
@@ -12,7 +12,7 @@ export const townRoads = [
   [[4,8.8],[8.8,9.8],[13.2,12.1],[17.2,15.8],[22.2,17.8],[28.4,23.2]],
 ];
 
-export const trails = regions.slice(1).map((region,i)=>{
+const regionalTrails = regions.slice(1).map((region,i)=>{
   const distance=Math.hypot(region.x,region.z);
   const ux=region.x/distance, uz=region.z/distance;
   const bend=[65,-92,105,-105,115,-88][i];
@@ -29,6 +29,7 @@ export const trails = regions.slice(1).map((region,i)=>{
   };
 });
 
+export const trails=[...regionalTrails,...regionalSites.map(site=>{const r=regions.find(r=>site.id.startsWith(r.id+'-'));return {id:site.id,points:[[r.x,r.z],[site.x,site.z]]};})];
 export function distanceToTrail(x,z,points){
   let distance=Infinity;
   for(let i=1;i<points.length;i++){

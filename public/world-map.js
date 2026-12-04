@@ -1,4 +1,4 @@
-import {ports,regions,trees,worldRadius} from './world-data.js';
+import {ports,regions,trees,worldRadius,regionalSites} from './world-data.js';
 import {buildings} from './town-data.js';
 import {millpond,terrainColor,townRoads,trails} from './landscape-data.js';
 
@@ -17,6 +17,7 @@ const places=[
     :'Starting town · shops, training rooms, and Grand Exchange'})),
   ...ports.map(port=>({...port,kind:'port',detail:'Sailing dock · Level '+port.level})),
   ...landmarks,
+  ...regionalSites.map(site=>({...site,kind:'training'})),
 ];
 const byId=new Map(places.map(place=>[place.id,place]));
 const span=worldRadius*2;
@@ -67,7 +68,7 @@ export function initWorldMap(onNavigate){
   const toScreen=(x,z)=>[width/2+(x-cx)*scale(),height/2+(z-cz)*scale()];
   const toWorld=(x,y)=>[cx+(x-width/2)/scale(),cz+(y-height/2)/scale()];
 
-  for(const [label,kind] of [['Regions','region'],['Sailing docks','port'],['Elder’s Cross landmarks','landmark']]){
+  for(const [label,kind] of [['Regions','region'],['Sailing docks','port'],['Elder’s Cross landmarks','landmark'],['Regional training and services','training']]){
     const group=document.createElement('optgroup');
     group.label=label;
     for(const place of places.filter(p=>p.kind===kind))group.append(new Option(place.name,place.id));
@@ -93,7 +94,7 @@ export function initWorldMap(onNavigate){
 
   function visiblePlaces(){
     const local=scale()>.72;
-    return [...places,...territories].filter(p=>p.kind==='territory'&&scale()>.18||p.kind==='region'||(p.kind==='port'&&zoom>=1.5)||(p.kind==='landmark'&&local));
+    return [...places,...territories].filter(p=>p.kind==='territory'&&scale()>.18||p.kind==='region'||(p.kind==='port'&&zoom>=1.5)||((p.kind==='landmark'||p.kind==='training')&&local));
   }
 
   function draw(){
