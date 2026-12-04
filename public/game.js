@@ -666,7 +666,7 @@ function avatar(parent=scene){
   const clasp = mesh(new T.OctahedronGeometry(.074),brass,0,.174,.269,plate);
   clasp.scale.z = .46;
   box(.046,.265,.031,0x4b626e,0,-.02,.251,plate);
-  const cape = mesh(new T.PlaneGeometry(.58,.93,4,8),0x784d3a,0,1.01,-.26,g);
+  const crimsonPanels=new T.Group();g.add(crimsonPanels);crimsonPanels.visible=false;for(const side of [-1,1]){const shape=new T.Shape();shape.moveTo(-.13,.25);shape.lineTo(.13,.25);shape.lineTo(.16,-.34);shape.lineTo(.04,-.27);shape.lineTo(-.04,-.39);shape.lineTo(-.16,-.28);shape.closePath();const panel=mesh(new T.ShapeGeometry(shape),0x79201d,side*.15,.79,.24,crimsonPanels);panel.material.side=T.DoubleSide;panel.rotation.z=side*.09;for(const x of [-.11,.11]){const edge=box(.018,.54,.018,0xa58a54,x,-.02,.014,panel);edge.rotation.z=x>0?-.035:.035;}}const cape = mesh(new T.PlaneGeometry(.58,.93,4,8),0x784d3a,0,1.01,-.26,g);
   cape.material.side = T.DoubleSide;
   cape.rotation.x = .15;
   const bow = mesh(new T.TorusGeometry(.43,.045,5,12,Math.PI),0x9c6336,0,-.4,.15,arms[1]);
@@ -695,7 +695,7 @@ function avatar(parent=scene){
   const fishing=makeFishingRig(arms[1]);
   // Keep the articulated avatar visible; static imported meshes cannot follow limb animations.
   const result={g,faceParts,beard,hairCap,fringe,longHair,ponytail,legs,arms,fishing,sword,shield,helm,plate,cape,bow,staff,tunic,focus,hood,robe,skirt,weaponParts,
-    armorColors:[
+    crimsonPanels,armorColors:[
       ['Weapon',blade,0xc7d5d9],['Weapon',axeBlade,steel],['Weapon',maceHead,steel],['Weapon',bow,0x9c6336],
       ['Weapon',crossPiece,steel],['Weapon',orb,0x58a9d5],['Head',visor,0x546e79],
       ['Head',hood,0x737db1],['Body',plate,steel],['Body',robe,0x737db1],
@@ -1340,6 +1340,7 @@ function showHit(event){
   if(Math.abs(position.x)>1.08||Math.abs(position.y)>1.08||Math.abs(position.z)>1)return;
   const chip=document.createElement('div');
   chip.className='damage '+(event.id===id?'damage-received':'damage-dealt');
+  Object.assign(chip.style,{position:'absolute',width:'32px',height:'32px',display:'grid',placeItems:'center',background:event.damage>0?'radial-gradient(circle,#f42c19 0%,#b80000 48%,#570000 85%)':'radial-gradient(circle,#438dd1,#123c78)',clipPath:'polygon(50% 0%,58% 19%,73% 4%,76% 25%,96% 16%,88% 39%,100% 50%,83% 59%,97% 80%,74% 76%,73% 98%,54% 83%,40% 100%,33% 80%,12% 91%,19% 67%,0% 55%,17% 43%,4% 22%,27% 28%,30% 6%,43% 22%)',color:'#fff',font:'bold 15px Arial,sans-serif',textShadow:'1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000',border:'0',borderRadius:'0',padding:'0',transform:'translate(-50%,-50%)',animation:'none',pointerEvents:'none',zIndex:'15'});
   chip.textContent=String(event.damage);
   chip.setAttribute('aria-hidden','true');
   chip.style.left=(position.x+1)*50+'%';
@@ -1500,6 +1501,7 @@ function updateEquipment(avatar,player){
   avatar.helm.visible=!!equip.Head&&head!=='hood'&&head!=='coif';
   avatar.hood.visible=head==='hood'||head==='coif';
   avatar.plate.visible=!!equip.Body&&body!=='robe';
+  if(avatar.crimsonPanels)avatar.crimsonPanels.visible=!!equip.Body&&body!=='robe'&&body!=='leather';
   avatar.plate.scale.setScalar(body==='leather' ? .89 : 1);
   avatar.robe.visible=body==='robe';
   avatar.skirt.visible=legs==='skirt';
