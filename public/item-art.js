@@ -1,3 +1,4 @@
+import {ores,fishSpecies,bars,skillTools} from './world-data.js';
 import {renderItem3D} from './item-render.js';
 import {equipment} from './world-data.js';
 
@@ -51,7 +52,7 @@ function renderArt(icon,color){
 }
 
 export function itemArt(name){
-  const render=renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
+  if(Object.hasOwn(ores,name))return renderArt('ore','#'+ores[name][2].toString(16).padStart(6,'0'));if(Object.hasOwn(bars,name)){const c=({Bronze:'#b47745',Iron:'#888b90',Steel:'#c3c9cf',Mithril:'#657fbb',Adamant:'#688b62',Rune:'#52a2aa'})[name.split(' ')[0]];return '<svg viewBox="0 0 32 32"><path d="M3 19L10 9H27L30 19L23 25H4Z" fill="'+c+'" stroke="#443b32" stroke-width="2"/><path d="M3 19H30M10 9L4 19" stroke="#e0d8c6"/></svg>';}if(/^(Raw|Cooked) /.test(name)&&Object.hasOwn(fishSpecies,name.split(' ').slice(1).join(' ')))return renderArt('fish',name.startsWith('Raw')?'#739eae':'#c28a55');if(Object.hasOwn(skillTools,name))return renderArt(name.includes('hatchet')?'axe':name.includes('pickaxe')||name==='Hammer'?'mace':'staff','#a5a9a8');const render=renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
   if(equipment[name]?.model==='skillcape'){const color='#'+equipment[name].color.toString(16).padStart(6,'0');return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 4H28L34 35Q20 40 6 35Z" fill="'+color+'" stroke="#b79a54" stroke-width="2"/><path d="M20 13L23 20L29 22L23 24L20 31L17 24L11 22L17 20Z" fill="#eee0b7"/></svg>';}
 
   const data=equipment[name];
