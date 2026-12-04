@@ -84,7 +84,7 @@ export function trailMaterial(){
     for(let i=0;i<5000;i++){ctx.fillStyle=['#76644b55','#d3bb8d66','#b19a7355'][i%3];ctx.beginPath();ctx.ellipse(rand()*256,rand()*256,1+rand()*5,1+rand()*2,rand()*6.28,0,6.29);ctx.fill();}
     for(let i=0;i<180;i++){const x=rand()*256,y=rand()*256;ctx.fillStyle='#786b55';ctx.beginPath();ctx.ellipse(x,y,2+rand()*3,1.5,rand()*6.28,0,6.29);ctx.fill();ctx.fillStyle='#d4c5a2';ctx.fillRect(x-1,y-1,2,1);}
   });
-  return new T.MeshStandardMaterial({map,roughness:1,side:T.DoubleSide});
+  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.045,roughness:1,side:T.DoubleSide});
 }
 
 export function ribbon(points,width,height,material){
