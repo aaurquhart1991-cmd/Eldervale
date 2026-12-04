@@ -176,9 +176,9 @@ export function isWilderness(position){
 }
 
 export const fishingMethods = {
-  rod:{name:'Rod fishing',level:1,quantity:1,xp:25,interval:1200,description:'Float a baited line and reel in one fish.'},
-  net:{name:'Net fishing',level:1,quantity:2,xp:34,interval:2100,description:'Cast a wide net and haul in two fish.'},
-  spear:{name:'Spearfishing',level:20,quantity:2,xp:53,interval:1600,description:'Thrust a fishing spear into the shallows.'},
+  rod:{name:'Rod fishing',level:1,quantity:1,xp:10,interval:2400,description:'Float a baited line and reel in one fish.'},
+  net:{name:'Net fishing',level:1,quantity:1,xp:10,interval:3000,description:'Cast a wide net and haul in two fish.'},
+  spear:{name:'Spearfishing',level:35,quantity:1,xp:50,interval:3000,description:'Thrust a fishing spear into the shallows.'},
 };
 
 export const capeSkills=["Attack","Strength","Defence","Ranged","Magic","Prayer","Woodcutting","Mining","Fishing","Cooking","Smithing","Hitpoints","Agility","Thieving","Crafting","Herblore","Farming","Slayer","Firemaking","Fletching","Runecrafting","Hunter","Construction","Sailing"];
@@ -231,3 +231,5 @@ export function inventorySlots(inv){return Object.entries(inv??{}).reduce((sum,[
 export function inventoryFits(before,after){return inventorySlots(after)<=Math.max(28,inventorySlots(before));}
 export const ammunition={};
 for(const [i,tier] of ['Bronze','Iron','Steel','Mithril','Adamant','Rune'].entries())for(const kind of ['arrows','bolts']){const name=tier+' '+kind;ammunition[name]={kind,strength:[7,10,16,22,31,49][i],price:i+1};equipment[name]={slot:'Ammo',skill:'Ranged',level:1,bonus:0,shopPrice:i+1,color:0xa99a75};}
+
+export const classicSkillXP=Object.freeze({bones:4.5,copper:17.5,essence:5,shrimpCooking:30,bronzeSmithing:12.5});
