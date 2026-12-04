@@ -85,14 +85,30 @@ const supplySprites={'Attack potion':[7685,0,30,21,30],'Strength potion':[7685,2
 function supplySprite(name){if(Object.hasOwn(supplySprites,name))return crop(...supplySprites[name]);const i=Math.max(0,tierIndex(name));if(name.endsWith('pickaxe'))return crop(7680,87+Math.min(i,5)*29,213,29,29);if(name.endsWith('hatchet'))return crop(7680,80+Math.min(i,5)*27,125,27,29);return null;}
 const spellCrops={'wind-dart':[0,0,13,20],'tide-lance':[0,59,16,16],'stone-shard':[32,0,13,20],'ember-javelin':[33,59,17,17],'thunder-fork':[16,0,15,20],'thorn-snare':[0,59,16,16],'fog-brand':[17,59,16,16],'frost-comet':[84,59,18,17],'heart-echo':[0,93,18,15],sunfall:[50,59,17,17],'night-prism':[84,76,18,17]};
 const prayerCrops={'Thick Skin':[0,32,29,28],'Burst of Strength':[29,32,29,28],'Clarity of Thought':[58,32,24,26],'Rock Skin':[0,89,28,23],'Superhuman Strength':[28,89,29,23],'Improved Reflexes':[57,89,28,23],'Steel Skin':[0,112,28,26],'Ultimate Strength':[28,112,28,26],'Incredible Reflexes':[56,112,28,26],'Protect from Magic':[84,89,29,23],'Protect from Missiles':[114,89,24,21],'Protect from Melee':[84,112,28,26],'Sharp Eye':[0,60,28,29],'Mystic Will':[28,60,28,29],'Hawk Eye':[56,60,28,29],'Mystic Lore':[84,60,28,29],'Eagle Eye':[112,60,28,29],'Mystic Might':[108,138,30,14],Chivalry:[26,140,24,18],Piety:[50,140,28,22],Rigour:[78,140,29,22],Augury:[108,138,30,14]};
-function atlasMarkup(sprite){if(!sprite)return '';const [sheet,x,y,w,h,sw,sh]=sprite;return '<svg aria-hidden="true" viewBox="'+x+' '+y+' '+w+' '+h+'" style="width:100%;height:100%;overflow:hidden;image-rendering:pixelated"><image href="/'+sheet+'.png" width="'+sw+'" height="'+sh+'" style="image-rendering:pixelated"/></svg>';}
-export function abilityArt(kind,name){const table=kind==='spell'?spellCrops:prayerCrops;const r=Object.hasOwn(table,name)?table[name]:null;const sheet=kind==='spell'?7673:7672;return r&&loadedAtlases.has(sheet)?atlasMarkup(crop(sheet,...r)):'';}
-
-const loadedAtlases=new Set();
-if(typeof Image!=='undefined')for(const sheet of Object.keys(atlasSizes).map(Number)){const image=new Image();image.onload=()=>loadedAtlases.add(sheet);image.src='/'+sheet+'.png';}
+const loadedAtlases=new Map(), spriteCache=new Map();
+if(typeof Image!=='undefined')for(const sheet of Object.keys(atlasSizes).map(Number)){
+ const image=new Image();image.onload=()=>{try{const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);loadedAtlases.set(sheet,{canvas:c,ctx});document.dispatchEvent(new Event('eldervale-atlas-ready'));}catch{}};image.src='/'+sheet+'.png';
+}
+function atlasMarkup(sprite){
+ if(!sprite)return '';const [sheet,x,y,w,h]=sprite,source=loadedAtlases.get(sheet);if(!source)return '';
+ const key=sprite.slice(0,5).join(':');if(spriteCache.has(key))return spriteCache.get(key);
+ if(x<0||y<0||w<=0||h<=0||x+w>source.canvas.width||y+h>source.canvas.height)return '';
+ const data=source.ctx.getImageData(x,y,w,h),p=data.data;
+ // Find connected opaque components; reject crops with substantial edge clipping.
+ const seen=new Uint8Array(w*h),parts=[];
+ for(let i=0;i<w*h;i++){if(seen[i]||p[i*4+3]<32)continue;const q=[i];seen[i]=1;let minX=w,minY=h,maxX=0,maxY=0,edge=0;
+ for(let j=0;j<q.length;j++){const k=q[j],xx=k%w,yy=Math.floor(k/w);minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,yy);maxY=Math.max(maxY,yy);if(xx===0||yy===0||xx===w-1||yy===h-1)edge++;
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=xx+dx,ny=yy+dy,n=ny*w+nx;if(nx>=0&&ny>=0&&nx<w&&ny<h&&!seen[n]&&p[n*4+3]>=32){seen[n]=1;q.push(n);}}}
+ parts.push({q,minX,minY,maxX,maxY,edge});}
+ parts.sort((a,b)=>b.q.length-a.q.length);const main=parts[0];if(!main||main.q.length<5||main.edge>Math.max(3,main.q.length*.18)||parts[1]?.q.length>main.q.length*.45){spriteCache.set(key,'');return '';}
+ const c=document.createElement('canvas');c.width=main.maxX-main.minX+1;c.height=main.maxY-main.minY+1;const ctx=c.getContext('2d'),out=ctx.createImageData(c.width,c.height);
+ for(const k of main.q){const n=((Math.floor(k/w)-main.minY)*c.width+k%w-main.minX)*4;out.data.set(p.subarray(k*4,k*4+4),n);}ctx.putImageData(out,0,0);
+ const html='<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated" src="'+c.toDataURL()+'">';spriteCache.set(key,html);return html;
+}
+export function abilityArt(kind,name){const table=kind==='spell'?spellCrops:prayerCrops;const r=Object.hasOwn(table,name)?table[name]:null;const sheet=kind==='spell'?7673:7672;return (r&&atlasMarkup(crop(sheet,...r)))||renderArt(kind==='spell'?'runestone':'talisman',kind==='spell'?'#91b8e4':'#e0c37d');}
 export function itemArt(name){
  const sprite=Object.hasOwn(spriteAtlas,name)?spriteAtlas[name]:(equipmentSprite(name)||supplySprite(name));
- if(sprite&&loadedAtlases.has(sprite[0])){const [sheet,x,y,w,h,sw,sh]=sprite;return '<svg viewBox="'+x+' '+y+' '+w+' '+h+'" style="overflow:hidden;image-rendering:pixelated"><image href="/'+sheet+'.png" width="'+sw+'" height="'+sh+'" style="image-rendering:pixelated"/></svg>';}
+ const atlas=atlasMarkup(sprite);if(atlas)return atlas;
  if(name==='Rune pouch'||name==='Divine rune pouch')return '<svg viewBox="0 0 32 32"><path d="M10 4h12l-3 7q12 9 8 16-11 6-22 0-4-7 8-16Z" fill="'+(name.startsWith('Divine')?'#7956a3':'#86613b')+'" stroke="#30251b" stroke-width="2"/><path d="M10 10h12M12 13l-4 9M20 13l4 9" stroke="#e5bf78" fill="none"/><path d="m16 15 4 5-4 5-4-5Z" fill="#f1d38c"/></svg>';
   if(Object.hasOwn(ores,name))return renderArt('ore','#'+ores[name][2].toString(16).padStart(6,'0'));if(Object.hasOwn(bars,name)){const c=({Bronze:'#b47745',Iron:'#888b90',Steel:'#c3c9cf',Mithril:'#657fbb',Adamant:'#688b62',Rune:'#52a2aa'})[name.split(' ')[0]];return '<svg viewBox="0 0 32 32"><path d="M3 19L10 9H27L30 19L23 25H4Z" fill="'+c+'" stroke="#443b32" stroke-width="2"/><path d="M3 19H30M10 9L4 19" stroke="#e0d8c6"/></svg>';}if(/^(Raw|Cooked) /.test(name)&&Object.hasOwn(fishSpecies,name.split(' ').slice(1).join(' ')))return renderArt('fish',name.startsWith('Raw')?'#739eae':'#c28a55');if(Object.hasOwn(skillTools,name))return renderArt(name.includes('hatchet')?'axe':name.includes('pickaxe')||name==='Hammer'?'mace':'staff','#a5a9a8');const render=['Hands','Feet','Ring'].includes(equipment[name]?.slot)?null:renderItem3D(name);if(render)return '<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain" src="'+render+'">';
   if(equipment[name]?.model==='skillcape'){const color='#'+equipment[name].color.toString(16).padStart(6,'0');return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 4H28L34 35Q20 40 6 35Z" fill="'+color+'" stroke="#b79a54" stroke-width="2"/><path d="M20 13L23 20L29 22L23 24L20 31L17 24L11 22L17 20Z" fill="#eee0b7"/></svg>';}
@@ -100,11 +116,14 @@ export function itemArt(name){
   const data=equipment[name];
   let icon='ore',color='#78917a';
   if(data){
+    if(data.slot==='Ammo')return '<svg viewBox="0 0 32 32"><path d="M5 27L25 7M11 29L29 11" stroke="#c3aa76" stroke-width="2"/><path d="M19 7L28 3L25 13M23 11L31 7L28 17" fill="#aab7be" stroke="#40362a"/></svg>';
+    if(data.slot==='Neck')return renderArt('talisman','#c4a15b');
     icon=models[data.model]??slots[data.slot]??'ore';
     color=Number.isInteger(data.color)?'#'+data.color.toString(16).padStart(6,'0'):'#b3a484';
   }else if(name==='Coins')icon='coins';
   else if(name==='Bones')icon='bones';
   else if(name==='Herb') {icon='herb';color='#769855';}
+  else if(/potion|Antipoison|Vial of water/i.test(name)){icon='vial';color=name==='Strength potion'?'#bf7050':name==='Antipoison'?'#68a66e':'#87b5cc';}
   else if(name.includes('tonic')||name==='Tonic') {icon='vial';color=name==='Tonic'?'#8b68a2':'#8faf57';}
   else if(name.endsWith(' talisman')) {icon='talisman';color=runeColors[name.split(' ')[0]]??'#ba9c68';}
   else if(name.endsWith(' rune')) {icon='runestone';color=runeColors[name.split(' ')[0]]??'#8facad';}

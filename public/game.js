@@ -968,6 +968,7 @@ function control(text,onClick){
   return button;
 }
 
+const spriteStyle=document.createElement('style');spriteStyle.textContent=`#panel[data-tab="Shop"] .slot,#panel[data-tab="Prayer"] .slot,#panel .spell-list button,#panel .exchange article{background:linear-gradient(145deg,#40382c,#251f19);border:1px solid #8c7449;border-radius:5px;color:#ead9b4;box-shadow:inset 0 1px #ffffff12;padding:7px;}#panel .itemart{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;}#panel .itemart img,#panel .itemart svg{max-width:100%;max-height:100%;object-fit:contain;}#panel [aria-pressed="true"]{outline:1px solid #e6bd64;box-shadow:inset 0 0 8px #d5aa4844;}#panel button:disabled{opacity:.55;}#panel .exchange article{margin:3px 0;} `;document.head.append(spriteStyle);
 function graphic(markup){const art=document.createElement('span');art.className='itemart';art.style.cssText='display:inline-block;width:32px;height:32px;flex:none;vertical-align:middle;';art.innerHTML=markup;return art;}
 function renderExchange(grid){
   grid.classList.add('exchange');
