@@ -795,6 +795,24 @@ const skillIcons = {
   Hunter:'🐾', Construction:'⚙', Sailing:'⛵'
 };
 
+let bankSearch='',bankCategory='All',bankQuantity='All';
+function renderBank(grid){
+ grid.classList.add('classic-bank');
+ const tools=document.createElement('div');tools.className='bank-tools';
+ const search=document.createElement('input');search.placeholder='Search bank';search.value=bankSearch;
+ const category=document.createElement('select');for(const name of ['All','Equipment','Resources'])category.add(new Option(name,name));category.value=bankCategory;
+ const quantity=document.createElement('select');for(const n of ['1','5','10','All'])quantity.add(new Option(n,n));quantity.value=bankQuantity;
+ tools.append(search,category,quantity);grid.append(tools);
+ const contents=document.createElement('div');contents.className='bank-contents';grid.append(contents);
+ function draw(){contents.replaceChildren();for(const [heading,items,withdraw] of [['Deposit',self.inv,false],['Withdraw',self.bank,true]]){const h=document.createElement('strong');h.textContent=heading;contents.append(h);for(const [name,count] of Object.entries(items||{})){if(!name.toLowerCase().includes(bankSearch.toLowerCase())||(bankCategory==='Equipment'&&!equipment[name])||(bankCategory==='Resources'&&equipment[name]))continue;const b=control('',()=>send({type:'bank',item:name,withdraw,qty:bankQuantity==='All'?undefined:Number(bankQuantity)}));b.className='classic-item';b.title=heading+' '+name; b.setAttribute('aria-label',b.title);const art=document.createElement('span');art.innerHTML=itemArt(name);const label=document.createElement('small');label.textContent=count; b.append(art,label);contents.append(b)}}}
+ search.oninput=()=>{bankSearch=search.value;draw()};category.onchange=()=>{bankCategory=category.value;draw()};quantity.onchange=()=>{bankQuantity=quantity.value};draw();
+}
+function renderEquipment(grid){
+ grid.classList.add('classic-equipment');const layout=document.createElement('div');layout.className='paperdoll';grid.append(layout);
+ const positions={Head:[2,1],Cape:[1,2],Neck:[2,2],Ammo:[3,2],Weapon:[1,3],Body:[2,3],Offhand:[3,3],Legs:[2,4],Hands:[1,5],Feet:[2,5],Ring:[3,5]};
+ for(const [slot,[x,y]] of Object.entries(positions)){const name=self.equip?.[slot];const b=control('',()=>{if(name)send({type:'unequip',item:slot})});b.className='equip-square';b.style.gridColumn=x;b.style.gridRow=y;b.title=name||slot;b.setAttribute('aria-label',name?'Unequip '+name:slot+' empty');b.disabled=!name;const art=document.createElement('span');if(name)art.innerHTML=itemArt(name);else art.textContent=({Head:'♜',Cape:'▱',Neck:'◇',Ammo:'➶',Weapon:'⚔',Body:'♟',Offhand:'⛨',Legs:'Ⅱ',Hands:'✊',Feet:'▰',Ring:'○'})[slot];const label=document.createElement('small');label.textContent=slot;b.append(art,label);layout.append(b)}
+ const stats=document.createElement('div');stats.className='equip-stats';const weapon=equipment[self.equip?.Weapon];const defence=Object.entries(self.equip||{}).filter(([slot])=>slot!=='Weapon').reduce((sum,[,name])=>sum+(equipment[name]?.bonus||0),0);stats.textContent='Weapon bonus: '+(weapon?.bonus||0)+'  •  Armour bonus: '+defence;grid.append(stats,control('Change outfit',()=>send({type:'appearance'})));
+}
 function renderSkills(grid){
   grid.classList.add('skill-grid');
   let total = 0;
@@ -822,7 +840,7 @@ function renderSkills(grid){
     const value = document.createElement('strong');
     value.className = 'skill-rank';
     value.setAttribute('aria-label','Level '+rank);
-    value.textContent = rank;
+    value.textContent = rank + ' / ' + rank;
 
     const xpLabel = document.createElement('span');
     xpLabel.className = 'skill-xp';
@@ -1091,12 +1109,12 @@ function renderFishingMethods(grid){
   grid.append(control('Back to skills',()=>{tab='Skills';renderPanel();}));
 }
 
-function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;let title=document.createElement('b');title.textContent=tab==='Market'?'Grand Exchange':tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn,item){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=t;b.textContent="";let art=document.createElement("span");art.className="itemart";art.innerHTML=itemArt(item);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Inventory'){Object.entries(self.inv).forEach(([k,v])=>cell(({Coins:'◉',Logs:'🪵',Ore:'◆',Fish:'🐟','Cooked fish':'🐟',Bones:'🦴',Herb:'🌿'}[k]||(k.includes('sword')?'⚔':k.includes('helm')?'⛑':'◇'))+' '+k+' ×'+v,()=>send({type:['Cooked fish','Smoked fish'].includes(k)?'eat':k==='Bones'?'bury':'equip',item:k}),k));for(let i=Object.keys(self.inv).length;i<28;i++)cell('')}else if(tab==='Skills'){renderSkills(grid)}else if(tab==='Quest'){renderQuestJournal(grid)}else if(tab==='Bank'){for(let k in self.inv)cell('Deposit '+k,()=>send({type:'bank',item:k}));for(let k in self.bank)cell('Take '+k+' '+self.bank[k],()=>send({type:'bank',item:k,withdraw:true}))}else if(tab==='Shop'){renderShop(grid,cell)}
+function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;let title=document.createElement('b');title.textContent=tab==='Market'?'Grand Exchange':tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn,item){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=t;b.textContent="";let art=document.createElement("span");art.className="itemart";art.innerHTML=itemArt(item);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Inventory'){Object.entries(self.inv).forEach(([k,v])=>cell(({Coins:'◉',Logs:'🪵',Ore:'◆',Fish:'🐟','Cooked fish':'🐟',Bones:'🦴',Herb:'🌿'}[k]||(k.includes('sword')?'⚔':k.includes('helm')?'⛑':'◇'))+' '+k+' ×'+v,()=>send({type:['Cooked fish','Smoked fish'].includes(k)?'eat':k==='Bones'?'bury':'equip',item:k}),k));for(let i=Object.keys(self.inv).length;i<28;i++)cell('')}else if(tab==='Skills'){renderSkills(grid)}else if(tab==='Quest'){renderQuestJournal(grid)}else if(tab==='Bank'){renderBank(grid)}else if(tab==='Shop'){renderShop(grid,cell)}
 else if(tab==='Spellbook'){renderSpellbook(grid)}
 else if(tab==='Runecrafting'){renderRunecrafting(grid)}
 else if(tab==='Sailing'){renderSailing(grid)}
 else if(tab==='Fishing'){renderFishingMethods(grid)}
-else if(tab==='Equipment'){for(let [k,v] of Object.entries(self.equip||{}))cell(k+': '+v,()=>send({type:'unequip',item:k}));cell('Change outfit',()=>send({type:'appearance'}))}else if(tab==='Combat'){
+else if(tab==='Equipment'){renderEquipment(grid)}else if(tab==='Combat'){
   const profile=combatWeapons[self.equip?.Weapon];
   if(profile)cell(profile.style+' · '+profile.range+' units');
   else for(const style of ['Attack','Strength','Defence'])cell((self.style===style?'✓ ':'')+style,()=>send({type:'style',style}));
