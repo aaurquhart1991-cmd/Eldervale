@@ -23,7 +23,7 @@ import {raidMilestones, raidRewards, bossLoot, capeMastery, blankRune, combatWea
 import {buildings, interiorBounds, quests} from './town-data.js';
 import {distanceToTrail, millpond, townRoads, trails} from './landscape-data.js';
 import {groundGeometry, groundMaterial, masonryTexture, pixelTexture, plasterTexture, ribbon, shingleTexture, trailMaterial} from './retro-scene.js';
-import {itemArt} from './item-art.js';
+import {itemArt,abilityArt} from './item-art.js';
 import {applySkillMotion, destroySkillMotion, startSkillMotion} from './skill-animations.js';
 import {initWorldMap} from './world-map.js';
 const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x969c7d);scene.fog=new T.Fog(0x969c7d,44,106);const worldView = $('world');
@@ -968,10 +968,11 @@ function control(text,onClick){
   return button;
 }
 
+function graphic(markup){const art=document.createElement('span');art.className='itemart';art.style.cssText='display:inline-block;width:32px;height:32px;flex:none;vertical-align:middle;';art.innerHTML=markup;return art;}
 function renderExchange(grid){
   grid.classList.add('exchange');
   const refresh=control('Refresh listings',()=>send({type:'market'}));
-  grid.append(refresh);grid.append(control('Post buy order',()=>{const item=prompt('Exact item name');if(!item)return;const qty=Number(prompt('Quantity','1')),price=Number(prompt('Coins each','10'));send({type:'buyOrder',item,qty,price});}));for(const o of self.buyOrders??[]){const row=document.createElement('article');row.textContent='Buy order: '+o.qty+' × '+o.item+' @ '+o.price+'c';row.append(control(o.mine?'Cancel':'Sell 1',()=>send({type:o.mine?'cancelBuy':'fillBuy',id:o.id,qty:1})));grid.append(row);}grid.append(control('Price history',()=>socialDialog('Recent exchange sales',d=>{for(const r of [...(self.priceHistory??[])].reverse()){const line=document.createElement('p');line.textContent=r.item+' · '+r.price+'c × '+r.qty+' · '+new Date(r.at).toLocaleDateString();d.append(line);}})));
+  grid.append(refresh);grid.append(control('Post buy order',()=>{const item=prompt('Exact item name');if(!item)return;const qty=Number(prompt('Quantity','1')),price=Number(prompt('Coins each','10'));send({type:'buyOrder',item,qty,price});}));for(const o of self.buyOrders??[]){const row=document.createElement('article');row.textContent='Buy order: '+o.qty+' × '+o.item+' @ '+o.price+'c';row.prepend(graphic(itemArt(o.item)));row.append(control(o.mine?'Cancel':'Sell 1',()=>send({type:o.mine?'cancelBuy':'fillBuy',id:o.id,qty:1})));grid.append(row);}grid.append(control('Price history',()=>socialDialog('Recent exchange sales',d=>{for(const r of [...(self.priceHistory??[])].reverse()){const line=document.createElement('p');line.textContent=r.item+' · '+r.price+'c × '+r.qty+' · '+new Date(r.at).toLocaleDateString();d.append(line);}})));
 
   const items=Object.keys(self.inv).filter(item=>item!=='Coins');
   if(items.length){
@@ -987,7 +988,7 @@ function renderExchange(grid){
     price.setAttribute('aria-label','Coins per item');
     const submit=document.createElement('button');
     submit.textContent='Post listing';
-    form.append(item,quantity,price,submit);
+    const preview=graphic(itemArt(item.value));item.addEventListener('change',()=>{preview.innerHTML=itemArt(item.value)});form.append(preview,item,quantity,price,submit);
     form.onsubmit=event=>{
       event.preventDefault();
       send({type:'list',item:item.value,qty:Number(quantity.value),price:Number(price.value)});
@@ -1007,7 +1008,7 @@ function renderExchange(grid){
     item.textContent=offer.qty+' × '+offer.item;
     const details=document.createElement('small');
     details.textContent=offer.price.toLocaleString()+' coins each · '+offer.owner;
-    row.append(item,details);
+    row.append(graphic(itemArt(offer.item)),item,details);
     if(offer.mine)row.append(control('Cancel',()=>send({type:'cancelListing',id:offer.id})));
     else{
       row.append(control('Buy 1',()=>send({type:'purchase',id:offer.id,qty:1})));
@@ -1043,23 +1044,23 @@ function renderShop(grid,cell){
   grid.append(filter);
 
   if(shopSection==='Runes'){
-    for(const [rune,{price}] of Object.entries(runes))cell('10 × '+rune+' · '+price+'c',()=>send({type:'buyRunes',item:rune}));
+    for(const [rune,{price}] of Object.entries(runes))cell('10 × '+rune+' · '+price+'c',()=>send({type:'buyRunes',item:rune}),rune);
     return;
   }
   if(shopSection==='Talismans'){
-    for(const [name,{price}] of Object.entries(talismans))cell(name+' · '+price+'c',()=>send({type:'buyTalisman',item:name}));
+    for(const [name,{price}] of Object.entries(talismans))cell(name+' · '+price+'c',()=>send({type:'buyTalisman',item:name}),name);
     return;
   }
-  if(shopSection==='Supplies'){for(const [name,price] of Object.entries(supplies))cell(name+' · '+price+'c each',()=>send({type:'buySupply',item:name}));for(const [name,t] of Object.entries(skillTools))cell(name+' · '+t[2]+'c',()=>send({type:'buyTool',item:name}));
+  if(shopSection==='Supplies'){for(const [name,price] of Object.entries(supplies))cell(name+' · '+price+'c each',()=>send({type:'buySupply',item:name}),name);for(const [name,t] of Object.entries(skillTools))cell(name+' · '+t[2]+'c',()=>send({type:'buyTool',item:name}),name);
     for(const item of ['Ore','Fish','Cooked fish','Bones',...Object.values(trees).map(tree=>tree.item)]){
-      cell('Sell '+item,()=>send({type:'sell',item}));
+      cell('Sell '+item,()=>send({type:'sell',item}),item);
     }
     return;
   }
   for(const [item,piece] of Object.entries(equipment)){
     if(piece.shopPrice&&(piece.category??'Melee')===shopSection){
       const skill=piece.skill??(piece.slot==='Weapon'?'Attack':'Defence');
-      cell(item+' · '+piece.shopPrice+'c · '+skill+' '+piece.level,()=>send({type:'buy',item}));
+      cell(item+' · '+piece.shopPrice+'c · '+skill+' '+piece.level,()=>send({type:'buy',item}),item);
     }
   }
 }
@@ -1089,7 +1090,7 @@ function renderSpellbook(grid){
     const payable=runeCost(spell,weapon);
     cost.textContent=payable.map(([rune,qty])=>qty+' '+rune+' ('+heldRunes(rune)+' held)').join(' · ');
     if(payable.some(([rune,qty])=>heldRunes(rune)<qty))cost.className='missing-runes';
-    button.append(name,details,cost);
+    button.append(graphic(abilityArt('spell',key)),name,details,cost);
     if(spell.effect){
       const effect=document.createElement('small');
       effect.textContent=effects[spell.effect];
@@ -1256,12 +1257,12 @@ function renderInventoryGrid(grid){
  const actions=ev=>{ev.preventDefault();const options=[];if(k==='Rune pouch'||k==='Divine rune pouch')options.push({label:'Open rune pouch',run:()=>{tab='Rune pouch';renderPanel();}});if(equipment[k])options.push({label:'Equip',run:()=>send({type:'equip',item:k})});if(k.startsWith('Cooked ')||k==='Smoked fish')options.push({label:'Eat',run:()=>send({type:'eat',item:k})});if(k==='Bones')options.push({label:'Bury',run:()=>send({type:'bury',item:k})});options.push({label:'Move item',run:()=>{inventorySelected=i;renderPanel();}},{label:'Examine',run:()=>alert(itemDetails(k)+' • Quantity: '+e.qty)},{label:'Drop item',run:()=>{const qty=Number(prompt('Quantity to drop','1'));if(Number.isSafeInteger(qty)&&qty>0&&qty<=(self.inv[k]??0)&&confirm('Drop '+qty+' × '+k+'?'))send({type:'dropItem',item:k,qty});}});showActions(ev,k,options);};b.oncontextmenu=actions;b.onclick=ev=>{if(inventorySelected>=0){move(inventorySelected,i);return;}actions(ev);};
  }else b.onclick=()=>{if(inventorySelected>=0)move(inventorySelected,i);};grid.append(b);});
 }
-function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;document.querySelectorAll('#tabs button[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',String(b.dataset.tab===tab));});let title=document.createElement('b');title.textContent=tab==='Market'?'Grand Exchange':tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn,item){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=itemDetails(item)+' ×'+(t.match(/×(.*)$/)?.[1]||'');b.dataset.rarity=rarityOf(item);b.textContent="";let art=document.createElement("span");art.className="itemart";art.innerHTML=itemArt(item);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(tab==='Inventory'&&item)b.oncontextmenu=e=>{e.preventDefault();showActions(e,item,[{label:'Use / equip',run:fn},{label:'Drop item',run:()=>{const qty=Number(prompt('Quantity to drop','1'));if(Number.isSafeInteger(qty)&&qty>0&&confirm('Drop '+qty+' × '+item+'?'))send({type:'dropItem',item,qty});}}]);};if(tab==='Inventory'&&item)b.onclick=e=>b.oncontextmenu(e);else if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Rune pouch'){renderRunePouch(grid)}else if(tab==='Inventory'){renderInventoryGrid(grid)}else if(tab==='Skills'){renderSkills(grid);cell('Skilling guide & recipes',()=>{tab='Skilling';renderPanel();});}else if(tab==='Skilling'){for(const [name,r] of Object.entries(productionRecipes))cell(name+' · '+r[0]+' '+r[1],()=>send({type:'produce',item:name}));for(const [name,c] of Object.entries(crops))cell('Plant '+name+' · Lv '+c[0],()=>send({type:'plant',item:name}));cell(self.crop?'Harvest '+self.crop.seed:'Harvest crop',()=>send({type:'harvest'}));for(const [name,r] of Object.entries(fishingRequirements))cell(name+' · '+r.slice(0,2).filter(Boolean).join(' + '));for(const [name,t] of Object.entries(ores))cell(name+' · Mining '+t[0]+' · '+t[1]+' XP');for(const [name,t] of Object.entries(fishSpecies))cell('Cook '+name+' · Lv '+t[2],()=>send({type:'processSkill',action:'cook',item:name}));for(const [name,t] of Object.entries(bars))cell('Smelt '+name+' · Lv '+t[0]+' · '+Object.entries(t[2]).map(([k,v])=>v+' '+k).join(', '),()=>send({type:'processSkill',action:'smelt',item:name}));for(const [name,t] of Object.entries(smithRecipes))cell('Smith '+name+' · Lv '+t[0]+' · '+t[1]+' '+t[2],()=>send({type:'processSkill',action:'smith',item:name}));}else if(tab==='Quest'){renderQuestJournal(grid)}else if(tab==='Bank'){renderBank(grid)}else if(tab==='Shop'){renderShop(grid,cell)}
+function renderPanel(){let p=$('panel');let scroll=p.scrollTop;p.replaceChildren();p.dataset.tab=tab;document.querySelectorAll('#tabs button[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',String(b.dataset.tab===tab));});let title=document.createElement('b');title.textContent=tab==='Market'?'Grand Exchange':tab;p.append(title);let grid=document.createElement('div');grid.className='slots';p.append(grid);function cell(t,fn,item){let b=document.createElement('button');b.className='slot';b.textContent=t;if(tab==='Inventory'&&t){b.title=itemDetails(item)+' ×'+(t.match(/×(.*)$/)?.[1]||'');b.dataset.rarity=rarityOf(item);b.textContent="";let art=document.createElement("span");art.className="itemart";art.innerHTML=itemArt(item);b.append(art);let count=document.createElement('small');count.textContent=t.match(/×(.*)$/)?.[1]||'';b.append(count);}if(tab==='Shop'&&item)b.prepend(graphic(itemArt(item)));if(tab==='Inventory'&&item)b.oncontextmenu=e=>{e.preventDefault();showActions(e,item,[{label:'Use / equip',run:fn},{label:'Drop item',run:()=>{const qty=Number(prompt('Quantity to drop','1'));if(Number.isSafeInteger(qty)&&qty>0&&confirm('Drop '+qty+' × '+item+'?'))send({type:'dropItem',item,qty});}}]);};if(tab==='Inventory'&&item)b.onclick=e=>b.oncontextmenu(e);else if(fn)b.onclick=fn;else if(!t){b.disabled=true;b.setAttribute('aria-label','Empty inventory slot')}grid.append(b)}if(tab==='Rune pouch'){renderRunePouch(grid)}else if(tab==='Inventory'){renderInventoryGrid(grid)}else if(tab==='Skills'){renderSkills(grid);cell('Skilling guide & recipes',()=>{tab='Skilling';renderPanel();});}else if(tab==='Skilling'){for(const [name,r] of Object.entries(productionRecipes))cell(name+' · '+r[0]+' '+r[1],()=>send({type:'produce',item:name}));for(const [name,c] of Object.entries(crops))cell('Plant '+name+' · Lv '+c[0],()=>send({type:'plant',item:name}));cell(self.crop?'Harvest '+self.crop.seed:'Harvest crop',()=>send({type:'harvest'}));for(const [name,r] of Object.entries(fishingRequirements))cell(name+' · '+r.slice(0,2).filter(Boolean).join(' + '));for(const [name,t] of Object.entries(ores))cell(name+' · Mining '+t[0]+' · '+t[1]+' XP');for(const [name,t] of Object.entries(fishSpecies))cell('Cook '+name+' · Lv '+t[2],()=>send({type:'processSkill',action:'cook',item:name}));for(const [name,t] of Object.entries(bars))cell('Smelt '+name+' · Lv '+t[0]+' · '+Object.entries(t[2]).map(([k,v])=>v+' '+k).join(', '),()=>send({type:'processSkill',action:'smelt',item:name}));for(const [name,t] of Object.entries(smithRecipes))cell('Smith '+name+' · Lv '+t[0]+' · '+t[1]+' '+t[2],()=>send({type:'processSkill',action:'smith',item:name}));}else if(tab==='Quest'){renderQuestJournal(grid)}else if(tab==='Bank'){renderBank(grid)}else if(tab==='Shop'){renderShop(grid,cell)}
 else if(tab==='Spellbook'){renderSpellbook(grid)}
 else if(tab==='Runecrafting'){renderRunecrafting(grid)}
 else if(tab==='Sailing'){renderSailing(grid)}
 else if(tab==='Fishing'){renderFishingMethods(grid)}
-else if(tab==='Boss log'){renderBossLog(grid)}else if(tab==='Raid rewards'){renderRaidRewards(grid)}else if(tab==='Achievements'){renderAchievements(grid)}else if(tab==='Raid leaderboard'){for(const [i,r] of (self.raidRows??[]).entries()){const line=document.createElement('div');line.style.gridColumn='1/-1';line.textContent=(i+1)+'. '+r.name+' • '+r.wins+' wins • '+r.damage+' damage';grid.append(line);}grid.append(control('Refresh',()=>send({type:'raidLeaderboard'})));}else if(tab==='Equipment'){renderEquipment(grid)}else if(tab==='Tutorial'){for(const [skill,task] of tutorialLessons)cell((self.tutorial?.done?.includes(skill)?'✓ ':'')+task);for(const item of ['Bronze sword','Bronze dagger','Bronze mace'])cell('Choose '+item,()=>send({type:'tutorialStarter',item}));cell('Leave island',()=>send({type:'tutorialFinish'}));}else if(tab==='Prayer'){cell('Prayer points: '+Math.ceil(self.prayerPoints??10));for(const [name,q] of Object.entries(prayers))cell((self.activePrayers?.includes(name)?'✓ ':'')+name+' · Lv '+q.level,()=>send({type:'prayer',name}));cell('Restore at rune altar',()=>send({type:'prayerRestore'}));}else if(tab==='Settings'){cell('Tutorial',()=>{tab='Tutorial';renderPanel();});cell('Character appearance',openAppearance);cell('Toggle sound',toggleSound);cell('Rotate left',()=>angle-=.35);cell('Rotate right',()=>angle+=.35);cell('Zoom in',()=>zoom=Math.max(3.2,zoom-1));cell('Zoom out',()=>zoom=Math.min(28,zoom+1));for(const quality of ['Low','Medium','High','Ultra'])cell('Graphics: '+quality,()=>{qualitySelect.value=quality;setGraphicsQuality(quality);});}else if(tab==='Combat'){
+else if(tab==='Boss log'){renderBossLog(grid)}else if(tab==='Raid rewards'){renderRaidRewards(grid)}else if(tab==='Achievements'){renderAchievements(grid)}else if(tab==='Raid leaderboard'){for(const [i,r] of (self.raidRows??[]).entries()){const line=document.createElement('div');line.style.gridColumn='1/-1';line.textContent=(i+1)+'. '+r.name+' • '+r.wins+' wins • '+r.damage+' damage';grid.append(line);}grid.append(control('Refresh',()=>send({type:'raidLeaderboard'})));}else if(tab==='Equipment'){renderEquipment(grid)}else if(tab==='Tutorial'){for(const [skill,task] of tutorialLessons)cell((self.tutorial?.done?.includes(skill)?'✓ ':'')+task);for(const item of ['Bronze sword','Bronze dagger','Bronze mace'])cell('Choose '+item,()=>send({type:'tutorialStarter',item}));cell('Leave island',()=>send({type:'tutorialFinish'}));}else if(tab==='Prayer'){cell('Prayer points: '+Math.ceil(self.prayerPoints??10));for(const [name,q] of Object.entries(prayers)){const active=!!self.activePrayers?.includes(name);const b=control((active?'✓ ':'')+name+' · Lv '+q.level,()=>send({type:'prayer',name}));b.className='slot';b.setAttribute('aria-pressed',String(active));b.disabled=level(self.xp.Prayer??0)<q.level;b.prepend(graphic(abilityArt('prayer',name)));grid.append(b);}cell('Restore at rune altar',()=>send({type:'prayerRestore'}));}else if(tab==='Settings'){cell('Tutorial',()=>{tab='Tutorial';renderPanel();});cell('Character appearance',openAppearance);cell('Toggle sound',toggleSound);cell('Rotate left',()=>angle-=.35);cell('Rotate right',()=>angle+=.35);cell('Zoom in',()=>zoom=Math.max(3.2,zoom-1));cell('Zoom out',()=>zoom=Math.min(28,zoom+1));for(const quality of ['Low','Medium','High','Ultra'])cell('Graphics: '+quality,()=>{qualitySelect.value=quality;setGraphicsQuality(quality);});}else if(tab==='Combat'){
   const profile=combatWeapons[self.equip?.Weapon];
   if(profile)cell(profile.style+' · '+profile.range+' units');
   else for(const style of ['Attack','Strength','Defence'])cell((self.style===style?'✓ ':'')+style,()=>send({type:'style',style}));
