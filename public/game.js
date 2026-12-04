@@ -733,6 +733,7 @@ function magicMaterials(color){
   return spellMaterials.get(color);
 }
 
+const impactGeometry=new T.SphereGeometry(.045,6,4);
 function startProjectile(shot){
   if(shot.zone!==(self.zone||'surface'))return;
   const projectile=new T.Group();
@@ -754,7 +755,8 @@ function startProjectile(shot){
     shooter.g.rotation.y=Math.atan2(shot.tx-shot.x,shot.tz-shot.z);
     shooter.releaseAt=performance.now()+250;shooter.knightStyle=shot.kind==='arrow'?'Ranged':'Magic';shooter.knightAttackUntil=performance.now()+650;if(shot.kind!=='arrow')spawnImmersionBurst(shooter.g.position,shot.color??0x83baff);
   }
-  flightEffects.push({shot,projectile,started:performance.now()});
+  const sparks=new T.Group();const sparkMaterial=new T.MeshBasicMaterial({color:shot.color??0xe6c18a,transparent:true,opacity:.85,depthWrite:false});for(let i=0;i<8;i++){const spark=new T.Mesh(impactGeometry,sparkMaterial);sparks.add(spark);}projectile.add(sparks);
+  flightEffects.push({shot,projectile,sparks,sparkMaterial,started:performance.now()});
 }
 
 function updateProjectiles(now){
@@ -766,7 +768,7 @@ function updateProjectiles(now){
     const t=age/shot.duration;
     const burstTime=260;
     if(!inZone||age>=shot.duration+burstTime||(t>=1&&shot.kind==='arrow')){
-      scene.remove(projectile);
+      scene.remove(projectile);effect.sparkMaterial?.dispose();
       flightEffects.splice(i,1);
       continue;
     }
@@ -775,9 +777,9 @@ function updateProjectiles(now){
         projectile.clear();
         projectile.add(new T.Mesh(ringGeometry,magicMaterials(shot.color)[2]));
         projectile.position.set(shot.tx,.13,shot.tz);
-        effect.burst=true;
+        projectile.add(effect.sparks);effect.burst=true;
       }
-      projectile.scale.setScalar(1+(age-shot.duration)/burstTime*1.8);
+      const f=(age-shot.duration)/burstTime;projectile.scale.setScalar(1+f*1.8);effect.sparkMaterial.opacity=1-f;effect.sparks.children.forEach((p,i)=>{const a=i*Math.PI/4;p.position.set(Math.cos(a)*f*.8,Math.sin(f*Math.PI)*.5,Math.sin(a)*f*.8);});
       continue;
     }
     const lift=shot.kind==='arrow' ? .51 : .27;
@@ -786,6 +788,7 @@ function updateProjectiles(now){
       tangent.set(shot.tx-shot.x,.1+4*lift*(1-2*t),shot.tz-shot.z);
       projectile.quaternion.setFromUnitVectors(forward,tangent.normalize());
     }else projectile.scale.setScalar(1+.18*Math.sin(t*18));
+    effect.sparks.children.forEach((p,i)=>{const a=i*Math.PI/4+t*12;p.position.set(Math.cos(a)*.18,Math.sin(a)*.18,-i*.065);});
   }
 }
 
@@ -1499,7 +1502,7 @@ function updateEquipment(avatar,player){
   if(avatar.cape.userData.key!==capeKey){avatar.cape.userData.key=capeKey;const material=avatar.cape.material;material.map=capeData?capeTexture(equip.Cape,capeData.color,capeMastery(player.xp)>=2):null;material.color.setHex(capeData?0xffffff:0x784d3a);material.needsUpdate=true;}
   const shirt=outfitColors[player.look?.outfit??player.appearance]??outfitColors[0],pants=outfitColors[player.look?.trousers??5]??outfitColors[5];avatar.tunic.material.color.setHex(shirt);for(const arm of avatar.arms){arm.children[0].material.color.setHex(shirt);arm.children[1].visible=!!equip.Body&&body!=='robe'&&body!=='leather';arm.children[2].material.color.setHex(shirt);arm.children[3].visible=!!equip.Hands;if(equip.Hands)arm.children[3].material.color.setHex(equipment[equip.Hands]?.color??0x869ca7);}for(const leg of avatar.legs){leg.children[0].material.color.setHex(pants);leg.children[1].material.color.setHex(pants);leg.children[2].visible=!!equip.Legs&&legs!=='skirt';leg.children[3].material.color.setHex(equipment[equip.Feet]?.color??0x382e2a);}for(const part of avatar.faceParts.hair)if(equip.Head)part.visible=false;if(!equip.Head&&avatar.lastHead){avatar.lookKey=null;applyLook(avatar,player.look);}avatar.lastHead=!!equip.Head;
   for(const [slot,mesh,fallback] of avatar.armorColors){const data=equipment[equip[slot]];mesh.material.color.setHex(data?.color??fallback);if(mesh.material.emissive){mesh.material.emissive.setHex(data?.rarity==='Legendary'?0x8d3ad6:0);mesh.material.emissiveIntensity=data?.rarity==='Legendary'?.35+.25*Math.sin(performance.now()*.004):0;}}
- updateEnchantment(avatar,equip,performance.now());const knight=avatar.g.userData.knight;if(knight){for(const piece of avatar.wearable??[]){const data=equipment[equip[piece.slot]];piece.socket.visible=!!data;piece.material.color.setHex(data?.color??0x9ba9b6);piece.material.metalness=data?.model==='robe'||data?.model==='hood'||data?.skill==='Magic'?.05:.22;piece.material.roughness=piece.material.metalness===.05?.9:.48;}const color=equipment[equip.Body]?.color;for(const {material,base} of knight.userData.armorMaterials??[]){material.color.copy(base);if(color!=null&&material.metalness>.05)material.color.lerp(new T.Color(color),.14);}for(const part of [avatar.helm,avatar.hood,avatar.plate,avatar.robe,avatar.skirt])part.visible=false;}
+ updateEnchantment(avatar,equip,performance.now());const knight=avatar.g.userData.knight;if(knight){for(const piece of avatar.wearable??[]){const data=equipment[equip[piece.slot]];piece.socket.visible=!!data;piece.material.color.setHex(data?.color??0x9ba9b6);piece.material.metalness=data?.model==='robe'||data?.model==='hood'||data?.skill==='Magic'?.05:.65;piece.material.roughness=piece.material.metalness===.05?.9:.34;}const color=equipment[equip.Body]?.color;for(const {material,base} of knight.userData.armorMaterials??[]){material.color.copy(base);if(color!=null&&material.metalness>.05)material.color.lerp(new T.Color(color),.14);}for(const part of [avatar.helm,avatar.hood,avatar.plate,avatar.robe,avatar.skirt])part.visible=false;}
  if(avatar.g.userData.hd){for(const part of avatar.g.userData.baseParts)part.visible=false;const key=model==='dagger'?'pixellabs-dagger-3178.glb':model==='axe'?'plaggy_cc0-axe-472.glb':model==='greatsword'?null:null;if(avatar.g.userData.weaponKey!==key){avatar.g.userData.weaponKey=key;avatar.g.userData.hdWeapon?.removeFromParent();avatar.g.userData.hdWeapon=null;if(key)hdModel(key,.75).then(w=>{if(!w||avatar.g.userData.weaponKey!==key)return;w.position.set(.55,.65,.15);avatar.g.add(w);avatar.g.userData.hdWeapon=w;});}if(!key){avatar.arms[1].visible=true;for(const child of avatar.arms[1].children)if(!Object.values(avatar.weaponParts).includes(child))child.visible=false;} }
 }
 
@@ -1595,3 +1598,11 @@ if(matchMedia('(max-width:650px) and (orientation:portrait)').matches){
   $('panel').hidden=true;
   $('collapse').setAttribute('aria-expanded','false');
 }
+
+const hudPolish=document.createElement('style');hudPolish.textContent=`
+#panel,#chat{background-image:repeating-linear-gradient(115deg,#ffffff03 0 1px,transparent 1px 5px),linear-gradient(145deg,#3d3022,#191612);border-color:#9e8050;box-shadow:inset 0 0 0 2px #211a12,0 4px 16px #0007;}
+button[data-tab]{border-color:#80653e;min-height:36px;}button[data-tab].active{background:linear-gradient(#80623a,#3a2a19);color:#fff0c9;}
+#panel button:focus-visible,button[data-tab]:focus-visible{outline:2px solid #e5c17a;outline-offset:2px;}
+@media(pointer:coarse){button[data-tab],#panel button{min-height:44px;}#panel input,#panel select{font-size:16px;max-width:100%;}#panel{overscroll-behavior:contain;max-height:70dvh;overflow:auto;}#chat{max-width:95vw;}}
+@media(max-height:500px) and (orientation:landscape){#panel{max-height:75dvh;max-width:46vw;}button[data-tab]{min-height:36px;}}
+`;document.head.append(hudPolish);
