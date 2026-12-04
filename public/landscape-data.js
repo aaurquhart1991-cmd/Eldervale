@@ -46,9 +46,10 @@ export function terrainColor(x,z){
   const woodland=Math.sin(x*.0027+Math.cos(z*.0032))*.48+Math.cos(z*.0041-x*.0019)*.52;
   const heath=Math.sin(x*.005+z*.0036)*Math.cos(x*.003-z*.004)*.5;
   const fields=Math.max(0,1-Math.hypot(x,z)/310);
+  const palette=[[105,109,66],[83,112,77],[105,116,112],[135,103,68],[115,77,59],[91,90,119],[106,103,135]];const nearest=regions.reduce((best,r,i)=>Math.hypot(x-r.x,z-r.z)<best.d?{i,d:Math.hypot(x-r.x,z-r.z)}:best,{i:0,d:Infinity});const tint=palette[nearest.i]??palette[0];const mix=Math.max(0,1-nearest.d/650)*.65;
   return [
-    Math.round(91+woodland*10+heath*19+fields*19),
-    Math.round(100+woodland*11-heath*8+fields*9),
-    Math.round(57+woodland*8-heath*3+fields*4),
+    Math.round(tint[0]*mix+(1-mix)*(91+woodland*10+heath*19+fields*19)),
+    Math.round(tint[1]*mix+(1-mix)*(100+woodland*11-heath*8+fields*9)),
+    Math.round(tint[2]*mix+(1-mix)*(57+woodland*8-heath*3+fields*4)),
   ];
 }
