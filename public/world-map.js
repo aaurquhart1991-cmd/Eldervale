@@ -52,13 +52,13 @@ function createTerrain(){
   return canvas;
 }
 
-export function initWorldMap(){
+export function initWorldMap(onNavigate){
   const dialog=document.getElementById('worldMap');
   const canvas=document.getElementById('worldMapCanvas');
   const select=document.getElementById('mapDestination');
   const detail=document.getElementById('mapDetails');
   const ctx=canvas.getContext('2d');
-  const terrain=createTerrain();
+  const terrain=createTerrain();let territories=[],territoryKey='';const territoryGroup=document.createElement('optgroup');territoryGroup.label='Guild territories';const navigate=document.createElement('button');navigate.type='button';navigate.textContent='Walk to stronghold';navigate.hidden=true;detail.insertAdjacentElement('afterend',navigate);navigate.onclick=()=>{if(selected?.kind==='territory'){onNavigate?.(selected);dialog.close();}};
   const pointers=new Map();
   let width=0,height=0,dpr=1,zoom=1,cx=0,cz=0,player,selected,dragDistance=0;
   const minScale=()=>Math.min(width,height)/span;
@@ -74,6 +74,7 @@ export function initWorldMap(){
     select.append(group);
   }
 
+  select.append(territoryGroup);
   function constrain(){
     const xBound=Math.max(0,worldRadius-width/(2*scale()));
     const zBound=Math.max(0,worldRadius-height/(2*scale()));
@@ -92,7 +93,7 @@ export function initWorldMap(){
 
   function visiblePlaces(){
     const local=scale()>.72;
-    return places.filter(p=>p.kind==='region'||(p.kind==='port'&&zoom>=1.5)||(p.kind==='landmark'&&local));
+    return [...places,...territories].filter(p=>p.kind==='territory'&&scale()>.18||p.kind==='region'||(p.kind==='port'&&zoom>=1.5)||(p.kind==='landmark'&&local));
   }
 
   function draw(){
@@ -150,9 +151,9 @@ export function initWorldMap(){
       const active=selected?.id===place.id;
       const radius=place.kind==='region'?5:3.5;
       ctx.beginPath();
-      if(place.kind==='port')ctx.rect(x-radius,y-radius,radius*2,radius*2);
+      if(place.kind==='territory'){ctx.rect(x-5,y-5,10,10);}else if(place.kind==='port')ctx.rect(x-radius,y-radius,radius*2,radius*2);
       else ctx.arc(x,y,active?radius+2:radius,0,Math.PI*2);
-      ctx.fillStyle=place.kind==='port'?'#86c6ca':active?'#fff0b8':'#e1bd72';
+      ctx.fillStyle=place.kind==='territory'?(place.war?'#f36b45':place.protectedUntil>Date.now()?'#7dd7ff':(['#c44d50','#5889df','#62b476','#e0b75b'][place.banner]??'#e1bd72')):place.kind==='port'?'#86c6ca':active?'#fff0b8':'#e1bd72';
       ctx.fill();
       ctx.strokeStyle='#2e2c22';
       ctx.lineWidth=2;
@@ -202,10 +203,10 @@ export function initWorldMap(){
   function choose(place,focus){
     selected=place;
     select.value=place.id;
-    detail.textContent=place.name+' · '+place.detail;
+    detail.textContent=place.name+' · '+place.detail;navigate.hidden=place.kind!=='territory';
     if(focus){
       cx=place.x;cz=place.z;
-      zoom=clamp((place.kind==='landmark'?3:.56)/minScale(),1,maxZoom());
+      zoom=clamp((['landmark','territory'].includes(place.kind)?3:.56)/minScale(),1,maxZoom());
       constrain();
     }
     draw();
@@ -287,6 +288,16 @@ export function initWorldMap(){
       resize();
       if(!selected)choose(places[0],false);
       canvas.focus();
+    },
+    updateTerritories(rows,wars){
+      const key=JSON.stringify([rows,wars.map(w=>[w.site,w.hp,w.max,w.start,w.end]),Math.floor(Date.now()/1000)]);
+      if(key===territoryKey)return;territoryKey=key;
+      const previous=selected?.id;
+      territories=rows.map(h=>{const war=wars.find(w=>w.site===h.id);const seconds=Math.max(0,Math.ceil(((h.protectedUntil??0)-Date.now())/1000));return {...h,id:'hold-'+h.id,kind:'territory',war,detail:'Castle level '+h.level+' · Defense '+(h.defense??0)+' · '+(war?'Siege '+war.hp+'/'+war.max+' HP · '+Math.max(0,Math.ceil((war.end-Date.now())/1000))+'s':seconds?'Protected '+seconds+'s':'Unprotected')+' · '+h.x+', '+h.z};});
+      const ids=territories.map(p=>p.id+'|'+p.name).join(';');
+      if(territoryGroup.dataset.ids!==ids){for(const k of byId.keys())if(String(k).startsWith('hold-'))byId.delete(k);territoryGroup.replaceChildren(...territories.map(p=>new Option(p.name,p.id)));territoryGroup.dataset.ids=ids;}
+      for(const p of territories)byId.set(p.id,p);
+      if(previous?.startsWith('hold-')){const next=byId.get(previous);if(next)choose(next,false);else choose(places[0],false);}else draw();
     },
     update(position,zone){
       if(!position)return;
