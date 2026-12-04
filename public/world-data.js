@@ -233,3 +233,5 @@ export const ammunition={};
 for(const [i,tier] of ['Bronze','Iron','Steel','Mithril','Adamant','Rune'].entries())for(const kind of ['arrows','bolts']){const name=tier+' '+kind;ammunition[name]={kind,strength:[7,10,16,22,31,49][i],price:i+1};equipment[name]={slot:'Ammo',skill:'Ranged',level:1,bonus:0,shopPrice:i+1,color:0xa99a75};}
 
 export const classicSkillXP=Object.freeze({bones:4.5,copper:17.5,essence:5,shrimpCooking:30,bronzeSmithing:12.5});
+
+export const regionalSites=regions.slice(1).flatMap((r,i)=>[{id:r.id+'-mine',name:r.name+' quarry',x:r.x-36,z:r.z+8,type:'Mining',detail:'Mining training area'},{id:r.id+'-fish',name:r.name+' fishing camp',x:r.x+8,z:r.z+36,type:'Fishing',detail:'Fishing training area'},{id:r.id+'-market',name:r.name+' trading post',x:r.x+9,z:r.z-8,type:'Shop',detail:'Regional supplies and equipment'},{id:r.id+'-forge',name:r.name+' forge',x:r.x-9,z:r.z-8,type:'Smithing',detail:'Smithing station'},{id:r.id+'-cook',name:r.name+' campfire',x:r.x+13,z:r.z+8,type:'Cooking',detail:'Cooking station'},{id:r.id+'-combat',name:r.name+' training grounds',x:r.x+30,z:r.z+16,type:'Combat',detail:r.foe+' training area'}]);
