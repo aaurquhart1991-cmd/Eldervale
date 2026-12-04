@@ -576,3 +576,5 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #actions{width:min(245px,calc(100vw - 8px));max-height:calc(100dvh - 8px);overflow:auto;padding:7px;border:1px solid #b3945d;border-radius:8px;background:linear-gradient(145deg,#3c3326,#191c1d);box-shadow:0 8px 24px #000a;z-index:30}#actions strong{font:600 15px Georgia,serif;padding:8px;border-bottom:1px solid #8e7448}#actions button{min-height:38px;margin-top:4px;padding:7px 10px}#actions button:last-child{color:#c9bda8}@media(pointer:coarse){#actions button{min-height:44px}}
 
 .social-dialog{max-width:min(94vw,480px);max-height:85dvh;overflow:auto;background:#24221d;color:#f0dfbc;border:1px solid #a58a54;border-radius:8px;padding:16px}.social-dialog div{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}.social-dialog input,.social-dialog select{min-width:0;max-width:100%;padding:6px}.social-dialog input[type=number]{width:85px}.social-dialog button{margin:4px;min-height:36px}
+
+.social-dialog textarea{width:100%;min-height:90px;background:#181a1b;color:#f2e3c5;border:1px solid #8f7449;padding:8px;box-sizing:border-box}
