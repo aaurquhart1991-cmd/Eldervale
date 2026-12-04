@@ -207,3 +207,6 @@ for(const name of Object.keys(championshipGear))equipment[name]={...equipment[na
 
 export const dungeonGear=['Depthforged Rune helm','Depthforged Rune plate','Depthforged Rune sword'];for(const name of dungeonGear)equipment[name]={...equipment[name.replace('Depthforged ','')],color:0x398b83,shopPrice:null,rarity:'Legendary'};
 export const guildResearch={Industry:{cost:4000,requires:null},Logistics:{cost:6000,requires:'Industry'},Fortification:{cost:8000,requires:'Logistics'}};
+
+export const dungeonTiers={Normal:{scale:1,loot:.12,coins:500},Heroic:{scale:1.5,loot:.20,coins:1000},Legendary:{scale:2,loot:.30,coins:2000}};
+export const dungeonTitle=w=>w>=50?'Depth Sovereign':w>=10?'Depth Champion':w>=1?'Depth Explorer':'';
