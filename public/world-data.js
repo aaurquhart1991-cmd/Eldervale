@@ -204,3 +204,6 @@ export function warTitle(wins){return wins>=25?'Siege Sovereign':wins>=10?'Castl
 
 export const championshipGear=Object.fromEntries(setPieces.map((piece,i)=>['Champion Rune '+piece,[2,4,3,3,4][i]]));
 for(const name of Object.keys(championshipGear))equipment[name]={...equipment[name.replace('Champion ','')],color:0xe6c45b,shopPrice:null,rarity:'Legendary'};
+
+export const dungeonGear=['Depthforged Rune helm','Depthforged Rune plate','Depthforged Rune sword'];for(const name of dungeonGear)equipment[name]={...equipment[name.replace('Depthforged ','')],color:0x398b83,shopPrice:null,rarity:'Legendary'};
+export const guildResearch={Industry:{cost:4000,requires:null},Logistics:{cost:6000,requires:'Industry'},Fortification:{cost:8000,requires:'Logistics'}};
