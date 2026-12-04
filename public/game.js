@@ -1,3 +1,4 @@
+import {locomotion,combatMotion,startAttack} from './advanced-motion.js';
 import * as T from 'three';
 import {startSword,applySword} from './sword-motion.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -1206,12 +1207,13 @@ function showHit(event){
   const attacker=avatars.get(event.from);
   const weapon=equipment[attacker?.target?.equip?.Weapon];
   if(attacker&&weapon&&['sword','greatsword','dagger'].includes(weapon.model??'sword')&&!['Ranged','Magic'].includes(event.style))startSword(attacker,performance.now());
+  if(attacker){const kind=['Magic','Ranged'].includes(event.style)?event.style:weapon?.model??(weapon?'sword':'unarmed');if(kind!=='sword'&&kind!=='dagger')startAttack(attacker,kind,performance.now());}
   const group=avatars.get(event.id)?.g??targets.find(target=>target.userData.id===event.id);
   if(!group)return;
   const now=performance.now();
   group.userData.tookHitUntil=now+1450;
   const figure=avatars.get(event.id);
-  if(figure)startSkillMotion(figure,'Hitpoints','flinch',now);
+  if(figure){figure.recoilUntil=now+300;if(event.defeated)figure.defeatUntil=now+650;startSkillMotion(figure,'Hitpoints','flinch',now);}
   const position=new T.Vector3();
   group.getWorldPosition(position).y+=2.45;
   position.project(camera);
@@ -1385,12 +1387,13 @@ function updateEquipment(avatar,player){
  if(avatar.g.userData.hd){for(const part of avatar.g.userData.baseParts)part.visible=false;const key=model==='dagger'?'pixellabs-dagger-3178.glb':model==='axe'?'plaggy_cc0-axe-472.glb':model==='greatsword'?null:null;if(avatar.g.userData.weaponKey!==key){avatar.g.userData.weaponKey=key;avatar.g.userData.hdWeapon?.removeFromParent();avatar.g.userData.hdWeapon=null;if(key)hdModel(key,.75).then(w=>{if(!w||avatar.g.userData.weaponKey!==key)return;w.position.set(.55,.65,.15);avatar.g.add(w);avatar.g.userData.hdWeapon=w;});}if(!key){avatar.arms[1].visible=true;for(const child of avatar.arms[1].children)if(!Object.values(avatar.weaponParts).includes(child))child.visible=false;} }
 }
 
-function frame(t){requestAnimationFrame(frame);updateProjectiles(t);animateBossWarnings(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}for(let i=0;i<2;i++){a.legs[i].rotation.x=T.MathUtils.lerp(a.legs[i].rotation.x,moving?Math.sin(t*.010+i*Math.PI)*.52:0,.24);a.arms[i].rotation.x=T.MathUtils.lerp(a.arms[i].rotation.x,moving?Math.sin(t*.010+i*Math.PI)*-.42:t<(a.releaseAt??0)?-.9:0,.24)}
+function frame(t){requestAnimationFrame(frame);updateProjectiles(t);animateBossWarnings(t);for(let a of avatars.values()){let p=a.target;if(!p)continue;a.g.visible=(p.zone||'surface')===(self.zone||'surface');updateEquipment(a,p);let dx=p.x-a.g.position.x,dz=p.z-a.g.position.z,moving=Math.hypot(dx,dz)>.03;if(moving)a.g.rotation.y=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>12)a.g.position.set(p.x,0,p.z);else{a.g.position.x+=dx*.18;a.g.position.z+=dz*.18;}locomotion(a,p,moving,t);
 if(a.g.userData.hd){a.g.userData.hd.position.y=moving?Math.abs(Math.sin(t*.012))*.06:0;a.g.userData.hd.rotation.z=moving?Math.sin(t*.012)*.025:0;}
 if(a.cape.visible)a.cape.rotation.x=.15+(moving?.22:0)+Math.sin(t*.006)*.045;
 const swordData=equipment[p.equip?.Weapon];
 applySword(a,t,moving,!!swordData&&['sword','greatsword','dagger'].includes(swordData.model??'sword'));
 applySkillMotion(a,p,moving,t);
+combatMotion(a,p,moving,t);
 updateFishing(a,p,moving,t);}for(let g of targets){g.visible=g.userData.zone===(self.zone||'surface')&&g.userData.alive!==false&&g.position.distanceToSquared(camera.position)<145**2;}let pos=avatars.get(id)?.g.position||new T.Vector3();drawMap(pos);const inRoom=interiors.has(self.zone);const distance=inRoom?Math.min(zoom,8):zoom;sizeCamera(distance);
 camera.position.set(pos.x+Math.sin(angle)*15,pos.y+(inRoom?19:17),pos.z+Math.cos(angle)*15);
 camera.lookAt(pos.x,inRoom ? .59 : .87,pos.z);
