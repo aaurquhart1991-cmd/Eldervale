@@ -194,3 +194,6 @@ for(const boss of bossEncounters){const items=setPieces.map(piece=>boss.prefix+'
 
 export const raidRewards=Object.fromEntries(setPieces.map((piece,i)=>['Dawnguard Rune '+piece,[20,35,25,25,40][i]]));
 for(const name of Object.keys(raidRewards)){equipment[name]={...equipment[name.replace('Dawnguard ','')],color:0xd6a84f,shopPrice:null,rarity:'Legendary'};}
+
+export const raidMilestones=[{wins:1,title:'Raid Survivor',coins:100},{wins:10,title:'Gate Defender',coins:1000},{wins:50,title:'Dawnguard Champion',coins:5000}];
+export function raidTitle(wins){return [...raidMilestones].reverse().find(m=>wins>=m.wins)?.title??'';}
