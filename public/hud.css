@@ -792,3 +792,9 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 .social-dialog button{margin:var(--osrs-xs)}
 @media(min-width:701px) and (min-height:561px){.gate-panel,.social-dialog,.trade-dialog,.item-details-dialog{padding:var(--osrs-lg)}}
 @media(max-height:560px){#panel,#actions,.gate-panel{padding:var(--osrs-md)}}
+
+/* Composable OSRS border utilities, without Tailwind. */
+.border-3{border-width:3px;border-style:solid}
+.border-osrs-border{border-color:#474745}
+.border-osrs-gold{border-color:#E6A519}
+.rounded{border-radius:4px}
