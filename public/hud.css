@@ -684,3 +684,18 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #hud,#hud button,#hud input,#hud select,#hud textarea,#actions,#actions button,.trade-dialog,.trade-dialog button,.gate-panel,.gate-panel button,.gate-panel input{font-family:var(--osrs-font)}
 #log,#panel small,#tabs .navlabel,#panel .itemart+small,#actions small{font-family:var(--osrs-font-small)}
 #panel>b,#actions strong,#chatTitle,#levelNotice,#xpDrop,.gate-panel h2,.trade-dialog h2{font-family:var(--osrs-font-bold);font-weight:700}
+
+/* Accessible OSRS typography hierarchy */
+:root{--osrs-body-size:16px;--osrs-dense-size:14px;--osrs-heading-size:18px;--osrs-readable-text:#FFF0C2;--osrs-readable-muted:#DED0AC}
+#hud,#panel,#hud button,#hud input,#hud select,#hud textarea,#actions,#actions button,.trade-dialog,.trade-dialog button,.gate-panel,.gate-panel input,.gate-panel button{font-size:var(--osrs-body-size);line-height:1.4}
+#panel,.trade-dialog,.gate-panel{color:var(--osrs-readable-text)}
+#panel>b,#actions strong,#chatTitle,.gate-panel h2,.trade-dialog h2,#categoryNavigation summary{font-family:var(--osrs-font-bold);font-size:var(--osrs-heading-size);font-weight:700;text-transform:uppercase;line-height:1.25;letter-spacing:.025em;color:#FFCF3F}
+#log,#panel small,#tabs .navlabel,#panel .itemart+small,#actions small,#orbs span{font-family:var(--osrs-font-small);font-size:var(--osrs-dense-size);line-height:1.35}
+#log{font-size:16px}
+#tabs .navlabel{white-space:normal;overflow-wrap:anywhere}
+#top,#orbs,#wildernessFlag,#xpDrop,#levelNotice{ text-shadow:0 1px 2px #000,0 0 4px #000}
+#top,#orbs span{background-color:#201E19}
+#panel .interface-breadcrumb button,#panel .interface-breadcrumb span{font-size:16px}
+#primaryNavigation button.active,#contextNavigation button.active,#categoryLinks button.active{color:#0F0F0F;text-shadow:none}
+#hud button:focus-visible,#actions button:focus-visible,.trade-dialog button:focus-visible{outline:2px solid #FFCF3F;outline-offset:-2px}
+@media(pointer:coarse){#hud input,#hud select,#hud textarea,.gate-panel input{font-size:16px}#primaryNavigation button,#contextNavigation button,#categoryLinks button{min-height:44px}}
