@@ -14,3 +14,14 @@ function LiveOrbs(){const [v,setV]=useState({hp:20,maxHp:20,prayer:10,maxPrayer:
 function LiveXp(){const [drops,setDrops]=useState([]);React.useEffect(()=>{let timer;const fn=e=>{setDrops(e.detail);clearTimeout(timer);timer=setTimeout(()=>setDrops([]),1800)};window.addEventListener('eldervale:xp',fn);return()=>{clearTimeout(timer);window.removeEventListener('eldervale:xp',fn)}},[]);return drops.map((d,i)=><XpDrop key={d.key+':'+i} amount={d.amount} icon={d.name}/>)}
 function LiveChatTabs(){const [active,setActive]=useState('all');const channels=['all','game','public','private','guild','party','trade'];return <ChatboxTabs>{channels.map(c=><ChatboxTab key={c} active={active===c} onClick={()=>{const target=document.querySelector('#chatChannels [data-channel="'+c+'"]');if(target){target.click();setActive(c)}}}>{c[0].toUpperCase()+c.slice(1)}</ChatboxTab>)}</ChatboxTabs>}
 for(const [id,Component,legacy] of [['react-orbs',LiveOrbs,'orbs'],['react-xp',LiveXp,'xpDrop'],['react-chat-tabs',LiveChatTabs,'chatChannels']]){const el=document.getElementById(id);if(el){createRoot(el).render(<Component/>);document.getElementById(legacy)?.classList.add('react-replaced')}}
+
+import {renderToStaticMarkup} from 'react-dom/server';
+import {InventorySlot} from '@/components/ui/inventory';
+import {Chatbox,ChatboxMessages} from '@/components/ui/chatbox';
+function element(component){const template=document.createElement('template');template.innerHTML=renderToStaticMarkup(component);return template.content.firstElementChild;}
+window.EldervaleReactUI=Object.freeze({
+ inventorySlot({selected,quantity,label}){return element(<InventorySlot selected={selected} quantity={quantity} aria-label={label} aria-pressed={selected} className="slot"/>)},
+ button(label){return element(<Button type="button" variant="classic" size="sm">{label}</Button>)},
+ decorate(){const chat=document.getElementById('chat'),log=document.getElementById('log');if(chat)chat.classList.add(...element(<Chatbox/>).classList);if(log)log.classList.add(...element(<ChatboxMessages/>).classList);}
+});
+window.EldervaleReactUI.decorate();
