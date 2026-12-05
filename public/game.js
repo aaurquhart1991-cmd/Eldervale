@@ -931,7 +931,8 @@ function renderSkills(grid){
 
     const tile=control('',()=>{if(name==='Fishing'){tab='Fishing';renderPanel();}else{log(name+' • Level '+rank+' • '+experience.toLocaleString()+' XP');}});
     if(name==='Fishing')tile.setAttribute('aria-label','Fishing methods');
-    tile.className = 'skill-tile';
+    tile.className = 'skill-tile skills-table';
+    tile.setAttribute('aria-label',name+' level '+rank+' — '+experience.toLocaleString()+' XP');
     tile.title = name + ' • Level ' + rank + ' • ' + experience.toLocaleString() + ' XP';
 
     const icon = document.createElement('span');
@@ -944,7 +945,7 @@ function renderSkills(grid){
     label.textContent = name;
 
     const value = document.createElement('strong');
-    value.className = 'skill-rank';
+    value.className = 'skill-rank skills-cell';
     value.setAttribute('aria-label','Level '+rank);
     value.textContent = (name==='Prayer'?Math.ceil(self.prayerPoints??rank):rank) + '\n/ '+rank;
 
