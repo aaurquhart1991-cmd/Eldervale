@@ -9,3 +9,10 @@
 #react-xp{position:absolute;top:15%;left:50%;pointer-events:none;z-index:4}
 #react-chat-tabs{overflow-x:auto;min-width:0}
 #chat.collapsed #react-chat-tabs{display:none}
+
+/* Keep existing grid sizing and scroll behavior when using upstream markup. */
+#chat.rs-scroll{max-width:none;display:grid}
+#chat #log{height:auto;display:block;min-height:0}
+#panel .slot[role=gridcell]{width:100%;min-width:0}
+#panel .slot[role=gridcell] > span:first-child:not(.itemart){z-index:1}
+@media(pointer:coarse){#panel .slot[role=gridcell]{min-height:44px}}
