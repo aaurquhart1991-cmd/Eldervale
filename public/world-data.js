@@ -96,6 +96,7 @@ addWeapon('Infernal staff',{bonus:17,level:75,shopPrice:6200,color:0xd85a30,mode
 addWeapon('Dragon scimitar',{bonus:35,level:60,shopPrice:8500,color:0xb24841,model:'sword'});
 addWeapon('Armadyl godsword',{bonus:48,level:75,shopPrice:22000,color:0xd8d4bb,model:'greatsword'});
 equipment['Rune kiteshield']={...equipment['Rune shield'],shopPrice:2400};
+equipment['Rune square shield']={...equipment['Rune shield'],shopPrice:2100};
 addWeapon('Dragon spear',{bonus:34,level:60,shopPrice:7800,color:0xb24841,model:'spear'});
 const combatArmorSlots=['Head','Body','Legs','Offhand'];
 function addCombatArmor(style,sets){
