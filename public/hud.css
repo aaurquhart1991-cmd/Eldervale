@@ -749,3 +749,10 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 #chat,#chat #log{background:#C4B48C;color:#0F0F0F}
 #panel>b,#actions strong,.gate-panel h2,#tabs button.active .navlabel{color:#F5E20D}
 @media(pointer:coarse){#panel[data-tab="Inventory"] .slots{grid-template-columns:repeat(4,44px);grid-template-rows:repeat(7,44px)}#panel[data-tab="Inventory"] .slot{width:44px;height:44px}}
+
+#panel[data-tab="Inventory"] .slots{grid-template-rows:auto repeat(7,36px)}
+#panel[data-tab="Inventory"] .slots>small{grid-column:1/-1;white-space:normal}
+#panel[data-tab="Inventory"] .slot .itemart{display:grid;place-items:center;width:100%;height:100%;overflow:hidden}
+#panel[data-tab="Inventory"] .slot .itemart img{width:100%;height:100%;object-fit:contain}
+#panel[data-tab="Inventory"] .slot[aria-pressed="true"]{outline:2px solid white;outline-offset:-2px}
+@media(pointer:coarse){#panel[data-tab="Inventory"] .slots{grid-template-rows:auto repeat(7,44px)}}
