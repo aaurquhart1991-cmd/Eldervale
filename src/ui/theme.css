@@ -1,0 +1,5 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(rsui);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(rsui);
+@source "./main.jsx";
+#react-interface{padding:4px;background:var(--card);color:var(--foreground)}
