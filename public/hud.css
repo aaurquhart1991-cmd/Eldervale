@@ -597,3 +597,26 @@ button.skill-tile:hover { border-color: #c7ac73; }
 .gate-content{position:relative;width:min(100%,560px);text-align:center;margin:auto}.gate-logo{font:900 clamp(34px,8vw,78px)/1 Georgia,serif!important;letter-spacing:.035em;color:#c9c9c1;text-shadow:0 3px #444,0 6px #151713,2px 0 #111,-2px 0 #111; margin:0 0 22px!important}.gate-logo span{display:block;font-size:.65em;color:#c8a557;line-height:1}
 .gate-panel{padding:clamp(16px,4vw,32px);background:repeating-linear-gradient(125deg,#ffffff05 0 2px,transparent 3px 11px),linear-gradient(145deg,#53575b,#25282d);border:5px ridge #777a78;border-radius:18px;box-shadow:0 10px 25px #000a;color:#eee}.gate-panel h2{font: bold 19px Georgia,serif;color:#e5d36c;margin:0 0 20px}.gate-panel button{min-height:44px;background:linear-gradient(#56595d,#292c30);border:3px ridge #797b78;color:#f5eee0;font:bold 16px Georgia,serif;cursor:pointer}.gate-panel button:focus-visible{outline:2px solid #f0d678}.gate-panel #gateChoices,.gate-actions{display:flex;gap:12px}.gate-panel button{flex:1}.gate-panel form:not([hidden]){display:grid;gap:10px;text-align:left}.gate-panel form[hidden],#gateChoices[hidden]{display:none!important}.gate-panel label{display:grid;gap:4px}.gate-panel input,.gate-panel select{width:100%;box-sizing:border-box;min-height:40px;background:#1f2225;color:#eee;border:1px solid #8b8a80;padding:8px}.gate-panel #error{margin-top:10px;color:#f5c989;min-height:1em}
 @media(max-height:500px){.gate-logo{font-size:36px!important;margin-bottom:8px!important}.gate-logo span{display:none}.gate-panel{padding:12px}.gate-panel h2{margin-bottom:8px}.gate-content{width:min(100%,440px)}}@media(prefers-reduced-motion:reduce){.gate-torch b,.gate-fog{animation:none}}
+
+/* OSRS interface palette */
+:root {
+ --osrs-yellow:#FFCF3F; --osrs-gold:#E6A519; --osrs-brown:#694D23;
+ --osrs-dark-brown:#382D1A; --osrs-black:#0F0F0F; --osrs-green:#00FF00;
+ --osrs-red:#FF0000; --osrs-blue:#0088FF; --osrs-chat:#00FFFF;
+ --osrs-background:#2E2C29; --osrs-border:#474745; --osrs-panel:#46433A;
+ --osrs-stone:#3E3530; --osrs-stone-highlight:#6B5840; --osrs-stone-shadow:#1C1612;
+ --osrs-chat-stone:#C4B48C; --osrs-interface-text:#F5E20D;
+ --ink:var(--osrs-background); --slate:var(--osrs-panel); --brass:var(--osrs-stone-highlight);
+ --linen:#ece0c4; --paper:var(--osrs-chat-stone);
+}
+#hud{background:var(--osrs-background)}
+#side,#panel{background:var(--osrs-panel)}
+#side,#world,#chat{border-color:var(--osrs-border)}
+#tabs{background:var(--osrs-stone)}
+#tabs button{border-color:var(--osrs-stone-highlight)}
+#tabs button.active,#tabs button[aria-selected="true"]{color:var(--osrs-yellow);border-color:var(--osrs-gold)}
+#chat{background:var(--osrs-chat-stone);color:var(--osrs-dark-brown)}
+#actions{background:var(--osrs-stone);border-color:var(--osrs-stone-highlight)}
+#top{background:var(--osrs-black);color:var(--osrs-interface-text)}
+.gate-panel{background:linear-gradient(var(--osrs-panel),var(--osrs-stone-shadow));border-color:var(--osrs-stone-highlight)}
+.gate-panel h2,.gate-logo span{color:var(--osrs-yellow)}
