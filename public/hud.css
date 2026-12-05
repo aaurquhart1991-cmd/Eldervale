@@ -650,3 +650,17 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #actions button:focus-visible{outline:2px solid var(--osrs-yellow)}
 .item-details-dialog{background:var(--osrs-background);color:var(--osrs-yellow);border:2px ridge var(--osrs-stone-highlight);max-width:calc(100vw - 32px)}
 @media(pointer:coarse){#actions button{min-height:44px}}
+
+#mobileNavigation{display:none}
+.skip-navigation{position:fixed;top:4px;left:4px;transform:translateY(-200%);z-index:1000;background:var(--osrs-yellow);color:var(--osrs-black);padding:12px;font-weight:bold}
+.skip-navigation:focus{transform:none}
+#tabs button:focus-visible,#mobileNavigation:focus-visible,#cam button:focus-visible,#collapse:focus-visible{outline:2px solid var(--osrs-yellow);outline-offset:-2px}
+#panel[hidden]{display:none!important}
+@media(max-width:700px),(max-height:560px) and (orientation:landscape){
+ #mobileNavigation{display:block;min-height:44px;width:100%;background:var(--osrs-stone);color:var(--osrs-yellow);border:1px solid var(--osrs-stone-highlight)}
+ #tabs:not(.mobile-open){display:none}
+ #tabs.mobile-open{display:flex;overflow-x:auto;overscroll-behavior-x:contain;gap:4px;max-width:100%;scrollbar-width:thin}
+ #tabs button{flex:0 0 58px;min-width:44px;min-height:44px}
+ #cam button,#chatToggle,#worldMapOpen,#full{min-width:44px;min-height:44px}
+}
+@media(pointer:coarse){#tabs button,#mobileNavigation,#panel .interface-breadcrumb button,#actions button{min-height:44px;min-width:44px}}

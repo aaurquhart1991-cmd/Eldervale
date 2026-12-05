@@ -1655,3 +1655,13 @@ button[data-tab]{border-color:#80653e;min-height:36px;}button[data-tab].active{b
 @media(pointer:coarse){button[data-tab],#panel button{min-height:44px;}#panel input,#panel select{font-size:16px;max-width:100%;}#panel{overscroll-behavior:contain;max-height:70dvh;overflow:auto;}#chat{max-width:95vw;}}
 @media(max-height:500px) and (orientation:landscape){#panel{max-height:75dvh;max-width:46vw;}button[data-tab]{min-height:36px;}}
 `;document.head.append(hudPolish);
+
+/* Responsive interface navigation */
+const mobileNavigation=$('mobileNavigation');
+const compactNavigation=matchMedia('(max-width: 700px), (max-height: 560px) and (orientation: landscape)');
+function setMobileNavigation(open){$('tabs').classList.toggle('mobile-open',open);mobileNavigation.setAttribute('aria-expanded',String(open));}
+mobileNavigation.addEventListener('click',()=>setMobileNavigation(mobileNavigation.getAttribute('aria-expanded')!=='true'));
+$('tabs').addEventListener('click',e=>{if(compactNavigation.matches&&e.target.closest('button[data-tab]')){setMobileNavigation(false);mobileNavigation.focus();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&compactNavigation.matches&&mobileNavigation.getAttribute('aria-expanded')==='true'){setMobileNavigation(false);mobileNavigation.focus();}});
+compactNavigation.addEventListener('change',()=>setMobileNavigation(false));
+document.querySelectorAll('.skip-navigation').forEach(link=>link.addEventListener('click',e=>{const target=document.querySelector(link.getAttribute('href'));if(!target)return;e.preventDefault();if(target.id==='panel'){target.hidden=false;$('collapse').setAttribute('aria-expanded','true');}target.focus();}));
