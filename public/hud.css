@@ -810,3 +810,15 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 #panel input:not([type="checkbox"]):not([type="radio"]),.gate-panel input:not([type="checkbox"]):not([type="radio"]),#chatInput,#panel select,.gate-panel select,dialog input:not([type="checkbox"]):not([type="radio"]),dialog textarea{border:2px solid #474745;border-radius:4px;box-sizing:border-box}
 #panel input:focus,.gate-panel input:focus,#chatInput:focus,#panel select:focus,.gate-panel select:focus,dialog input:focus,dialog textarea:focus{border-color:#E6A519}
 #panel button:focus-visible,#actions button:focus-visible,.gate-panel button:focus-visible,#tabs button:focus-visible{outline:2px solid #FFCF3F;outline-offset:2px}
+
+/* OSRS text and pixel shadow utilities */
+.osrs-text-shadow {
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.7);
+}
+.osrs-pixel-shadow {
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.8);
+}
+/* Readable headings on dark interface surfaces. */
+#panel>b,.gate-panel h2,.item-details-dialog h2,.trade-dialog h2 {
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.7);
+}
