@@ -1307,6 +1307,7 @@ document.querySelectorAll('button[data-tab]').forEach(b=>b.onclick=()=>setInterf
 $('tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!e.target.matches('button[data-tab]'))return;const buttons=Array.from($('tabs').querySelectorAll('button[data-tab]:not(:disabled)'));const i=buttons.indexOf(e.target);if(i<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();});
 window.EldervaleInterface=Object.freeze({tabs:interfaceTabs,get value(){return interfaceTabs.find(t=>t.panel===tab)?.id??tab;},setTab:setInterfaceTab});let retry=0,joined=false,reconnectTimer;
 function updateVitals(player){
+ window.dispatchEvent(new CustomEvent('eldervale:vitals',{detail:{hp:self.hp??20,maxHp:player.maxHp??20,prayer:Math.ceil(player.prayerPoints??10),maxPrayer:player.maxPrayer??Math.max(10,Math.ceil(player.prayerPoints??10)),energy:Math.floor(player.energy??100)}}));
   $('health').textContent='♥ '+self.hp;
   $('prayerPoints').textContent='✦ '+Math.ceil(player.prayerPoints??10);
   $('energy').textContent='⚡ '+Math.floor(player.energy??100);
@@ -1320,6 +1321,7 @@ function updateSkillFeedback(previous,current){
   if(!hadSnapshot)return;
   const increases=Object.entries(current).filter(([name,amount])=>amount>(previous[name]??0));
   if(!increases.length)return;
+  window.dispatchEvent(new CustomEvent('eldervale:xp',{detail:increases.map(([name,amount])=>({name,amount:amount-(previous[name]??0),key:performance.now()}))}));
   const recovery=$('xpDrop');
   recovery.textContent=increases.map(([name,amount])=>'+'+(amount-(previous[name]??0)).toLocaleString()+' '+name+' XP').join(' · ');
   recovery.hidden=false;
