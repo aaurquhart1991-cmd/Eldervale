@@ -968,9 +968,9 @@ function renderSkills(grid){
   if(capeMastery(self.xp)===24){const b=control('Claim Max cape',()=>send({type:'claimCape',item:'Max cape'}));b.style.gridColumn='1/-1';grid.append(b)}
 }
 function control(text,onClick){
-  const button=document.createElement('button');
+  const button=window.EldervaleReactUI?.button(text)??document.createElement('button');
   button.type='button';
-  button.textContent=text;
+  if(button.textContent!==text)button.textContent=text;
   button.onclick=onClick;
   return button;
 }
@@ -1307,6 +1307,7 @@ document.querySelectorAll('button[data-tab]').forEach(b=>b.onclick=()=>setInterf
 $('tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!e.target.matches('button[data-tab]'))return;const buttons=Array.from($('tabs').querySelectorAll('button[data-tab]:not(:disabled)'));const i=buttons.indexOf(e.target);if(i<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();});
 window.EldervaleInterface=Object.freeze({tabs:interfaceTabs,get value(){return interfaceTabs.find(t=>t.panel===tab)?.id??tab;},setTab:setInterfaceTab});let retry=0,joined=false,reconnectTimer;
 function updateVitals(player){
+ window.dispatchEvent(new CustomEvent('eldervale:vitals',{detail:{hp:self.hp??20,maxHp:player.maxHp??20,prayer:Math.ceil(player.prayerPoints??10),maxPrayer:player.maxPrayer??Math.max(10,Math.ceil(player.prayerPoints??10)),energy:Math.floor(player.energy??100)}}));
   $('health').textContent='♥ '+self.hp;
   $('prayerPoints').textContent='✦ '+Math.ceil(player.prayerPoints??10);
   $('energy').textContent='⚡ '+Math.floor(player.energy??100);
@@ -1320,6 +1321,7 @@ function updateSkillFeedback(previous,current){
   if(!hadSnapshot)return;
   const increases=Object.entries(current).filter(([name,amount])=>amount>(previous[name]??0));
   if(!increases.length)return;
+  window.dispatchEvent(new CustomEvent('eldervale:xp',{detail:increases.map(([name,amount])=>({name,amount:amount-(previous[name]??0),key:performance.now()}))}));
   const recovery=$('xpDrop');
   recovery.textContent=increases.map(([name,amount])=>'+'+(amount-(previous[name]??0)).toLocaleString()+' '+name+' XP').join(' · ');
   recovery.hidden=false;
@@ -1675,7 +1677,8 @@ for(const nav of document.querySelectorAll('#primaryNavigation,#categoryLinks,#c
 
 /* Reusable native inventory slot; gameplay actions are attached by the renderer. */
 function createInventorySlot({item=null,selected=false,index=0}={}){
- const b=document.createElement('button');b.type='button';b.className='slot';
+ const nativeSlot=window.EldervaleReactUI?.inventorySlot({selected,quantity:item?.quantity,label:item?itemDetails(item.name):'Empty inventory slot '+(index+1)});
+ const b=nativeSlot??document.createElement('button');b.type='button';b.classList.add('slot');
  b.setAttribute('aria-pressed',String(selected));
  b.setAttribute('aria-label',item?itemDetails(item.name)+' ×'+item.quantity:'Empty inventory slot '+(index+1));
  if(!item)return b;
@@ -1685,7 +1688,7 @@ function createInventorySlot({item=null,selected=false,index=0}={}){
   img.addEventListener('error',()=>{art.innerHTML=itemArt(item.name);},{once:true});art.append(img);
  }else art.innerHTML=itemArt(item.name);
  b.append(art);
- if(stackableItem(item.name)||item.quantity>1){
+ if(!nativeSlot&&(stackableItem(item.name)||item.quantity>1)){
   const count=document.createElement('small');const q=item.quantity;
   count.textContent=q>=1000000?Math.floor(q/1000000)+'M':q>=10000?Math.floor(q/1000)+'K':String(q);b.append(count);
  }
