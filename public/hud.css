@@ -720,3 +720,32 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #chatTitle{color:#0F0F0F}
 #panel .interface-breadcrumb button{background:none;border:0;box-shadow:none}
 #actions button.item-action-danger{color:#FF7777}
+
+/* Component specification: flat, square, token-based native controls. */
+:root{--osrs-font:'RuneScape',Arial,sans-serif;--osrs-font-small:'RuneScape Small','RuneScape',Arial,sans-serif;--osrs-font-bold:'RuneScape Bold','RuneScape',Arial,sans-serif;--osrs-raised:#6B5840 #1C1612 #1C1612 #6B5840;--osrs-inset:#1C1612 #6B5840 #6B5840 #1C1612}
+#hud button,#actions button,.gate-panel button,dialog button,#panel .slot,#panel .classic-item,#panel .equip-square,#panel .skill-tile,#side,#panel,#chat,#actions,dialog,.gate-panel,.paperdoll,.equipment-preview{border-radius:0;box-shadow:none}
+#hud button,#actions button,.gate-panel button,dialog button,#panel .classic-item,#panel .equip-square,#panel .skill-tile{background:#3E3530;color:#F5E20D;border:2px solid;border-color:var(--osrs-raised)}
+#hud button:is(.secondary,[data-variant="secondary"]),dialog button:is(.secondary,[data-variant="secondary"]){background:#2E2C29}
+#hud button:is(.danger,[data-variant="danger"]),#actions button.item-action-danger,dialog button:is(.danger,[data-variant="danger"]){background:#3E3530;color:#FF7777}
+#hud button:active,#actions button:active,dialog button:active,.gate-panel button:active{border-color:var(--osrs-inset)}
+#hud input:not([type=checkbox]):not([type=range]),#hud select,#hud textarea,dialog input:not([type=checkbox]):not([type=range]),dialog select,dialog textarea,.gate-panel input,.gate-panel select{border-radius:0;background:#2E2C29;color:#F5E20D;border:2px solid;border-color:var(--osrs-inset);box-shadow:none}
+input[type=checkbox]{accent-color:#F5E20D;border-radius:0}
+dialog,.paperdoll,.equipment-preview{background:#3E3530;border:2px solid;border-color:var(--osrs-raised)}
+dialog::backdrop{background:#0009}
+dialog button[aria-label="Close"]{color:#FF7777}
+.tooltip,[role=tooltip]{background:#0F0F0F;color:white;border:1px solid #6B5840;border-radius:0;padding:6px;box-shadow:none}
+.tooltip strong,[role=tooltip] strong{color:#F5E20D}
+progress{appearance:none;border:2px solid;border-color:var(--osrs-inset);border-radius:0;background:#1C1612;--fill:#00FF00}
+progress[data-status="health"]{--fill:#FF0000}progress[data-status="prayer"]{--fill:#0088FF}progress[data-status="xp"]{--fill:#E6A519}
+progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-value{background:var(--fill)}progress::-moz-progress-bar{background:var(--fill)}
+#panel[data-tab="Inventory"] .slots{display:grid;grid-template-columns:repeat(4,40px);grid-template-rows:repeat(7,36px);gap:3px;width:max-content;max-width:100%;margin-inline:auto;height:auto}
+#panel[data-tab="Inventory"] .slot{box-sizing:border-box;width:40px;height:36px;min-width:0;min-height:0;aspect-ratio:auto;padding:0;position:relative}
+#panel[data-tab="Inventory"] .slot small{position:absolute;top:0;left:2px;right:auto;bottom:auto;color:#F5E20D;font-size:11px;text-shadow:1px 1px #000}
+#panel[data-tab="Inventory"] .slot:is(.selected,[aria-selected="true"],[aria-pressed="true"]){outline:2px solid white;outline-offset:-2px}
+#panel,#actions,#categoryNavigation,#log,dialog{scrollbar-width:auto;scrollbar-color:#6B5840 #1C1612}
+#panel::-webkit-scrollbar,#actions::-webkit-scrollbar,#log::-webkit-scrollbar,dialog::-webkit-scrollbar{width:16px;height:16px}
+#panel::-webkit-scrollbar-thumb,#actions::-webkit-scrollbar-thumb,#log::-webkit-scrollbar-thumb,dialog::-webkit-scrollbar-thumb{background:#3E3530;border:2px solid;border-color:var(--osrs-raised)}
+#panel::-webkit-scrollbar-track,#actions::-webkit-scrollbar-track,#log::-webkit-scrollbar-track,dialog::-webkit-scrollbar-track{background:#1C1612}
+#chat,#chat #log{background:#C4B48C;color:#0F0F0F}
+#panel>b,#actions strong,.gate-panel h2,#tabs button.active .navlabel{color:#F5E20D}
+@media(pointer:coarse){#panel[data-tab="Inventory"] .slots{grid-template-columns:repeat(4,44px);grid-template-rows:repeat(7,44px)}#panel[data-tab="Inventory"] .slot{width:44px;height:44px}}
