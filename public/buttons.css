@@ -20,3 +20,7 @@ button.ev-button:focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
 button.ev-button:disabled{opacity:.5;cursor:not-allowed;filter:saturate(.4)}
 @media(pointer:coarse){button.ev-button[data-size="medium"],button.ev-button[data-size="large"]{min-height:44px}}
 @media(prefers-reduced-motion:reduce){button.ev-button{transition:none}button.ev-button:active:not(:disabled){transform:none}}
+
+button.ev-button{--ev-top:var(--osrs-brown);--ev-bottom:var(--osrs-dark-brown);--ev-edge:var(--osrs-gold)}
+button.ev-button[data-variant="secondary"]{--ev-top:var(--osrs-panel);--ev-bottom:var(--osrs-stone-shadow);--ev-edge:var(--osrs-stone-highlight)}
+button.ev-button:focus-visible{outline-color:var(--osrs-yellow)}
