@@ -874,3 +874,13 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 #actions button:disabled{opacity:.5}
 @media(pointer:coarse){#actions button{min-height:44px}#tabs button{min-height:44px}}
 @media(max-height:560px){#tabs .forged{width:20px;height:20px}}
+
+/* Retro icon and chat channel presentation */
+#tabs .pixel-nav{image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #17120e)}
+#chat:not(.collapsed){grid-template-rows:auto minmax(0,1fr) auto auto}
+#chatChannels{display:flex;gap:2px;overflow-x:auto;min-width:0;background:#3e3530}
+#chatChannels button{flex:1 0 auto;border:1px solid #746451;border-radius:3px;background:#51483b;color:#eee1c1;padding:4px 6px;font-size:12px}
+#chatChannels button[aria-pressed=true]{background:#76392a;color:#ffcf3f}
+#chat.collapsed #chatChannels{display:none}
+#panel .itemart img{image-rendering:pixelated;object-fit:contain}
+@media(pointer:coarse){#chatChannels button{min-height:44px}}
