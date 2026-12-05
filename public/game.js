@@ -1258,9 +1258,9 @@ function renderInventoryGrid(grid){
  grid.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';grid.style.gap='5px';
  const status=document.createElement('small');status.style.gridColumn='1/-1';status.textContent=inventorySlots(self.inv)+' / 28 slots • Tap item for actions';grid.append(status);
  function move(from,to){if(from===to||!inventoryLayout[from])return;[inventoryLayout[from],inventoryLayout[to]]=[inventoryLayout[to],inventoryLayout[from]];inventorySelected=-1;renderPanel();}
- inventoryLayout.forEach((key,i)=>{const e=byKey.get(key),b=document.createElement('button');b.className='slot';b.style.cssText='position:relative;min-width:0;aspect-ratio:1;background:linear-gradient(145deg,#514333,#29241e);border:1px solid #89704b;border-radius:3px;';b.setAttribute('aria-label',e?itemDetails(e.name)+' ×'+e.qty:'Empty inventory slot '+(i+1));if(inventorySelected===i)b.style.outline='2px solid #e7c36c';
+ inventoryLayout.forEach((key,i)=>{const e=byKey.get(key),b=createInventorySlot({item:e?{name:e.name,quantity:e.qty}:null,selected:inventorySelected===i,index:i});
  b.ondragover=ev=>ev.preventDefault();b.ondrop=ev=>{ev.preventDefault();const raw=ev.dataTransfer.getData('application/x-eldervale-slot');if(/^\d+$/.test(raw)&&Number(raw)<inventoryLayout.length)move(Number(raw),i);};
- if(e){const k=e.name;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','actions');b.title=itemDetails(k);b.dataset.rarity=rarityOf(k);const art=document.createElement('span');art.className='itemart';art.innerHTML=itemArt(k);b.append(art);if(stackableItem(k)||e.qty>1){const count=document.createElement('small');count.textContent=e.qty>=1000000?Math.floor(e.qty/1000000)+'M':e.qty>=10000?Math.floor(e.qty/1000)+'K':String(e.qty);count.style.color='#f4d75b';b.append(count);}b.draggable=true;b.ondragstart=ev=>ev.dataTransfer.setData('application/x-eldervale-slot',String(i));
+ if(e){const k=e.name;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','actions');b.title=itemDetails(k);b.dataset.rarity=rarityOf(k);b.draggable=true;b.ondragstart=ev=>ev.dataTransfer.setData('application/x-eldervale-slot',String(i));
  const actions=ev=>{ev.preventDefault();const options=[];if(k==='Rune pouch'||k==='Divine rune pouch')options.push({label:'Open rune pouch',run:()=>{tab='Rune pouch';renderPanel();}});if(equipment[k])options.push({label:'Equip',run:()=>send({type:'equip',item:k})});if(k.startsWith('Cooked ')||k==='Smoked fish')options.push({label:'Eat',run:()=>send({type:'eat',item:k})});if(k==='Bones')options.push({label:'Bury',run:()=>send({type:'bury',item:k})});options.push({label:'Move item',run:()=>{inventorySelected=i;renderPanel();}},{label:'View details',run:()=>showItemDetails(k,e.qty)},{label:'Drop item',danger:true,run:()=>{const qty=Number(prompt('Quantity to drop','1'));if(Number.isSafeInteger(qty)&&qty>0&&qty<=(self.inv[k]??0)&&confirm('Drop '+qty+' × '+k+'?'))send({type:'dropItem',item:k,qty});}});showActions(ev,k,options);};b.oncontextmenu=actions;b.onclick=ev=>{if(inventorySelected>=0){move(inventorySelected,i);return;}actions(ev);};
  }else b.onclick=()=>{if(inventorySelected>=0)move(inventorySelected,i);};grid.append(b);});
 }
@@ -1668,3 +1668,23 @@ document.querySelectorAll('.skip-navigation').forEach(link=>link.addEventListene
 
 document.querySelectorAll('[data-nav-target]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.navTarget;$('panel').hidden=false;$('collapse').setAttribute('aria-expanded','true');renderPanel();if(tab==='Market')send({type:'market'});if(compactNavigation.matches&&b.closest('#categoryNavigation'))$('categoryNavigation').open=false;}));
 for(const nav of document.querySelectorAll('#primaryNavigation,#categoryLinks,#contextNavigation'))nav.addEventListener('keydown',e=>{const vertical=nav.id==='categoryLinks';const keys=vertical?['ArrowUp','ArrowDown','Home','End']:['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(e.key))return;const buttons=[...nav.querySelectorAll('button')];const i=buttons.indexOf(e.target);if(i<0)return;e.preventDefault();buttons[e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+buttons.length)%buttons.length].focus();});
+
+/* Reusable native inventory slot; gameplay actions are attached by the renderer. */
+function createInventorySlot({item=null,selected=false,index=0}={}){
+ const b=document.createElement('button');b.type='button';b.className='slot';
+ b.setAttribute('aria-pressed',String(selected));
+ b.setAttribute('aria-label',item?itemDetails(item.name)+' ×'+item.quantity:'Empty inventory slot '+(index+1));
+ if(!item)return b;
+ const art=document.createElement('span');art.className='itemart';
+ if(item.image){
+  const img=document.createElement('img');img.alt='';img.src=item.image;
+  img.addEventListener('error',()=>{art.innerHTML=itemArt(item.name);},{once:true});art.append(img);
+ }else art.innerHTML=itemArt(item.name);
+ b.append(art);
+ if(stackableItem(item.name)||item.quantity>1){
+  const count=document.createElement('small');const q=item.quantity;
+  count.textContent=q>=1000000?Math.floor(q/1000000)+'M':q>=10000?Math.floor(q/1000)+'K':String(q);b.append(count);
+ }
+ return b;
+}
+window.EldervaleInventorySlot=Object.freeze({create:createInventorySlot});
