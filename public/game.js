@@ -1409,7 +1409,8 @@ function connect(){
       if(Number.isFinite(p.hp)&&p.maxHp>0)updateHealth(figure.g,p.hp,p.maxHp);}for(let [k,a] of avatars)if(!seen.has(k)){scene.remove(a.g,a.fishing.line,a.fishing.float);a.fishing.line.geometry.dispose();destroySkillMotion(a);if(a.nameSprite){a.nameSprite.material.map.dispose();a.nameSprite.material.dispose();}avatars.delete(k)}$('stats').textContent=m.players.length+' online';let me=m.players.find(p=>p.id===id);if(me){updateVitals(me);worldMap.update(me,self.zone);$('wildernessFlag').hidden=!isWilderness(me);}if(tab==='Sailing'&&nearestPort(me)?.id!==displayedPort)renderPanel();}}};$('chatForm').onsubmit=e=>{e.preventDefault();send({type:'chat',text:$('msg').value});$('msg').value=''};$('left').onclick=()=>angle-=.35;$('right').onclick=()=>angle+=.35;$('plus').onclick=()=>zoom=Math.max(3.2,zoom-2);$('minus').onclick=()=>zoom=Math.min(28,zoom+2);const ray=new T.Raycaster();let held=0;let fingers=new Map(),gesture=false,lastDist=0;renderer.domElement.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY,old[2],old[3]]);if(fingers.size===2){let [a,b]=[...fingers.values()];let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist)zoom=Math.max(3.2,Math.min(28,zoom*lastDist/d));lastDist=d;gesture=true;}else if(gesture||Math.hypot(e.clientX-old[2],e.clientY-old[3])>12){gesture=true;angle-=(e.clientX-old[0])*.008;} });renderer.domElement.addEventListener("pointercancel",()=>{fingers.clear();gesture=false;lastDist=0;});renderer.domElement.addEventListener('pointerdown',e=>{if(!fingers.size)gesture=false;held=Date.now();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1)gesture=true;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerup',event=>{
   fingers.delete(event.pointerId);
   lastDist=0;
-  if(gesture)return;
+  if(gesture||event.button===1)return;
+  const contextClick=event.button===2||(event.pointerType==='touch'&&Date.now()-held>=450);
   const bounds=renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new T.Vector2(
     (event.clientX-bounds.left)/bounds.width*2-1,
@@ -1457,11 +1458,12 @@ function connect(){
   $('actions').hidden=true;pendingTrade=null;
   const groundHit=ray.intersectObject(interiors.get(self.zone)?.floor??ground)[0];
   if(groundHit){
-    markGround(groundHit.point);
-    send({type:'move',x:groundHit.point.x,z:groundHit.point.z});
+    const walk=()=>{markGround(groundHit.point);send({type:'move',x:groundHit.point.x,z:groundHit.point.z});};
+    if(contextClick)showActions(event,'Ground',[{label:'Walk here',run:walk}]);else walk();
   }
 });
 
+renderer.domElement.addEventListener('contextmenu',event=>event.preventDefault());
 let selectedRing=null;function selectTarget(object){if(selectedRing){selectedRing.removeFromParent();selectedRing.geometry.dispose();selectedRing.material.dispose();}const ring=new T.Mesh(new T.RingGeometry(.55,.65,32),new T.MeshBasicMaterial({color:0xe9c46a,side:T.DoubleSide,transparent:true,opacity:.85}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;object.add(ring);selectedRing=ring;setTimeout(()=>{if(selectedRing===ring){ring.removeFromParent();ring.geometry.dispose();ring.material.dispose();selectedRing=null;}},2500);}
 let actionTrigger=null;
 function closeActions(restore=false){const menu=$('actions');menu.hidden=true;if(actionTrigger){actionTrigger.setAttribute('aria-expanded','false');if(restore&&actionTrigger.isConnected)actionTrigger.focus();}actionTrigger=null;}
@@ -1471,7 +1473,7 @@ function showActions(event,name,options){
  closeActions();actionTrigger=trigger instanceof HTMLElement?trigger:null;
  if(actionTrigger){actionTrigger.setAttribute('aria-expanded','true');actionTrigger.setAttribute('aria-controls','actions');}
  menu.replaceChildren();menu.setAttribute('role','group');menu.setAttribute('aria-label',name+' actions');
- const title=document.createElement('strong');title.textContent=name;menu.append(title);
+ const title=document.createElement('strong');title.textContent='Choose Option';menu.append(title);const subject=document.createElement('div');subject.className='context-subject';const match=name.match(/^(.*?) • Combat (.*)$/);if(match){subject.append(document.createTextNode(match[1]+' '));const rank=document.createElement('span');rank.textContent='(level-'+match[2]+')';const own=avatars.get(id)?.target?.combatLevel;rank.className=Number.isFinite(own)?(Number(match[2])>own?'higher':Number(match[2])<own?'lower':'equal'):'equal';subject.append(rank);}else subject.textContent=name;menu.append(subject);
  for(const option of [...options,{label:'Cancel',run:()=>{}}]){
   const button=control(option.label,()=>{closeActions(true);option.run();});button.disabled=!!option.disabled;if(option.danger)button.classList.add('item-action-danger');menu.append(button);
  }
