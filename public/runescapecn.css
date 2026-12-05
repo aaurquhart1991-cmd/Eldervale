@@ -1,0 +1,199 @@
+/* Adapted from runescapecn, MIT, Copyright (c) 2025 Alonso Aguayo. */
+
+/* RuneStar OSRS Fonts - https://github.com/RuneStar/fonts (CC0-1.0) */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+:root { --font-rs: "RuneScape Plain 12", Arial, sans-serif; --font-rs-bold: "RuneScape Bold 12", Arial, sans-serif; }
+
+/*
+ * Themes. `classic` (2007 Fixed stone-brown) is the default.
+ * Switch with <html data-theme="modern|parchment">.
+ */
+:root,
+[data-theme="classic"] {
+  --rs-gold: #C9A961;
+  --rs-orange: #FF981F;
+  --rs-brown-dark: #2b251c;
+  --rs-brown-medium: #3e3529;
+  --rs-brown-light: #9a8d72;
+  --rs-green: #00FF00;
+  --rs-red: #FF0000;
+  --rs-yellow: #FFFF00;
+  --rs-cyan: #00FFFF;
+
+  --background: hsl(37 21% 14%);
+  --foreground: hsl(0 0% 100%);
+  --card: hsl(34 21% 20%);
+  --card-foreground: hsl(30 100% 56%);
+  --popover: hsl(34 21% 20%);
+  --popover-foreground: hsl(30 100% 56%);
+  --primary: hsl(42 47% 58%);
+  --primary-foreground: hsl(0 0% 0%);
+  --secondary: hsl(34 21% 24%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(34 21% 24%);
+  --muted-foreground: hsl(40 15% 52%);
+  --accent: hsl(42 47% 58%);
+  --accent-foreground: hsl(0 0% 0%);
+  --destructive: hsl(0 100% 50%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(0 0% 0%);
+  --input: hsl(36 22% 12%);
+  --ring: hsl(60 100% 50%);
+  --radius: 0px;
+}
+
+[data-theme="modern"] {
+  --rs-gold: #C9A961;
+  --rs-orange: #FF981F;
+  --rs-brown-dark: #1a1a1a;
+  --rs-brown-medium: #2a2a2a;
+  --rs-brown-light: #7a7a7a;
+  --rs-yellow: #FFEB3B;
+
+  --background: hsl(0 0% 10%);
+  --card: hsl(0 0% 12%);
+  --popover: hsl(0 0% 10%);
+  --primary: hsl(45 65% 58%);
+  --secondary: hsl(0 0% 16%);
+  --muted: hsl(0 0% 16%);
+  --muted-foreground: hsl(0 0% 55%);
+  --accent: hsl(45 65% 58%);
+  --input: hsl(0 0% 18%);
+  --ring: hsl(30 100% 56%);
+}
+
+[data-theme="parchment"] {
+  --rs-gold: #5a3a0a;
+  --rs-orange: #7a1f00;
+  --rs-brown-dark: #C9BA96;
+  --rs-brown-medium: #b5a47c;
+  --rs-brown-light: #5c4d32;
+  --rs-green: #0a6b0a;
+  --rs-red: #a00000;
+  --rs-yellow: #000080;
+  --rs-cyan: #005f6b;
+
+  --background: hsl(42 32% 69%);
+  --foreground: hsl(37 23% 15%);
+  --card: hsl(42 30% 62%);
+  --card-foreground: hsl(15 100% 24%);
+  --popover: hsl(42 32% 69%);
+  --popover-foreground: hsl(15 100% 24%);
+  --primary: hsl(36 80% 20%);
+  --primary-foreground: hsl(42 32% 85%);
+  --secondary: hsl(42 30% 58%);
+  --secondary-foreground: hsl(37 23% 15%);
+  --muted: hsl(42 30% 58%);
+  --muted-foreground: hsl(37 30% 28%);
+  --accent: hsl(36 80% 20%);
+  --accent-foreground: hsl(42 32% 85%);
+  --destructive: hsl(0 100% 31%);
+  --input: hsl(42 35% 78%);
+  --ring: hsl(240 100% 25%);
+}
+
+
+  /* RS-style raised border (buttons, cards) */
+  .rs-border {
+    border: 2px solid black;
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+      inset -1px -1px 0 rgba(0, 0, 0, 0.5),
+      inset 2px 2px 0 rgba(255, 255, 255, 0.04),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.25);
+  }
+
+  /* RS-style inset border (inputs, wells) */
+  .rs-border-inset {
+    border: 2px solid black;
+    box-shadow:
+      inset 1px 1px 0 rgba(0, 0, 0, 0.7),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  /* RS-style raised border (prominent buttons) */
+  .rs-border-raised {
+    border: 2px solid black;
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.3),
+      inset -1px -1px 0 rgba(0, 0, 0, 0.7),
+      inset 2px 2px 0 rgba(255, 255, 255, 0.1),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* Skeleton shimmer animation */
+  @keyframes rs-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Stone texture: fractal-noise speckle + faint brick courses over the card color */
+  .rs-stone-bg {
+    background-color: var(--card);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px, 32px 16px, 32px 32px;
+  }
+
+  /* Parchment scroll panel (chatbox, quest scrolls) */
+  .rs-scroll {
+    background-color: #C9BA96;
+    color: #000000;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.1 0 0 0 0.25 0'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+    border: 2px solid #000;
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+      inset -1px -1px 0 rgba(0, 0, 0, 0.4);
+  }
+
+  /* XP drop: the one sanctioned animation — numbers float up and vanish */
+  @keyframes rs-xp-drop {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-48px); opacity: 0; }
+  }
+
+/* Native gameplay adapter: preserve DOM identities and existing event handlers. */
+body #hud,body dialog,body #actions,body #login{font-family:var(--font-rs);color:var(--foreground)}
+body #side,body #panel,body #navigation,body #tabs,body #primaryNavigation,body #categoryNavigation,body #contextNavigation,body dialog,body #login{background-color:var(--card);background-image:none;border-radius:0;border-color:#000;box-shadow:inset 1px 1px #ffffff1f,inset -1px -1px #0008}
+body #hud button:not(#atlas),body dialog button,body #login button{border-radius:0;border-color:#000;background-image:none;background-color:var(--secondary);color:var(--foreground);font-family:var(--font-rs);box-shadow:inset 1px 1px #ffffff4d,inset -1px -1px #000b;transition:none}
+body #hud button:hover:not(:disabled),body dialog button:hover:not(:disabled){color:var(--rs-yellow)}
+body #hud button.active,body #hud button[aria-pressed=true]{background-color:#713528;color:#ffff00}
+body #hud input,body dialog input,body dialog select,body dialog textarea,body #login input{border-radius:0;background:var(--input);color:var(--foreground);border:2px solid #000;box-shadow:inset 1px 1px #000b}
+body #hud :focus-visible,body dialog :focus-visible{outline:1px solid var(--rs-yellow);outline-offset:1px}
+body #panel[data-tab="Inventory"] .slot{background:transparent;border:1px solid transparent;box-shadow:none}
+body #panel[data-tab="Inventory"] .slot[aria-pressed=true]{border-color:#fff;background:#0003}
+body #chat{background:#c9ba96;color:#000;border:2px solid #000;border-radius:0;box-shadow:inset 1px 1px #fff6,inset -1px -1px #0006}
+body #chat #log,body #chat #msg{color:#000;background:transparent;text-shadow:none}
+body #actions{background:#3e3529;border:2px solid #000;border-radius:0}
+body #actions button{background:transparent;color:#fff;box-shadow:none;border:0}
+body #actions button:hover{color:#ffff00}
+body #orbs span{border:2px solid #000;border-radius:50%;box-shadow:inset 1px 1px #fff5,inset -1px -1px #000a}
+body #atlas{border:3px solid #000;border-radius:50%}
+body #panel[data-tab="Skills"] .skills-table{font-family:var(--font-rs);color:#ffff00}
+body #xpDrop{color:#fff;text-shadow:1px 1px #000}
+body #hud progress{accent-color:var(--rs-green);border-radius:0}
+body #hud ::-webkit-scrollbar{width:16px;height:16px}
+body #hud ::-webkit-scrollbar-thumb{background:#9a8d72;border:2px solid #000}
+body #hud ::-webkit-scrollbar-track{background:#2b251c}
