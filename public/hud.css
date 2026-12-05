@@ -644,3 +644,9 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #panel .breadcrumb-separator{color:var(--osrs-chat)}
 #panel .breadcrumb-current{color:var(--osrs-gold);font-weight:bold}
 @media(pointer:coarse){#panel .interface-breadcrumb button{min-height:44px}}
+
+#actions{max-width:calc(100vw - 8px);max-height:calc(100vh - 8px);overflow:auto;background:var(--osrs-stone);border:2px ridge var(--osrs-stone-highlight);color:var(--osrs-yellow)}
+#actions button.item-action-danger{color:var(--osrs-negative-text);background:#38201d}
+#actions button:focus-visible{outline:2px solid var(--osrs-yellow)}
+.item-details-dialog{background:var(--osrs-background);color:var(--osrs-yellow);border:2px ridge var(--osrs-stone-highlight);max-width:calc(100vw - 32px)}
+@media(pointer:coarse){#actions button{min-height:44px}}
