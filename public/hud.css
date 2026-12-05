@@ -709,3 +709,14 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #panel .slot:not(:disabled):hover{outline:1px solid #E6A519;outline-offset:-2px}
 #panel,#categoryNavigation,#actions{scrollbar-color:#E6A519 #1C1612;scrollbar-width:thin}
 @media(min-width:701px) and (min-height:561px){#panel{padding:16px}}
+
+/* Flat stone surfaces using the sampled OSRS tokens; no game textures. */
+#side,#panel,#actions,.trade-dialog,.item-details-dialog,.gate-panel,#hud button,#actions button,#panel .slot,#primaryNavigation button,#contextNavigation button,#categoryLinks button{background:var(--osrs-stone,#3E3530);border:2px solid;border-color:var(--osrs-stone-highlight,#6B5840) var(--osrs-stone-shadow,#1C1612) var(--osrs-stone-shadow,#1C1612) var(--osrs-stone-highlight,#6B5840);box-shadow:none}
+#hud button:active,#actions button:active{border-color:#1C1612 #6B5840 #6B5840 #1C1612}
+#tabs button.active,#primaryNavigation button.active,#contextNavigation button.active,#categoryLinks button.active{background:#3E3530;color:#FFCF3F;border-color:#E6A519}
+#tabs button.active .navlabel{color:#FFCF3F}
+#panel[data-tab="Inventory"] .slot{background:var(--osrs-stone,#3E3530)!important}
+#chat,#chat #log{background:var(--osrs-chat-stone,#C4B48C);color:#0F0F0F;text-shadow:none}
+#chatTitle{color:#0F0F0F}
+#panel .interface-breadcrumb button{background:none;border:0;box-shadow:none}
+#actions button.item-action-danger{color:#FF7777}
