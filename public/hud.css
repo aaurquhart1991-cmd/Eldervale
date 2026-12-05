@@ -620,3 +620,19 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #top{background:var(--osrs-black);color:var(--osrs-interface-text)}
 .gate-panel{background:linear-gradient(var(--osrs-panel),var(--osrs-stone-shadow));border-color:var(--osrs-stone-highlight)}
 .gate-panel h2,.gate-logo span{color:var(--osrs-yellow)}
+
+/* Readable classic interface and semantic status utilities */
+:root{--osrs-positive-text:var(--osrs-green);--osrs-negative-text:#FF7777;--osrs-magic-text:#69B9FF;--osrs-text-outline:1px 1px #0F0F0F,-1px -1px #0F0F0F,1px -1px #0F0F0F,-1px 1px #0F0F0F}
+#panel,#tabs button,#cam button,#actions button,.gate-panel h2{color:var(--osrs-yellow)}
+#tabs button.active,#tabs button[aria-selected="true"]{background:var(--osrs-gold);color:var(--osrs-black);text-shadow:none}
+#tabs button.active .navlabel,#tabs button[aria-selected="true"] .navlabel{color:var(--osrs-black);text-shadow:none}
+#top,#orbs span,#xpDrop,#levelNotice{background:var(--osrs-black);text-shadow:var(--osrs-text-outline)}
+#xpDrop,#levelNotice{color:var(--osrs-positive-text)}
+#health{color:var(--osrs-negative-text)}
+#prayerPoints{color:var(--osrs-magic-text)}
+#energy{color:var(--osrs-yellow)}
+#chat{color:var(--osrs-black);text-shadow:none}
+.status-positive,[data-status="healing"],[data-status="buff"],[data-status="positive"]{color:var(--osrs-positive-text)}
+.status-negative,[data-status="damage"],[data-status="debuff"],[data-status="negative"]{color:var(--osrs-negative-text)}
+.status-magic,[data-status="magic"],[data-status="special"]{color:var(--osrs-magic-text)}
+.status-positive,.status-negative,.status-magic,[data-status]{text-shadow:var(--osrs-text-outline)}

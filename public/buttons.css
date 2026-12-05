@@ -24,3 +24,7 @@ button.ev-button:disabled{opacity:.5;cursor:not-allowed;filter:saturate(.4)}
 button.ev-button{--ev-top:var(--osrs-brown);--ev-bottom:var(--osrs-dark-brown);--ev-edge:var(--osrs-gold)}
 button.ev-button[data-variant="secondary"]{--ev-top:var(--osrs-panel);--ev-bottom:var(--osrs-stone-shadow);--ev-edge:var(--osrs-stone-highlight)}
 button.ev-button:focus-visible{outline-color:var(--osrs-yellow)}
+
+button.ev-button[data-variant="primary"]{--ev-top:var(--osrs-yellow);--ev-bottom:var(--osrs-gold);color:var(--osrs-black);text-shadow:none}
+button.ev-button[data-variant="secondary"]{color:var(--osrs-yellow)}
+button.ev-button[data-variant="danger"]{--ev-top:#692923;--ev-bottom:#391b1a;color:#fff0d0}
