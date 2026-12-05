@@ -968,9 +968,9 @@ function renderSkills(grid){
   if(capeMastery(self.xp)===24){const b=control('Claim Max cape',()=>send({type:'claimCape',item:'Max cape'}));b.style.gridColumn='1/-1';grid.append(b)}
 }
 function control(text,onClick){
-  const button=document.createElement('button');
+  const button=window.EldervaleReactUI?.button(text)??document.createElement('button');
   button.type='button';
-  button.textContent=text;
+  if(button.textContent!==text)button.textContent=text;
   button.onclick=onClick;
   return button;
 }
@@ -1677,7 +1677,8 @@ for(const nav of document.querySelectorAll('#primaryNavigation,#categoryLinks,#c
 
 /* Reusable native inventory slot; gameplay actions are attached by the renderer. */
 function createInventorySlot({item=null,selected=false,index=0}={}){
- const b=document.createElement('button');b.type='button';b.className='slot';
+ const nativeSlot=window.EldervaleReactUI?.inventorySlot({selected,quantity:item?.quantity,label:item?itemDetails(item.name):'Empty inventory slot '+(index+1)});
+ const b=nativeSlot??document.createElement('button');b.type='button';b.classList.add('slot');
  b.setAttribute('aria-pressed',String(selected));
  b.setAttribute('aria-label',item?itemDetails(item.name)+' ×'+item.quantity:'Empty inventory slot '+(index+1));
  if(!item)return b;
@@ -1687,7 +1688,7 @@ function createInventorySlot({item=null,selected=false,index=0}={}){
   img.addEventListener('error',()=>{art.innerHTML=itemArt(item.name);},{once:true});art.append(img);
  }else art.innerHTML=itemArt(item.name);
  b.append(art);
- if(stackableItem(item.name)||item.quantity>1){
+ if(!nativeSlot&&(stackableItem(item.name)||item.quantity>1)){
   const count=document.createElement('small');const q=item.quantity;
   count.textContent=q>=1000000?Math.floor(q/1000000)+'M':q>=10000?Math.floor(q/1000)+'K':String(q);b.append(count);
  }
