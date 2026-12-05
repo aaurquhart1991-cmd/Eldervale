@@ -773,3 +773,22 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 .gate-panel{padding:clamp(var(--osrs-md),4vw,var(--osrs-xl))}
 @media(min-width:701px) and (min-height:561px){#panel{padding:var(--osrs-md)}}
 @media(max-height:500px){.gate-panel{padding:var(--osrs-sm)}}
+
+/* OSRS spacing guidelines: generous containers, compact related controls. */
+#panel,#actions,.gate-panel,.social-dialog,.trade-dialog,.item-details-dialog{box-sizing:border-box;padding:var(--osrs-md)}
+#panel .classic-bank,#panel .classic-equipment{gap:var(--osrs-md)}
+#panel .interface-breadcrumb{margin:0 0 var(--osrs-md);padding:var(--osrs-xs) 0;gap:var(--osrs-xs)}
+#panel>b,.trade-dialog h2,.item-details-dialog h2,.gate-panel h2{margin:0 0 var(--osrs-md);padding:var(--osrs-sm)}
+#primaryNavigation,#contextNavigation,#categoryLinks,#tabs{gap:var(--osrs-xs);padding:var(--osrs-xs)}
+#primaryNavigation button,#contextNavigation button,#categoryLinks button,#actions button{padding:var(--osrs-sm)}
+#actions button{margin-top:var(--osrs-xs)}
+#panel .bank-tools,#panel .bank-contents,.preview-controls,.ev-scroll-controls{gap:var(--osrs-xs)}
+#panel .paperdoll{gap:var(--osrs-xs);padding:var(--osrs-sm)}
+#panel[data-tab="Inventory"] .slots{gap:var(--osrs-xs)}
+#panel[data-tab="Inventory"] .slot{padding:0}
+#panel .equip-stats{padding:var(--osrs-sm)}
+.gate-panel form:not([hidden]),.gate-panel #gateChoices,.gate-actions{gap:var(--osrs-sm)}
+.social-dialog div{gap:var(--osrs-sm);margin:var(--osrs-sm) 0}
+.social-dialog button{margin:var(--osrs-xs)}
+@media(min-width:701px) and (min-height:561px){.gate-panel,.social-dialog,.trade-dialog,.item-details-dialog{padding:var(--osrs-lg)}}
+@media(max-height:560px){#panel,#actions,.gate-panel{padding:var(--osrs-md)}}
