@@ -822,3 +822,27 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 #panel>b,.gate-panel h2,.item-details-dialog h2,.trade-dialog h2 {
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.7);
 }
+
+/* Restrained retro shadow scale; retain stone bevels as separate inset layers. */
+:root {
+ --osrs-shadow-sm:1px 1px 0 rgba(0,0,0,.55);
+ --osrs-shadow-md:2px 2px 3px rgba(0,0,0,.55);
+ --osrs-shadow-lg:3px 4px 8px rgba(0,0,0,.65);
+ --osrs-shadow-inner:inset 1px 2px 3px rgba(0,0,0,.65);
+ --osrs-shadow-pixel:1px 1px 0 rgba(0,0,0,.8);
+ --osrs-shadow-bevel:inset 1px 1px 0 rgba(255,255,255,.12),inset -1px -1px 0 rgba(0,0,0,.45);
+}
+.shadow-osrs-sm{box-shadow:var(--osrs-shadow-sm)}
+.shadow-osrs-md{box-shadow:var(--osrs-shadow-md)}
+.shadow-osrs-lg{box-shadow:var(--osrs-shadow-lg)}
+.shadow-osrs-inner{box-shadow:var(--osrs-shadow-inner)}
+#panel,#actions,#log{box-shadow:var(--osrs-shadow-bevel)}
+#panel button,#actions button,#tabs button,.gate-panel button,#primaryNavigation button,#contextNavigation button,#categoryLinks button{box-shadow:var(--osrs-shadow-bevel),var(--osrs-shadow-sm)}
+@media(hover:hover){#panel button:hover:not(:disabled),#actions button:hover:not(:disabled),#tabs button:hover:not(:disabled),.gate-panel button:hover:not(:disabled),#primaryNavigation button:hover:not(:disabled),#contextNavigation button:hover:not(:disabled),#categoryLinks button:hover:not(:disabled){box-shadow:var(--osrs-shadow-bevel),var(--osrs-shadow-md)}}
+#panel button:active:not(:disabled),#actions button:active:not(:disabled),.gate-panel button:active:not(:disabled){box-shadow:var(--osrs-shadow-inner)}
+#panel input:not([type="checkbox"]):not([type="radio"]),.gate-panel input:not([type="checkbox"]):not([type="radio"]),#chatInput,#panel select,.gate-panel select,dialog input:not([type="checkbox"]):not([type="radio"]),dialog textarea{box-shadow:var(--osrs-shadow-inner)}
+.tooltip,[role="tooltip"],.popover,.inventory-action-menu{box-shadow:var(--osrs-shadow-md)}
+.social-dialog,.trade-dialog,.item-details-dialog,dialog{box-shadow:var(--osrs-shadow-bevel),var(--osrs-shadow-lg)}
+#panel .slot,#panel button.slot,#panel button.slot:hover:not(:disabled){box-shadow:var(--osrs-shadow-bevel),var(--osrs-shadow-pixel)}
+#panel .slot img{filter:drop-shadow(1px 1px 0 rgba(0,0,0,.8))}
+@media(forced-colors:active){.shadow-osrs-sm,.shadow-osrs-md,.shadow-osrs-lg,.shadow-osrs-inner,#panel button,#actions button,#panel .slot,#panel button.slot{box-shadow:none}#panel .slot img{filter:none}}
