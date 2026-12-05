@@ -699,3 +699,24 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #primaryNavigation button.active,#contextNavigation button.active,#categoryLinks button.active{color:#0F0F0F;text-shadow:none}
 #hud button:focus-visible,#actions button:focus-visible,.trade-dialog button:focus-visible{outline:2px solid #FFCF3F;outline-offset:-2px}
 @media(pointer:coarse){#hud input,#hud select,#hud textarea,.gate-panel input{font-size:16px}#primaryNavigation button,#contextNavigation button,#categoryLinks button{min-height:44px}}
+
+/* Native OSRS panel treatment, independent of the React package */
+#panel,.trade-dialog,.item-details-dialog,.gate-panel{background-color:#3E3530;border:2px solid;border-color:#6B5840 #1C1612 #1C1612 #6B5840;box-shadow:inset 0 0 0 1px #474745}
+#panel{padding:8px}
+#panel>b,.trade-dialog h2,.item-details-dialog h2{display:block;background:#382D1A;border-bottom:1px solid #6B5840;padding:8px;color:#FFCF3F}
+#panel .slots{min-width:0}
+#panel[data-tab="Inventory"] .slot{border-color:#6B5840 #1C1612 #1C1612 #6B5840}
+#panel .slot:not(:disabled):hover{outline:1px solid #E6A519;outline-offset:-2px}
+#panel,#categoryNavigation,#actions{scrollbar-color:#E6A519 #1C1612;scrollbar-width:thin}
+@media(min-width:701px) and (min-height:561px){#panel{padding:16px}}
+
+/* Flat stone surfaces using the sampled OSRS tokens; no game textures. */
+#side,#panel,#actions,.trade-dialog,.item-details-dialog,.gate-panel,#hud button,#actions button,#panel .slot,#primaryNavigation button,#contextNavigation button,#categoryLinks button{background:var(--osrs-stone,#3E3530);border:2px solid;border-color:var(--osrs-stone-highlight,#6B5840) var(--osrs-stone-shadow,#1C1612) var(--osrs-stone-shadow,#1C1612) var(--osrs-stone-highlight,#6B5840);box-shadow:none}
+#hud button:active,#actions button:active{border-color:#1C1612 #6B5840 #6B5840 #1C1612}
+#tabs button.active,#primaryNavigation button.active,#contextNavigation button.active,#categoryLinks button.active{background:#3E3530;color:#FFCF3F;border-color:#E6A519}
+#tabs button.active .navlabel{color:#FFCF3F}
+#panel[data-tab="Inventory"] .slot{background:var(--osrs-stone,#3E3530)!important}
+#chat,#chat #log{background:var(--osrs-chat-stone,#C4B48C);color:#0F0F0F;text-shadow:none}
+#chatTitle{color:#0F0F0F}
+#panel .interface-breadcrumb button{background:none;border:0;box-shadow:none}
+#actions button.item-action-danger{color:#FF7777}
