@@ -675,3 +675,12 @@ button.skill-tile:hover { border-color: #c7ac73; }
 #primaryNavigation button:focus-visible,#contextNavigation button:focus-visible,#categoryLinks button:focus-visible,#categoryNavigation summary:focus-visible{outline:2px solid #FFCF3F;outline-offset:-2px}
 #side{grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
 @media(max-width:700px),(max-height:560px) and (orientation:landscape){#primaryNavigation,#contextNavigation,#categoryNavigation{display:none}#side:has(#tabs.mobile-open) #primaryNavigation,#side:has(#tabs.mobile-open) #contextNavigation{display:flex}#side:has(#tabs.mobile-open) #categoryNavigation{display:block}#primaryNavigation button,#contextNavigation button,#categoryLinks button,#categoryNavigation summary{min-height:44px;min-width:44px}}
+
+/* RuneScape typography — optional local font assets */
+@font-face{font-family:'RuneScape';src:url('./assets/fonts/Runescape Font.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'RuneScape Small';src:url('./assets/fonts/Runescape Small Font.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'RuneScape Bold';src:url('./assets/fonts/Runescape Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+:root{--osrs-font:'RuneScape',Georgia,serif;--osrs-font-small:'RuneScape Small','RuneScape',Georgia,serif;--osrs-font-bold:'RuneScape Bold','RuneScape',Georgia,serif}
+#hud,#hud button,#hud input,#hud select,#hud textarea,#actions,#actions button,.trade-dialog,.trade-dialog button,.gate-panel,.gate-panel button,.gate-panel input{font-family:var(--osrs-font)}
+#log,#panel small,#tabs .navlabel,#panel .itemart+small,#actions small{font-family:var(--osrs-font-small)}
+#panel>b,#actions strong,#chatTitle,#levelNotice,#xpDrop,.gate-panel h2,.trade-dialog h2{font-family:var(--osrs-font-bold);font-weight:700}
