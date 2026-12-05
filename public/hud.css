@@ -758,3 +758,18 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 @media(pointer:coarse){#panel[data-tab="Inventory"] .slots{grid-template-rows:auto repeat(7,44px)}}
 
 #mapClose{color:#FF7777}button[data-icon] svg,button svg[data-ev-icon]{display:inline-block;vertical-align:middle;pointer-events:none}.ev-scroll-controls{display:flex;justify-content:flex-end;gap:2px;flex-shrink:0}.ev-scroll-controls button{min-width:24px;min-height:24px;padding:2px;color:#F5E20D}@media(pointer:coarse){.ev-scroll-controls button{min-width:44px;min-height:44px}}
+
+/* OSRS spacing scale — native equivalent of Tailwind theme.extend.spacing */
+:root{--osrs-xs:.25rem;--osrs-sm:.5rem;--osrs-md:1rem;--osrs-lg:1.5rem;--osrs-xl:2rem;--osrs-2xl:3rem}
+#panel{padding:var(--osrs-sm)}
+#panel>b,#actions strong{padding:var(--osrs-sm)}
+#panel .interface-breadcrumb{gap:var(--osrs-xs);margin-bottom:var(--osrs-sm)}
+#primaryNavigation,#contextNavigation,#categoryLinks{gap:var(--osrs-xs);padding:var(--osrs-xs)}
+#panel .classic-bank,#panel .classic-equipment{gap:var(--osrs-sm)}
+.bank-tools,.bank-contents,.preview-controls{gap:var(--osrs-xs)}
+#actions{padding:var(--osrs-sm)}
+#actions button{margin-top:var(--osrs-xs)}
+.social-dialog,.item-details-dialog{padding:var(--osrs-md)}
+.gate-panel{padding:clamp(var(--osrs-md),4vw,var(--osrs-xl))}
+@media(min-width:701px) and (min-height:561px){#panel{padding:var(--osrs-md)}}
+@media(max-height:500px){.gate-panel{padding:var(--osrs-sm)}}
