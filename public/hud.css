@@ -664,3 +664,14 @@ button.skill-tile:hover { border-color: #c7ac73; }
  #cam button,#chatToggle,#worldMapOpen,#full{min-width:44px;min-height:44px}
 }
 @media(pointer:coarse){#tabs button,#mobileNavigation,#panel .interface-breadcrumb button,#actions button{min-height:44px;min-width:44px}}
+
+#primaryNavigation,#contextNavigation{display:flex;flex-shrink:0;gap:3px;overflow-x:auto;max-width:100%;padding:3px;background:var(--osrs-stone)}
+#primaryNavigation button,#contextNavigation button,#categoryLinks button{color:var(--osrs-yellow);background:var(--osrs-dark-brown,#382D1A);border:1px solid var(--osrs-stone-highlight);white-space:nowrap;padding:6px;flex-shrink:0}
+#primaryNavigation button.active,#contextNavigation button.active,#categoryLinks button.active{background:#E6A519;color:#0F0F0F}
+#categoryNavigation{flex-shrink:0;background:var(--osrs-stone);color:var(--osrs-yellow);max-height:35vh;overflow:auto}
+#categoryNavigation summary{cursor:pointer;padding:7px}
+#categoryLinks{display:flex;flex-direction:column;gap:3px;padding:4px}
+#categoryLinks button{text-align:left}
+#primaryNavigation button:focus-visible,#contextNavigation button:focus-visible,#categoryLinks button:focus-visible,#categoryNavigation summary:focus-visible{outline:2px solid #FFCF3F;outline-offset:-2px}
+#side{grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
+@media(max-width:700px),(max-height:560px) and (orientation:landscape){#primaryNavigation,#contextNavigation,#categoryNavigation{display:none}#side:has(#tabs.mobile-open) #primaryNavigation,#side:has(#tabs.mobile-open) #contextNavigation{display:flex}#side:has(#tabs.mobile-open) #categoryNavigation{display:block}#primaryNavigation button,#contextNavigation button,#categoryLinks button,#categoryNavigation summary{min-height:44px;min-width:44px}}
