@@ -798,3 +798,15 @@ progress::-webkit-progress-bar{background:#1C1612}progress::-webkit-progress-val
 .border-osrs-border{border-color:#474745}
 .border-osrs-gold{border-color:#E6A519}
 .rounded{border-radius:4px}
+
+/* Component border standards: preserve inset bevel shadows and focus outlines. */
+#panel,#actions,#log,.gate-panel{border:3px solid #474745;border-radius:4px;box-sizing:border-box}
+#panel button,#actions button,#tabs button,.gate-panel button,#primaryNavigation button,#contextNavigation button,#categoryLinks button{border-width:3px;border-style:solid;border-color:#6B5840;border-radius:4px;box-sizing:border-box}
+#panel button[aria-selected="true"],#panel button[aria-pressed="true"],#tabs button.active,#primaryNavigation button.active,#contextNavigation button.active{border-color:#E6A519}
+#panel button:hover:not(:disabled),#actions button:hover:not(:disabled),.gate-panel button:hover:not(:disabled){border-color:#E6A519}
+#panel .slot,#panel button.slot{border:2px solid #474745;border-radius:0}
+#panel .slot.selected,#panel .slot[aria-pressed="true"]{border-color:#E6A519;outline:1px solid #fff;outline-offset:-3px}
+.social-dialog,.trade-dialog,.item-details-dialog,dialog{border:3px solid #E6A519;border-radius:4px;box-sizing:border-box}
+#panel input:not([type="checkbox"]):not([type="radio"]),.gate-panel input:not([type="checkbox"]):not([type="radio"]),#chatInput,#panel select,.gate-panel select,dialog input:not([type="checkbox"]):not([type="radio"]),dialog textarea{border:2px solid #474745;border-radius:4px;box-sizing:border-box}
+#panel input:focus,.gate-panel input:focus,#chatInput:focus,#panel select:focus,.gate-panel select:focus,dialog input:focus,dialog textarea:focus{border-color:#E6A519}
+#panel button:focus-visible,#actions button:focus-visible,.gate-panel button:focus-visible,#tabs button:focus-visible{outline:2px solid #FFCF3F;outline-offset:2px}
