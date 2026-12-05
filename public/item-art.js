@@ -106,7 +106,9 @@ function atlasMarkup(sprite){
  const html='<img alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated" src="'+c.toDataURL()+'">';spriteCache.set(key,html);return html;
 }
 export function abilityArt(kind,name){const table=kind==='spell'?spellCrops:prayerCrops;const r=Object.hasOwn(table,name)?table[name]:null;const sheet=kind==='spell'?7673:7672;return (r&&atlasMarkup(crop(sheet,...r)))||renderArt(kind==='spell'?'runestone':'talisman',kind==='spell'?'#91b8e4':'#e0c37d');}
+const retroCoins='<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 11h2V9h8v2h2v6H2z" fill="#98600e"/><path d="M2 11h12v2H2zm0 3h12v1H2z" fill="#e3a91e"/><path d="M8 4h8v2h2v7h-2v2H8v-2H6V6h2z" fill="#9c6910"/><path d="M8 5h8v2h1v4h-2v2H8v-2H7V7h1z" fill="#f4ca35"/><path d="M9 7h5v1H9zm0 3h5v1H9z" fill="#ffe778"/></svg>';
 export function itemArt(name){
+ if(name==='Coins')return retroCoins;
  const sprite=Object.hasOwn(spriteAtlas,name)?spriteAtlas[name]:(equipmentSprite(name)||supplySprite(name));
  const atlas=atlasMarkup(sprite);if(atlas)return atlas;
  if(name==='Rune pouch'||name==='Divine rune pouch')return '<svg viewBox="0 0 32 32"><path d="M10 4h12l-3 7q12 9 8 16-11 6-22 0-4-7 8-16Z" fill="'+(name.startsWith('Divine')?'#7956a3':'#86613b')+'" stroke="#30251b" stroke-width="2"/><path d="M10 10h12M12 13l-4 9M20 13l4 9" stroke="#e5bf78" fill="none"/><path d="m16 15 4 5-4 5-4-5Z" fill="#f1d38c"/></svg>';
