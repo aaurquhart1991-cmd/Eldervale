@@ -5,13 +5,22 @@
   "scripts": {
     "start": "node server.js",
     "check": "node --check server.js && node --check navigation.js && node --check public/game.js && node --check public/world-data.js && node --check public/town-data.js && node --check public/skill-animations.js && node --check public/world-map.js && node --check public/retro-scene.js && node --check public/landscape-data.js && node --check public/item-art.js",
-    "test": "npm run check && node --test tests/*.test.js"
+    "test": "npm run check && node --test tests/*.test.js",
+    "build": "vite build",
+    "dev": "vite --host 0.0.0.0",
+    "postinstall": "npm run build"
   },
   "dependencies": {
     "express": "4.21.2",
     "three": "0.170.0",
     "ws": "8.18.0",
-    "pg": "8.13.1"
+    "pg": "8.13.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.18",
+    "@tailwindcss/vite": "^4.1.18",
+    "vite": "^7.3.1",
+    "@vitejs/plugin-react": "^5.1.1"
   },
   "engines": {
     "node": ">=22"
